@@ -18,6 +18,7 @@
         :root {
             --primary: #005696;
             --secondary: #10ac84;
+            --whatsapp: #25D366;
             --danger: #ee5253;
             --warning: #ff9f43;
             --bg: #f4f7fa;
@@ -26,6 +27,7 @@
             --text-light: #636e72;
             --shadow: 0 4px 20px rgba(0,0,0,0.08);
         }
+        * { box-sizing: border-box; }
         body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--bg); color: var(--text-main); margin: 0; padding: 20px; }
         .container { max-width: 1180px; margin: auto; }
         
@@ -38,13 +40,13 @@
         @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
         .card { background: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 25px; border: 1px solid #f0f0f0; position: relative; }
         
-        h2 { font-size: 18px; color: var(--primary); margin-top: 0; margin-bottom: 20px; border-bottom: 2px solid #f1f2f6; padding-bottom: 10px; text-transform: uppercase; }
+        h2 { font-size: 18px; color: var(--primary); margin-top: 0; margin-bottom: 20px; border-bottom: 2px solid #f1f2f6; padding-bottom: 10px; text-transform: uppercase; text-align: center; }
         
         .input-group { margin-bottom: 15px; }
         
         label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-light); text-transform: uppercase; text-align: center; }
         
-        input, select { width: 100%; padding: 11px 10px; border: 1px solid #dfe6e9; border-radius: 8px; font-size: 13px; box-sizing: border-box; transition: 0.2s; text-transform: uppercase; background: #fff; }
+        input, select { width: 100%; padding: 11px 10px; border: 1px solid #dfe6e9; border-radius: 8px; font-size: 13px; transition: 0.2s; text-transform: uppercase; background: #fff; }
         
         .expense-grid { display: grid; grid-template-columns: 1.1fr 1.3fr 0.9fr 1fr 1.1fr; gap: 10px; }
         @media (max-width: 768px) { .expense-grid { grid-template-columns: 1fr; } }
@@ -54,14 +56,19 @@
         .btn-primary, .btn-secondary { background: var(--primary); color: white; }
         .btn-primary:hover, .btn-secondary:hover { background: #00447a; }
         
-        .btn-pdf { background: #e8f4fd; color: var(--primary); border: 1px solid var(--primary); width: auto; padding: 8px 15px; font-size: 12px; position: absolute; right: 25px; top: 18px; text-transform: uppercase; font-weight: bold; border-radius: 8px; cursor: pointer; }
+        .settlement-actions { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
+        .btn-pdf { background: #e8f4fd; color: var(--primary); border: 1px solid var(--primary); padding: 8px 15px; font-size: 12px; text-transform: uppercase; font-weight: bold; border-radius: 8px; cursor: pointer; }
         .btn-pdf:hover { background: var(--primary); color: white; }
+
+        .btn-wa { background: #e8f8ee; color: #128C7E; border: 1px solid var(--whatsapp); padding: 8px 15px; font-size: 12px; text-transform: uppercase; font-weight: bold; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-wa:hover { background: var(--whatsapp); color: white; }
         
-        #settlementPlan { margin-top: 25px; }
+        #settlementPlan { margin-top: 10px; }
 
         .buddy-tag { display: inline-flex; align-items: center; background: #e1f5fe; padding: 6px 12px; border-radius: 20px; margin: 4px; font-size: 13px; font-weight: 500; text-transform: uppercase; }
         .remove-buddy { margin-left: 8px; color: var(--danger); cursor: pointer; font-weight: bold; }
         
+        .table-responsive { width: 100%; overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }
         
         th { text-align: center; font-size: 11px; color: var(--text-light); padding: 12px 8px; border-bottom: 2px solid #f1f2f6; text-transform: uppercase; }
@@ -76,6 +83,14 @@
         .positive { color: var(--secondary); font-weight: bold; }
         .badge-split { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: #eef2f7; color: var(--primary); }
         .badge-single { background: #fff3e0; color: #e67e22; }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .header { justify-content: space-between; padding: 14px 16px; }
+            .btn-reset { position: static; padding: 7px 11px; font-size: 11px; }
+            .card { padding: 18px; }
+            input, select { font-size: 16px; }
+        }
     </style>
 </head>
 <body>
@@ -118,7 +133,10 @@
             </div>
             <div class="card">
                 <h2>🤝 Settlement Plan</h2>
-                <button class="btn-pdf" onclick="exportPDF()">PDF</button>
+                <div class="settlement-actions">
+                    <button class="btn-pdf" onclick="exportPDF()">PDF</button>
+                    <a href="#" class="btn-wa" onclick="shareWhatsApp(event)">WhatsApp</a>
+                </div>
                 <div id="settlementPlan"></div>
             </div>
         </div>
@@ -128,35 +146,30 @@
                 <div class="expense-grid">
                     <div class="input-group"><label>Date</label><input type="date" id="expDate"></div>
                     <div class="input-group"><label>Item</label><input type="text" id="expDesc" placeholder="e.g. Lunch" oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')"></div>
-                    <div class="input-group"><label>Amount (₹)</label><input type="text" id="expAmt" placeholder="0.00" oninput="this.value = this.value.replace(/[^0-9.]/g, '')"></div>
+                    <div class="input-group"><label>Amount (₹)</label><input type="text" inputmode="decimal" id="expAmt" placeholder="0.00" oninput="this.value = this.value.replace(/[^0-9.]/g, '')"></div>
                     <div class="input-group"><label>Paid By</label><select id="expPayer"></select></div>
-                    <div class="input-group">
-                        <label>Expense For</label>
-                        <select id="expType" onchange="toggleBeneficiary()">
-                            <option value="GROUP" selected>GROUP (ALL)</option>
-                            <option value="SINGLE">SINGLE PERSON</option>
-                        </select>
-                        <select id="expForBuddy" style="display:none; margin-top:8px;"></select>
-                    </div>
+                    <div class="input-group"><label>Expense For</label><select id="expFor"></select></div>
                 </div>
                 <button class="btn btn-primary" onclick="addExpense()">Add Expense</button>
             </div>
             <div class="card">
                 <h2>📝 History</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>S.No</th>
-                            <th>Date</th>
-                            <th>Item</th>
-                            <th>Paid By</th>
-                            <th>Expense For</th>
-                            <th>Amount</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody id="expHistory"></tbody>
-                </table>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Date</th>
+                                <th>Item</th>
+                                <th>Paid By</th>
+                                <th>Expense For</th>
+                                <th>Amount</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="expHistory"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
@@ -183,17 +196,6 @@
         return `${d}-${m}-${y}`;
     }
 
-    function toggleBeneficiary() {
-        const type = document.getElementById('expType').value;
-        const forSel = document.getElementById('expForBuddy');
-        if (type === 'SINGLE') {
-            forSel.style.display = 'block';
-        } else {
-            forSel.style.display = 'none';
-            forSel.value = '';
-        }
-    }
-
     function addBuddy() {
         const input = document.getElementById('buddyInput'); 
         const name = input.value.trim().toUpperCase();
@@ -218,17 +220,14 @@
         const d = document.getElementById('expDesc').value.trim().toUpperCase(); 
         const a = parseFloat(document.getElementById('expAmt').value);
         const p = document.getElementById('expPayer').value.toUpperCase();
-        const type = document.getElementById('expType').value;
-        const forBuddy = type === 'SINGLE' ? document.getElementById('expForBuddy').value.toUpperCase() : 'ALL';
+        const expForVal = document.getElementById('expFor').value.toUpperCase();
 
-        if (!date || !d || !(a > 0) || !p) {
+        if (!date || !d || !(a > 0) || !p || !expForVal) {
             alert('PLEASE FILL ALL FIELDS CORRECTLY.');
             return;
         }
-        if (type === 'SINGLE' && !forBuddy) {
-            alert('PLEASE SELECT THE PERSON FOR WHOM THIS EXPENSE WAS MADE.');
-            return;
-        }
+
+        const isGroup = expForVal === 'GROUP';
 
         expenses.push({ 
             id: Date.now(), 
@@ -236,14 +235,13 @@
             desc: d, 
             amt: a, 
             payer: p, 
-            splitType: type, 
-            forBuddy: forBuddy 
+            splitType: isGroup ? 'GROUP' : 'SINGLE', 
+            forBuddy: isGroup ? 'GROUP' : expForVal 
         });
 
         document.getElementById('expDesc').value = ''; 
         document.getElementById('expAmt').value = ''; 
-        document.getElementById('expType').value = 'GROUP';
-        toggleBeneficiary();
+        document.getElementById('expFor').value = 'GROUP';
         saveAndUI();
     }
 
@@ -258,7 +256,7 @@
     function getCalculatedData() {
         const total = expenses.reduce((s, e) => s + e.amt, 0);
         const groupTotal = expenses
-            .filter(e => !e.splitType || e.splitType === 'GROUP')
+            .filter(e => !e.splitType || e.splitType === 'GROUP' || e.forBuddy === 'GROUP' || e.forBuddy === 'ALL')
             .reduce((s, e) => s + e.amt, 0);
         const groupPerHead = buddies.length ? groupTotal / buddies.length : 0;
 
@@ -291,13 +289,13 @@
     function updateUI() {
         document.getElementById('buddyList').innerHTML = buddies.map((b, i) => `<div class="buddy-tag">${b}<span class="remove-buddy" onclick="removeBuddy(${i})">×</span></div>`).join('');
         
-        const optionsHtml = '<option value="" disabled selected>SELECT</option>' + buddies.map(b => `<option value="${b}">${b}</option>`).join('');
-        document.getElementById('expPayer').innerHTML = optionsHtml;
-        document.getElementById('expForBuddy').innerHTML = optionsHtml;
+        const buddyOptions = buddies.map(b => `<option value="${b}">${b}</option>`).join('');
+        document.getElementById('expPayer').innerHTML = '<option value="" disabled selected>SELECT</option>' + buddyOptions;
+        document.getElementById('expFor').innerHTML = '<option value="GROUP" selected>GROUP</option>' + buddyOptions;
 
         document.getElementById('expHistory').innerHTML = expenses.map((e, index) => {
             const isSingle = e.splitType === 'SINGLE';
-            const forLabel = isSingle ? `SINGLE (${e.forBuddy})` : 'GROUP';
+            const forLabel = isSingle ? e.forBuddy : 'GROUP';
             return `
             <tr>
                 <td>${index + 1}</td>
@@ -329,10 +327,10 @@
             `<div class="settlement-card"><span><b>${st.from}</b> PAYS <b>${st.to}</b></span><span class="amt-pill">₹${st.amount.toFixed(2)}</span></div>`
         ).join('');
         
-        document.getElementById('settlementPlan').innerHTML = sHtml || '<p style="color:#999;font-style:italic">NO SETTLEMENTS NEEDED</p>';
+        document.getElementById('settlementPlan').innerHTML = sHtml || '<p style="color:#999;font-style:italic;text-align:center;">NO SETTLEMENTS NEEDED</p>';
     }
 
-    function exportPDF() {
+    function buildPDFDocument() {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
         const now = new Date();
@@ -363,7 +361,7 @@
             formatDate(e.date), 
             e.desc.toUpperCase(), 
             e.payer.toUpperCase(), 
-            e.splitType === 'SINGLE' ? `SINGLE (${e.forBuddy})` : 'GROUP',
+            e.splitType === 'SINGLE' ? e.forBuddy : 'GROUP',
             `RS. ${e.amt.toFixed(2)}`
         ]);
 
@@ -396,7 +394,48 @@
         }
 
         const safeTripSlug = activeTripName ? `${activeTripName.replace(/[^A-Z0-9]+/g, '_')}_` : '';
-        doc.save(`MONEYSPLIT_${safeTripSlug}REPORT_${dateStr}.pdf`);
+        const filename = `MONEYSPLIT_${safeTripSlug}REPORT_${dateStr}.pdf`;
+        return { doc, filename, activeTripName };
+    }
+
+    function exportPDF() {
+        const { doc, filename } = buildPDFDocument();
+        doc.save(filename);
+    }
+
+    async function shareWhatsApp(event) {
+        if (event) event.preventDefault();
+        const { doc, filename, activeTripName } = buildPDFDocument();
+        const { total, settlements } = getCalculatedData();
+
+        const headerText = activeTripName 
+            ? `*MONEYSPLIT REPORT - ${activeTripName}*` 
+            : `*MONEYSPLIT SETTLEMENT REPORT*`;
+        const settleLines = settlements.length > 0 
+            ? settlements.map(s => `• ${s.from} PAYS ${s.to}: RS. ${s.amount.toFixed(2)}`).join('\n')
+            : 'ALL BALANCES SETTLED.';
+        const shareMessage = `${headerText}\nTOTAL EXPENSE: RS. ${total.toFixed(2)}\n\n*SETTLEMENT PLAN:*\n${settleLines}`;
+
+        // Use native Web Share API on mobile browsers that support sharing PDF files directly
+        try {
+            const pdfBlob = doc.output('blob');
+            const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+            if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                await navigator.share({
+                    files: [pdfFile],
+                    title: filename,
+                    text: shareMessage
+                });
+                return;
+            }
+        } catch (err) {
+            if (err.name === 'AbortError') return;
+        }
+
+        // Desktop / fallback: save PDF locally and open WhatsApp link with settlement summary
+        doc.save(filename);
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(shareMessage + '\n\n(PDF DOWNLOADED: ' + filename + ')')}`;
+        window.open(waUrl, '_blank');
     }
 
     function resetAll() { 
