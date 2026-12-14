@@ -35,6 +35,7 @@
         .app-title { font-size: 22px; font-weight: bold; color: var(--primary); text-transform: uppercase; }
         
         .btn-reset { background: var(--danger); color: white; width: auto; padding: 8px 15px; font-size: 12px; position: absolute; right: 30px; border: none; border-radius: 8px; cursor: pointer; text-transform: uppercase; font-weight: bold; }
+        .btn-reset:hover { background: #d63031; }
         
         .layout { display: grid; grid-template-columns: 350px 1fr; gap: 25px; }
         @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
@@ -47,6 +48,7 @@
         label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-light); text-transform: uppercase; text-align: center; }
         
         input, select { width: 100%; padding: 11px 10px; border: 1px solid #dfe6e9; border-radius: 8px; font-size: 13px; transition: 0.2s; text-transform: uppercase; background: #fff; }
+        input:focus, select:focus { outline: none; border-color: var(--primary); }
         
         .expense-grid { display: grid; grid-template-columns: 1.1fr 1.3fr 0.9fr 1fr 1.1fr; gap: 10px; }
         @media (max-width: 768px) { .expense-grid { grid-template-columns: 1fr; } }
@@ -55,6 +57,10 @@
         
         .btn-primary, .btn-secondary { background: var(--primary); color: white; }
         .btn-primary:hover, .btn-secondary:hover { background: #00447a; }
+        .btn-success { background: var(--secondary); color: white; }
+        .btn-success:hover { background: #0d8d6c; }
+        .btn-outline { background: #f8fafc; color: var(--text-main); border: 1px solid #cbd5e1; padding: 9px 12px; font-size: 12px; }
+        .btn-outline:hover { background: #e2e8f0; }
         
         .settlement-actions { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
         .btn-pdf { background: #e8f4fd; color: var(--primary); border: 1px solid var(--primary); padding: 8px 15px; font-size: 12px; text-transform: uppercase; font-weight: bold; border-radius: 8px; cursor: pointer; }
@@ -72,7 +78,7 @@
         table { width: 100%; border-collapse: collapse; }
         
         th { text-align: center; font-size: 11px; color: var(--text-light); padding: 12px 8px; border-bottom: 2px solid #f1f2f6; text-transform: uppercase; }
-        td { padding: 12px 8px; border-bottom: 1px solid #f1f2f6; font-size: 13px; text-transform: uppercase; text-align: center; }
+        td { padding: 12px 8px; border-bottom: 1px solid #f1f2f6; font-size: 13px; text-transform: uppercase; text-align: center; vertical-align: middle; }
         
         .stat-box { background: #f8fafc; padding: 15px; border-radius: 10px; text-align: center; }
         .stat-val { display: block; font-size: 20px; font-weight: bold; color: var(--primary); }
@@ -83,6 +89,18 @@
         .positive { color: var(--secondary); font-weight: bold; }
         .badge-split { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: #eef2f7; color: var(--primary); }
         .badge-single { background: #fff3e0; color: #e67e22; }
+
+        .row-actions { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-edit-row { background: #e8f4fd; color: var(--primary); border: 1px solid #b6d4fe; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .btn-edit-row:hover { background: var(--primary); color: #fff; }
+        .btn-save-row { background: var(--secondary); color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .btn-cancel-row { background: #f1f5f9; color: var(--text-main); border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .inline-edit-input, .inline-edit-select { padding: 6px; font-size: 12px; min-width: 80px; }
+
+        .trip-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+        .trip-btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .active-trip-badge { display: inline-block; background: #e6fffa; color: var(--secondary); border: 1px solid #a7f3d0; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 6px; margin-bottom: 10px; }
 
         @media (max-width: 600px) {
             body { padding: 12px; }
@@ -108,12 +126,29 @@
     <div class="layout">
         <div class="side">
             <div class="card">
-                <h2>🧳 Trip Details</h2>
-                <div class="input-group" style="margin-bottom:0;">
+                <h2>🧳 Trip Details & Profiles</h2>
+                <div style="text-align:center;">
+                    <span id="activeTripIndicator" class="active-trip-badge">ACTIVE PROFILE: UNSAVED</span>
+                </div>
+                <div class="input-group">
                     <label>Name of Trip</label>
-                    <input type="text" id="tripName" placeholder="E.G. GOA VACATION" oninput="saveTripName()">
+                    <input type="text" id="tripName" placeholder="E.G. GOA VACATION" oninput="onTripNameInput()">
+                </div>
+                <div class="trip-btn-group">
+                    <button class="btn btn-success" style="padding:9px; font-size:12px;" onclick="saveTripProfile()">Save Profile</button>
+                    <button class="btn btn-outline" onclick="startNewTrip()">New Trip</button>
+                </div>
+                <div class="input-group" style="margin-top:14px; margin-bottom:0;">
+                    <label>Saved Trips</label>
+                    <div class="trip-row" style="margin-bottom:0;">
+                        <select id="savedTripSelect" onchange="switchTripProfile()">
+                            <option value="">-- SELECT SAVED TRIP --</option>
+                        </select>
+                        <button class="btn btn-outline" style="width:auto; color:var(--danger); border-color:#fecaca;" onclick="deleteSavedTrip()" title="Delete Selected Saved Trip">DEL</button>
+                    </div>
                 </div>
             </div>
+
             <div class="card">
                 <h2>👤 Buddy Names</h2>
                 <div class="input-group">
@@ -123,6 +158,7 @@
                 </div>
                 <div id="buddyList"></div>
             </div>
+
             <div class="card">
                 <h2>📊 Live Balances</h2>
                 <div id="balanceTableContainer"></div>
@@ -131,6 +167,7 @@
                     <div class="stat-box"><span class="stat-label">Group Split / Buddy</span><span id="perHeadText" class="stat-val">₹0</span></div>
                 </div>
             </div>
+
             <div class="card">
                 <h2>🤝 Settlement Plan</h2>
                 <div class="settlement-actions">
@@ -139,7 +176,18 @@
                 </div>
                 <div id="settlementPlan"></div>
             </div>
+
+            <div class="card">
+                <h2>💾 Backup & Export</h2>
+                <button class="btn btn-outline" style="width:100%;" onclick="exportCSV()">Download Expense Log (CSV)</button>
+                <div class="io-grid">
+                    <button class="btn btn-outline" onclick="exportJSON()">Export JSON</button>
+                    <button class="btn btn-outline" onclick="triggerImportJSON()">Import JSON</button>
+                </div>
+                <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" onchange="importJSON(event)">
+            </div>
         </div>
+
         <div class="main">
             <div class="card">
                 <h2>💸 Record Expense</h2>
@@ -152,6 +200,7 @@
                 </div>
                 <button class="btn btn-primary" onclick="addExpense()">Add Expense</button>
             </div>
+
             <div class="card">
                 <h2>📝 History</h2>
                 <div class="table-responsive">
@@ -164,7 +213,7 @@
                                 <th>Paid By</th>
                                 <th>Expense For</th>
                                 <th>Amount</th>
-                                <th></th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody id="expHistory"></tbody>
@@ -174,21 +223,160 @@
         </div>
     </div>
 </div>
+
 <script>
-    let tripName = localStorage.getItem('ms_trip_name') || '';
-    let buddies = JSON.parse(localStorage.getItem('ms_buddies')) || []; 
-    let expenses = JSON.parse(localStorage.getItem('ms_expenses')) || [];
+    const STORAGE_KEYS = {
+        TRIP_NAME: 'ms_trip_name',
+        BUDDIES: 'ms_buddies',
+        EXPENSES: 'ms_expenses',
+        PROFILES: 'ms_trip_profiles',
+        ACTIVE_PROFILE: 'ms_active_profile_id'
+    };
+
+    let tripName = localStorage.getItem(STORAGE_KEYS.TRIP_NAME) || '';
+    let buddies = JSON.parse(localStorage.getItem(STORAGE_KEYS.BUDDIES)) || []; 
+    let expenses = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPENSES)) || [];
+    let tripProfiles = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILES)) || {};
+    let activeProfileId = localStorage.getItem(STORAGE_KEYS.ACTIVE_PROFILE) || '';
+    let editingExpenseId = null;
     
     document.getElementById('tripName').value = tripName;
     document.getElementById('expDate').valueAsDate = new Date();
 
-    function saveTripName() {
+    function slugifyTripId(name) {
+        return name.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+    }
+
+    function onTripNameInput() {
         tripName = document.getElementById('tripName').value.toUpperCase();
-        localStorage.setItem('ms_trip_name', tripName);
+        localStorage.setItem(STORAGE_KEYS.TRIP_NAME, tripName);
+        updateActiveTripBadge();
+    }
+
+    function updateActiveTripBadge() {
+        const badge = document.getElementById('activeTripIndicator');
+        if (activeProfileId && tripProfiles[activeProfileId]) {
+            badge.textContent = `SAVED PROFILE: ${tripProfiles[activeProfileId].tripName || activeProfileId}`;
+            badge.style.background = '#e6fffa';
+            badge.style.color = '#0d8d6c';
+            badge.style.borderColor = '#a7f3d0';
+        } else {
+            badge.textContent = tripName ? `DRAFT TRIP: ${tripName}` : 'ACTIVE PROFILE: UNSAVED';
+            badge.style.background = '#f1f5f9';
+            badge.style.color = '#475569';
+            badge.style.borderColor = '#cbd5e1';
+        }
+    }
+
+    function saveTripProfile() {
+        const currentName = (document.getElementById('tripName').value || tripName || '').trim().toUpperCase();
+        if (!currentName) {
+            alert('PLEASE ENTER A NAME OF TRIP BEFORE SAVING PROFILE.');
+            return;
+        }
+        tripName = currentName;
+        const profileId = activeProfileId || `${slugifyTripId(currentName)}_${Date.now().toString().slice(-4)}`;
+        activeProfileId = profileId;
+
+        tripProfiles[profileId] = {
+            id: profileId,
+            tripName: tripName,
+            buddies: [...buddies],
+            expenses: JSON.parse(JSON.stringify(expenses)),
+            updatedAt: new Date().toISOString()
+        };
+
+        localStorage.setItem(STORAGE_KEYS.TRIP_NAME, tripName);
+        localStorage.setItem(STORAGE_KEYS.PROFILES, JSON.stringify(tripProfiles));
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_PROFILE, activeProfileId);
+        renderTripProfileDropdown();
+        updateActiveTripBadge();
+        alert(`TRIP PROFILE "${tripName}" SAVED.`);
+    }
+
+    function syncActiveProfileIfExists() {
+        if (activeProfileId && tripProfiles[activeProfileId]) {
+            tripProfiles[activeProfileId] = {
+                ...tripProfiles[activeProfileId],
+                tripName: tripName,
+                buddies: [...buddies],
+                expenses: JSON.parse(JSON.stringify(expenses)),
+                updatedAt: new Date().toISOString()
+            };
+            localStorage.setItem(STORAGE_KEYS.PROFILES, JSON.stringify(tripProfiles));
+        }
+    }
+
+    function switchTripProfile() {
+        const sel = document.getElementById('savedTripSelect');
+        const selectedId = sel.value;
+        if (!selectedId || !tripProfiles[selectedId]) return;
+
+        syncActiveProfileIfExists();
+        const profile = tripProfiles[selectedId];
+        activeProfileId = profile.id;
+        tripName = (profile.tripName || '').toUpperCase();
+        buddies = Array.isArray(profile.buddies) ? [...profile.buddies] : [];
+        expenses = Array.isArray(profile.expenses) ? JSON.parse(JSON.stringify(profile.expenses)) : [];
+        editingExpenseId = null;
+
+        document.getElementById('tripName').value = tripName;
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_PROFILE, activeProfileId);
+        saveAndUI(false);
+    }
+
+    function deleteSavedTrip() {
+        const sel = document.getElementById('savedTripSelect');
+        const selectedId = sel.value;
+        if (!selectedId || !tripProfiles[selectedId]) {
+            alert('PLEASE SELECT A SAVED TRIP TO DELETE.');
+            return;
+        }
+        const nameToDelete = tripProfiles[selectedId].tripName || selectedId;
+        if (!confirm(`DELETE SAVED TRIP PROFILE "${nameToDelete}"?`)) return;
+
+        delete tripProfiles[selectedId];
+        localStorage.setItem(STORAGE_KEYS.PROFILES, JSON.stringify(tripProfiles));
+        if (activeProfileId === selectedId) {
+            activeProfileId = '';
+            localStorage.removeItem(STORAGE_KEYS.ACTIVE_PROFILE);
+        }
+        renderTripProfileDropdown();
+        updateActiveTripBadge();
+    }
+
+    function startNewTrip() {
+        if ((buddies.length > 0 || expenses.length > 0 || tripName) &&
+            !confirm('START A NEW TRIP? UNSAVED CURRENT DATA WILL BE CLEARED (SAVED PROFILES REMAIN SAFE).')) {
+            return;
+        }
+        syncActiveProfileIfExists();
+        activeProfileId = '';
+        tripName = '';
+        buddies = [];
+        expenses = [];
+        editingExpenseId = null;
+        document.getElementById('tripName').value = '';
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_PROFILE);
+        saveAndUI(false);
+    }
+
+    function renderTripProfileDropdown() {
+        const sel = document.getElementById('savedTripSelect');
+        const ids = Object.keys(tripProfiles);
+        sel.innerHTML = '<option value="">-- SELECT SAVED TRIP --</option>' + ids.map(id => {
+            const p = tripProfiles[id];
+            const count = Array.isArray(p.expenses) ? p.expenses.length : 0;
+            return `<option value="${id}" ${id === activeProfileId ? 'selected' : ''}>${p.tripName} (${count} ITEMS)</option>`;
+        }).join('');
     }
 
     function formatDate(dateStr) {
         if (!dateStr) return "";
+        const parts = dateStr.split('-');
+        if (parts.length === 3) {
+            return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
         const date = new Date(dateStr);
         const d = String(date.getDate()).padStart(2, '0');
         const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -245,11 +433,57 @@
         saveAndUI();
     }
 
-    function delExpense(id) { expenses = expenses.filter(e => e.id !== id); saveAndUI(); }
+    function startEditExpense(id) {
+        editingExpenseId = id;
+        updateUI();
+    }
 
-    function saveAndUI() {
-        localStorage.setItem('ms_buddies', JSON.stringify(buddies));
-        localStorage.setItem('ms_expenses', JSON.stringify(expenses));
+    function cancelEditExpense() {
+        editingExpenseId = null;
+        updateUI();
+    }
+
+    function saveEditExpense(id) {
+        const idx = expenses.findIndex(e => e.id === id);
+        if (idx === -1) return;
+
+        const dateVal = document.getElementById(`editDate_${id}`).value;
+        const descVal = document.getElementById(`editDesc_${id}`).value.replace(/[^a-zA-Z\s]/g, '').trim().toUpperCase();
+        const amtVal = parseFloat(document.getElementById(`editAmt_${id}`).value);
+        const payerVal = document.getElementById(`editPayer_${id}`).value.toUpperCase();
+        const forVal = document.getElementById(`editFor_${id}`).value.toUpperCase();
+
+        if (!dateVal || !descVal || !(amtVal > 0) || !payerVal || !forVal) {
+            alert('PLEASE FILL ALL FIELDS CORRECTLY.');
+            return;
+        }
+
+        const isGroup = forVal === 'GROUP';
+        expenses[idx] = {
+            ...expenses[idx],
+            date: dateVal,
+            desc: descVal,
+            amt: amtVal,
+            payer: payerVal,
+            splitType: isGroup ? 'GROUP' : 'SINGLE',
+            forBuddy: isGroup ? 'GROUP' : forVal
+        };
+
+        editingExpenseId = null;
+        saveAndUI();
+    }
+
+    function delExpense(id) { 
+        if (editingExpenseId === id) editingExpenseId = null;
+        expenses = expenses.filter(e => e.id !== id); 
+        saveAndUI(); 
+    }
+
+    function saveAndUI(syncProfile = true) {
+        localStorage.setItem(STORAGE_KEYS.TRIP_NAME, tripName);
+        localStorage.setItem(STORAGE_KEYS.BUDDIES, JSON.stringify(buddies));
+        localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expenses));
+        if (syncProfile) syncActiveProfileIfExists();
         updateUI();
     }
 
@@ -287,6 +521,9 @@
     }
 
     function updateUI() {
+        renderTripProfileDropdown();
+        updateActiveTripBadge();
+
         document.getElementById('buddyList').innerHTML = buddies.map((b, i) => `<div class="buddy-tag">${b}<span class="remove-buddy" onclick="removeBuddy(${i})">×</span></div>`).join('');
         
         const buddyOptions = buddies.map(b => `<option value="${b}">${b}</option>`).join('');
@@ -295,16 +532,44 @@
 
         document.getElementById('expHistory').innerHTML = expenses.map((e, index) => {
             const isSingle = e.splitType === 'SINGLE';
-            const forLabel = isSingle ? e.forBuddy : 'GROUP';
+            const currentForVal = isSingle ? e.forBuddy : 'GROUP';
+
+            if (e.id === editingExpenseId) {
+                const payerOpts = buddies.map(b => `<option value="${b}" ${b === e.payer ? 'selected' : ''}>${b}</option>`).join('');
+                const forOpts = `<option value="GROUP" ${currentForVal === 'GROUP' ? 'selected' : ''}>GROUP</option>` +
+                    buddies.map(b => `<option value="${b}" ${b === currentForVal ? 'selected' : ''}>${b}</option>`).join('');
+                return `
+                    <tr style="background:#f8fafc;">
+                        <td>${index + 1}</td>
+                        <td><input type="date" id="editDate_${e.id}" class="inline-edit-input" value="${e.date}"></td>
+                        <td><input type="text" id="editDesc_${e.id}" class="inline-edit-input" value="${e.desc}" oninput="this.value = this.value.replace(/[^a-zA-Z\\s]/g, '')"></td>
+                        <td><select id="editPayer_${e.id}" class="inline-edit-select">${payerOpts}</select></td>
+                        <td><select id="editFor_${e.id}" class="inline-edit-select">${forOpts}</select></td>
+                        <td><input type="text" inputmode="decimal" id="editAmt_${e.id}" class="inline-edit-input" value="${e.amt}" oninput="this.value = this.value.replace(/[^0-9.]/g, '')"></td>
+                        <td>
+                            <div class="row-actions">
+                                <button class="btn-save-row" onclick="saveEditExpense(${e.id})">Save</button>
+                                <button class="btn-cancel-row" onclick="cancelEditExpense()">Cancel</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
             return `
             <tr>
                 <td>${index + 1}</td>
                 <td>${formatDate(e.date)}</td>
                 <td>${e.desc}</td>
                 <td>${e.payer}</td>
-                <td><span class="badge-split ${isSingle ? 'badge-single' : ''}">${forLabel}</span></td>
+                <td><span class="badge-split ${isSingle ? 'badge-single' : ''}">${currentForVal}</span></td>
                 <td>₹${e.amt.toFixed(2)}</td>
-                <td style="text-align:right;"><span class="remove-buddy" onclick="delExpense(${e.id})">×</span></td>
+                <td>
+                    <div class="row-actions">
+                        <button class="btn-edit-row" onclick="startEditExpense(${e.id})">Edit</button>
+                        <span class="remove-buddy" style="margin-left:2px;" onclick="delExpense(${e.id})">×</span>
+                    </div>
+                </td>
             </tr>
         `}).join('');
 
@@ -330,11 +595,138 @@
         document.getElementById('settlementPlan').innerHTML = sHtml || '<p style="color:#999;font-style:italic;text-align:center;">NO SETTLEMENTS NEEDED</p>';
     }
 
+    function getFormattedDateStamp() {
+        const now = new Date();
+        return `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${now.getFullYear()}`;
+    }
+
+    function getSafeTripSlug() {
+        const activeTripName = (document.getElementById('tripName').value || tripName || '').trim().toUpperCase();
+        return activeTripName ? `${activeTripName.replace(/[^A-Z0-9]+/g, '_')}_` : '';
+    }
+
+    function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportCSV() {
+        const headers = ['S.NO', 'TRIP NAME', 'DATE', 'ITEM', 'PAID BY', 'EXPENSE FOR', 'AMOUNT (INR)'];
+        const currentTrip = (document.getElementById('tripName').value || tripName || '').trim().toUpperCase();
+        const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+        const rows = expenses.map((e, idx) => {
+            const expFor = e.splitType === 'SINGLE' ? e.forBuddy : 'GROUP';
+            return [
+                idx + 1,
+                currentTrip,
+                formatDate(e.date),
+                e.desc.toUpperCase(),
+                e.payer.toUpperCase(),
+                expFor,
+                e.amt.toFixed(2)
+            ].map(escapeCell).join(',');
+        });
+
+        const csvContent = [headers.map(escapeCell).join(','), ...rows].join('\r\n');
+        const filename = `MONEYSPLIT_${getSafeTripSlug()}EXPENSES_${getFormattedDateStamp()}.csv`;
+        downloadFile(csvContent, filename, 'text/csv;charset=utf-8;');
+    }
+
+    function exportJSON() {
+        const payload = {
+            app: 'MoneySplit',
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            activeTrip: {
+                tripName: (document.getElementById('tripName').value || tripName || '').trim().toUpperCase(),
+                activeProfileId: activeProfileId || null,
+                buddies: [...buddies],
+                expenses: JSON.parse(JSON.stringify(expenses))
+            },
+            savedProfiles: tripProfiles
+        };
+        const filename = `MONEYSPLIT_${getSafeTripSlug()}BACKUP_${getFormattedDateStamp()}.json`;
+        downloadFile(JSON.stringify(payload, null, 2), filename, 'application/json;charset=utf-8;');
+    }
+
+    function triggerImportJSON() {
+        document.getElementById('jsonFileInput').value = '';
+        document.getElementById('jsonFileInput').click();
+    }
+
+    function importJSON(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (!parsed || typeof parsed !== 'object') {
+                    alert('INVALID JSON BACKUP FILE.');
+                    return;
+                }
+
+                if (parsed.activeTrip && typeof parsed.activeTrip === 'object') {
+                    tripName = String(parsed.activeTrip.tripName || '').toUpperCase();
+                    buddies = Array.isArray(parsed.activeTrip.buddies)
+                        ? parsed.activeTrip.buddies.map(b => String(b).trim().toUpperCase()).filter(Boolean)
+                        : [];
+                    expenses = Array.isArray(parsed.activeTrip.expenses)
+                        ? parsed.activeTrip.expenses.map(item => {
+                            const isSingle = item.splitType === 'SINGLE';
+                            return {
+                                id: item.id || Date.now() + Math.random(),
+                                date: item.date || '',
+                                desc: String(item.desc || '').toUpperCase(),
+                                amt: parseFloat(item.amt) || 0,
+                                payer: String(item.payer || '').toUpperCase(),
+                                splitType: isSingle ? 'SINGLE' : 'GROUP',
+                                forBuddy: isSingle ? String(item.forBuddy || '').toUpperCase() : 'GROUP'
+                            };
+                        })
+                        : [];
+                    if (parsed.savedProfiles && typeof parsed.savedProfiles === 'object') {
+                        tripProfiles = { ...tripProfiles, ...parsed.savedProfiles };
+                    }
+                    activeProfileId = parsed.activeTrip.activeProfileId && tripProfiles[parsed.activeTrip.activeProfileId]
+                        ? parsed.activeTrip.activeProfileId
+                        : '';
+                } else {
+                    if (typeof parsed.tripName === 'string') tripName = parsed.tripName.toUpperCase();
+                    if (Array.isArray(parsed.buddies)) buddies = parsed.buddies.map(b => String(b).trim().toUpperCase()).filter(Boolean);
+                    if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
+                }
+
+                editingExpenseId = null;
+                document.getElementById('tripName').value = tripName;
+                localStorage.setItem(STORAGE_KEYS.PROFILES, JSON.stringify(tripProfiles));
+                if (activeProfileId) {
+                    localStorage.setItem(STORAGE_KEYS.ACTIVE_PROFILE, activeProfileId);
+                } else {
+                    localStorage.removeItem(STORAGE_KEYS.ACTIVE_PROFILE);
+                }
+                saveAndUI(false);
+                alert('JSON BACKUP RESTORED SUCCESSFULLY.');
+            } catch (err) {
+                alert('FAILED TO IMPORT JSON: INVALID FILE FORMAT.');
+            }
+        };
+        reader.readAsText(file);
+    }
+
     function buildPDFDocument() {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
-        const now = new Date();
-        const dateStr = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${now.getFullYear()}`;
+        const dateStr = getFormattedDateStamp();
         const activeTripName = document.getElementById('tripName').value.trim().toUpperCase();
 
         doc.setFontSize(18);
@@ -393,8 +785,7 @@
             doc.text("ALL BALANCES SETTLED. NO PAYMENTS REQUIRED.", 14, finalY + 10);
         }
 
-        const safeTripSlug = activeTripName ? `${activeTripName.replace(/[^A-Z0-9]+/g, '_')}_` : '';
-        const filename = `MONEYSPLIT_${safeTripSlug}REPORT_${dateStr}.pdf`;
+        const filename = `MONEYSPLIT_${getSafeTripSlug()}REPORT_${dateStr}.pdf`;
         return { doc, filename, activeTripName };
     }
 
@@ -416,7 +807,6 @@
             : 'ALL BALANCES SETTLED.';
         const shareMessage = `${headerText}\nTOTAL EXPENSE: RS. ${total.toFixed(2)}\n\n*SETTLEMENT PLAN:*\n${settleLines}`;
 
-        // Use native Web Share API on mobile browsers that support sharing PDF files directly
         try {
             const pdfBlob = doc.output('blob');
             const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
@@ -432,20 +822,22 @@
             if (err.name === 'AbortError') return;
         }
 
-        // Desktop / fallback: save PDF locally and open WhatsApp link with settlement summary
         doc.save(filename);
         const waUrl = `https://wa.me/?text=${encodeURIComponent(shareMessage + '\n\n(PDF DOWNLOADED: ' + filename + ')')}`;
         window.open(waUrl, '_blank');
     }
 
     function resetAll() { 
-        if(confirm('ARE YOU SURE YOU WANT TO CLEAR ALL DATA? THIS ACTION CANNOT BE UNDONE.')) { 
+        if(confirm('ARE YOU SURE YOU WANT TO CLEAR CURRENT TRIP DATA? THIS ACTION CANNOT BE UNDONE.')) { 
             tripName = '';
             buddies = []; 
             expenses = []; 
+            activeProfileId = '';
+            editingExpenseId = null;
             document.getElementById('tripName').value = '';
-            localStorage.removeItem('ms_trip_name');
-            saveAndUI(); 
+            localStorage.removeItem(STORAGE_KEYS.TRIP_NAME);
+            localStorage.removeItem(STORAGE_KEYS.ACTIVE_PROFILE);
+            saveAndUI(false); 
         } 
     }
     
