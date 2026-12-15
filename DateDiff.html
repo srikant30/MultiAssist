@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Date & Duration Calculator | MultiAssist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --card: #ffffff;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 2.5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-dark);
+        }
+        header h2 { font-size: 2rem; margin: 0 0 0.35rem; }
+        header p { color: var(--text-muted); margin: 0 0 1.5rem; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 22px;
+            max-width: 1050px;
+            padding-bottom: 40px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 4px 6px rgba(15, 23, 42, 0.04);
+        }
+        .card h3 { margin: 0 0 14px; color: var(--primary); font-size: 1.12rem; }
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 13px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: #fff;
+        }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        button {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        button:hover { background: var(--primary-dark); }
+
+        .out-box {
+            margin-top: 16px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .out-main { font-size: 1.25rem; font-weight: 800; color: var(--text-dark); }
+        .out-sub { font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+
+        @media (max-width: 768px) {
+            body { padding: 1.25rem 1rem; }
+            header h2 { font-size: 1.5rem; }
+            .row-2 { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h2>📅 Date, Age &amp; Business Day Calculator</h2>
+        <p>Calculate exact intervals, notice/lock-in durations, and business day offsets locally.</p>
+    </header>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3>1. Duration Between Two Dates</h3>
+            <div class="row-2">
+                <div>
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" onchange="calcDuration()">
+                </div>
+                <div>
+                    <label for="endDate">End / Target Date</label>
+                    <input type="date" id="endDate" onchange="calcDuration()">
+                </div>
+            </div>
+            <button type="button" onclick="calcDuration()">Calculate Duration</button>
+            <div class="out-box">
+                <div class="out-main" id="durMain">—</div>
+                <div class="out-sub" id="durSub">Select start and end dates.</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>2. Add / Subtract Business Days</h3>
+            <label for="baseDate">Anchor Date</label>
+            <input type="date" id="baseDate" onchange="calcBusinessDay()">
+            <div class="row-2">
+                <div>
+                    <label for="dayCount">Business Days</label>
+                    <input type="number" id="dayCount" value="30" step="1" oninput="calcBusinessDay()">
+                </div>
+                <div>
+                    <label for="dayDir">Direction</label>
+                    <select id="dayDir" onchange="calcBusinessDay()">
+                        <option value="add" selected>Add (+)</option>
+                        <option value="sub">Subtract (-)</option>
+                    </select>
+                </div>
+            </div>
+            <button type="button" onclick="calcBusinessDay()">Compute Target Date</button>
+            <div class="out-box">
+                <div class="out-main" id="bizMain">—</div>
+                <div class="out-sub" id="bizSub">Excludes Saturdays and Sundays.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toIsoDate(d) {
+            return d.toISOString().split('T')[0];
+        }
+
+        function calcDuration() {
+            const sVal = document.getElementById('startDate').value;
+            const eVal = document.getElementById('endDate').value;
+            if (!sVal || !eVal) return;
+
+            let d1 = new Date(sVal + 'T00:00:00');
+            let d2 = new Date(eVal + 'T00:00:00');
+            if (d1 > d2) [d1, d2] = [d2, d1];
+
+            const msPerDay = 86400000;
+            const totalDays = Math.round((d2 - d1) / msPerDay);
+            const weeks = (totalDays / 7).toFixed(1);
+
+            let years = d2.getFullYear() - d1.getFullYear();
+            let months = d2.getMonth() - d1.getMonth();
+            let days = d2.getDate() - d1.getDate();
+
+            if (days < 0) {
+                months--;
+                const prevMonthLast = new Date(d2.getFullYear(), d2.getMonth(), 0).getDate();
+                days += prevMonthLast;
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            let weekdays = 0;
+            const cursor = new Date(d1);
+            while (cursor < d2) {
+                const day = cursor.getDay();
+                if (day !== 0 && day !== 6) weekdays++;
+                cursor.setDate(cursor.getDate() + 1);
+            }
+
+            document.getElementById('durMain').textContent = `${years}y ${months}m ${days}d`;
+            document.getElementById('durSub').textContent =
+                `Total calendar days: ${totalDays.toLocaleString()} · Weeks: ${weeks} · Mon–Fri days: ${weekdays.toLocaleString()}`;
+        }
+
+        function calcBusinessDay() {
+            const bVal = document.getElementById('baseDate').value;
+            const count = Math.abs(parseInt(document.getElementById('dayCount').value, 10) || 0);
+            const dir = document.getElementById('dayDir').value === 'sub' ? -1 : 1;
+            if (!bVal) return;
+
+            const cur = new Date(bVal + 'T00:00:00');
+            let remaining = count;
+            while (remaining > 0) {
+                cur.setDate(cur.getDate() + dir);
+                const dow = cur.getDay();
+                if (dow !== 0 && dow !== 6) {
+                    remaining--;
+                }
+            }
+
+            document.getElementById('bizMain').textContent = cur.toLocaleDateString('en-IN', {
+                weekday: 'short',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            document.getElementById('bizSub').textContent = `ISO: ${toIsoDate(cur)}`;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = new Date();
+            const plus90 = new Date(today);
+            plus90.setDate(today.getDate() + 90);
+            document.getElementById('startDate').value = toIsoDate(today);
+            document.getElementById('endDate').value = toIsoDate(plus90);
+            document.getElementById('baseDate').value = toIsoDate(today);
+            calcDuration();
+            calcBusinessDay();
+        });
+    </script>
+</body>
+</html>
