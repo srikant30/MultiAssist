@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Vault | MultiAssist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --card: #ffffff;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 2.5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-dark);
+        }
+        header h2 { font-size: 2rem; margin: 0 0 0.35rem; }
+        header p { color: var(--text-muted); margin: 0; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            max-width: 500px;
+            margin-top: 20px;
+        }
+        label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: var(--text-dark); }
+        input[type=text], input[type=password] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            background: #fff;
+        }
+        .salt-area {
+            background: #fff9db;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #fab005;
+            margin: 15px 0;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+        }
+        .opt { display: flex; align-items: center; font-size: 0.85rem; font-weight: 400; cursor: pointer; color: var(--text-dark); margin: 0; }
+        .opt input { width: auto; margin-right: 8px; margin-bottom: 0; }
+        .meter-container { height: 6px; background: #eee; border-radius: 3px; margin: -5px 0 15px; overflow: hidden; }
+        #meter { height: 100%; width: 0%; transition: 0.3s; }
+        .result-container {
+            margin-top: 25px;
+            padding: 18px;
+            border: 2px solid #ffc9c9;
+            border-radius: 15px;
+            background: #fff5f5;
+            text-align: center;
+        }
+        #passwordDisplay {
+            font-family: 'Courier New', monospace;
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: var(--danger);
+            margin-bottom: 10px;
+            min-height: 1.5em;
+            word-break: break-all;
+        }
+        #wipeStatus { color: var(--danger); font-size: 0.75rem; font-weight: 800; height: 1.2em; margin-bottom: 10px; }
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-group button { flex: 1; min-width: 120px; }
+        button:hover { opacity: 0.92; }
+        button:disabled { background: #cbd5e1 !important; cursor: not-allowed; }
+        @media (max-width: 768px) {
+            body { padding: 1.25rem 1rem; }
+            header h2 { font-size: 1.5rem; }
+            .card { padding: 1.25rem; border-radius: 16px; }
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h2>🔑 Password Vault</h2>
+        <p>Convert text to secure 14-character passwords locally.</p>
+    </header>
+
+    <div class="card">
+        <label for="masterInput">1. INPUT TEXT (Max 20)</label>
+        <input type="text" id="masterInput" placeholder="Enter secret word" maxlength="20" oninput="updateStrength()">
+        <div class="meter-container"><div id="meter"></div></div>
+
+        <label for="serviceInput">2. SERVICE NAME</label>
+        <input type="text" id="serviceInput" placeholder="e.g. Gmail, Bank">
+
+        <div class="salt-area">
+            <label for="saltInput" style="margin-top:0; color:#856404;">3. SECRET SALT (Advanced Key)</label>
+            <input type="password" id="saltInput" placeholder="Extra secret layer">
+        </div>
+
+        <div class="options-grid">
+            <label class="opt"><input type="checkbox" id="up" checked> Uppercase</label>
+            <label class="opt"><input type="checkbox" id="low" checked> Lowercase</label>
+            <label class="opt"><input type="checkbox" id="num" checked> Numbers</label>
+            <label class="opt"><input type="checkbox" id="sym" checked> Symbols</label>
+        </div>
+
+        <button type="button" onclick="generatePass()">CONVERT TO 14 DIGITS</button>
+
+        <div class="result-container">
+            <div id="passwordDisplay">---</div>
+            <div id="wipeStatus"></div>
+            <div class="btn-group">
+                <button type="button" id="copyBtn" style="background:#475569" onclick="handleCopy()" disabled>Copy & Clear</button>
+                <button type="button" id="toggleBtn" style="background:#475569" onclick="handleToggle()" disabled>Show/Hide</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let activePass = "";
+        let showing = true;
+        let wipeTimer = null;
+
+        function updateStrength() {
+            const val = document.getElementById('masterInput').value;
+            const meter = document.getElementById('meter');
+            const width = (val.length / 20) * 100;
+            meter.style.width = width + "%";
+            meter.style.background = width < 40 ? "#ef4444" : (width < 75 ? "#f59e0b" : "#10b981");
+        }
+
+        function generatePass() {
+            clearInterval(wipeTimer);
+            document.getElementById('wipeStatus').innerText = "";
+            const btn = document.getElementById('copyBtn');
+            btn.innerText = "Copy & Clear";
+            btn.style.background = "#475569";
+
+            const raw = document.getElementById('masterInput').value;
+            const svc = document.getElementById('serviceInput').value.toLowerCase();
+            const salt = document.getElementById('saltInput').value;
+
+            if (!raw) return alert("Please enter Input Text!");
+
+            let pool = "";
+            if (document.getElementById('up').checked) pool += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            if (document.getElementById('low').checked) pool += "abcdefghijklmnopqrstuvwxyz";
+            if (document.getElementById('num').checked) pool += "0123456789";
+            if (document.getElementById('sym').checked) pool += "!@#$%^&*()_+-=";
+            if (!pool) pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+            const combined = raw + svc + salt;
+            let hash = 0;
+            for (let i = 0; i < combined.length; i++) {
+                hash = ((hash << 5) - hash) + combined.charCodeAt(i);
+                hash |= 0;
+            }
+
+            let result = "";
+            for (let i = 0; i < 14; i++) {
+                const index = Math.abs((hash + i * combined.length + (combined.charCodeAt(i % combined.length) || i)) % pool.length);
+                result += pool.charAt(index);
+            }
+
+            activePass = result;
+            showing = true;
+            document.getElementById('copyBtn').disabled = false;
+            document.getElementById('toggleBtn').disabled = false;
+            updatePassUI();
+        }
+
+        function updatePassUI() {
+            const display = document.getElementById('passwordDisplay');
+            if (!activePass) {
+                display.innerText = "---";
+                document.getElementById('copyBtn').disabled = true;
+                document.getElementById('toggleBtn').disabled = true;
+            } else {
+                display.innerText = showing ? activePass : "••••••••••••••";
+            }
+        }
+
+        function handleToggle() {
+            showing = !showing;
+            updatePassUI();
+        }
+
+        function handleCopy() {
+            if (!activePass) return;
+            navigator.clipboard.writeText(activePass).then(() => {
+                const btn = document.getElementById('copyBtn');
+                const status = document.getElementById('wipeStatus');
+                btn.innerText = "COPIED!";
+                btn.style.background = "#10b981";
+
+                let count = 5;
+                status.innerText = `⚠️ SYSTEM WIPE IN ${count}s`;
+                wipeTimer = setInterval(() => {
+                    count--;
+                    if (count > 0) {
+                        status.innerText = `⚠️ SYSTEM WIPE IN ${count}s`;
+                    } else {
+                        activePass = "";
+                        updatePassUI();
+                        status.innerText = "MEMORY CLEARED";
+                        btn.innerText = "Copy & Clear";
+                        btn.style.background = "#475569";
+                        clearInterval(wipeTimer);
+                    }
+                }, 1000);
+            });
+        }
+    </script>
+</body>
+</html>
