@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMI & Loan Prepayment Simulator | MultiAssist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --card: #ffffff;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 2.5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-dark);
+        }
+        header h2 { font-size: 2rem; margin: 0 0 0.35rem; }
+        header p { color: var(--text-muted); margin: 0 0 1.5rem; }
+
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 22px;
+            max-width: 1200px;
+            padding-bottom: 40px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 4px 6px rgba(15, 23, 42, 0.04);
+        }
+        .card h3 { margin: 0 0 14px; font-size: 1.1rem; color: var(--primary); }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 13px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: #fff;
+            color: var(--text-dark);
+        }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        button:hover { background: var(--primary-dark); }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .kpi {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .kpi .lbl { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .kpi .val { font-size: 1.25rem; font-weight: 800; margin-top: 4px; color: var(--text-dark); }
+        .kpi.highlight { background: var(--success-bg); border-color: #a7f3d0; }
+        .kpi.highlight .val { color: var(--success); }
+
+        .table-wrap {
+            max-height: 410px;
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+        th {
+            position: sticky;
+            top: 0;
+            background: #f1f5f9;
+            color: var(--text-dark);
+            font-weight: 700;
+            text-align: right;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        th:first-child { text-align: left; }
+        td {
+            padding: 8px 12px;
+            text-align: right;
+            border-bottom: 1px solid #f1f5f9;
+            font-variant-numeric: tabular-nums;
+        }
+        td:first-child { text-align: left; font-weight: 600; }
+
+        @media (max-width: 900px) {
+            .sim-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            body { padding: 1.25rem 1rem; }
+            header h2 { font-size: 1.5rem; }
+            .row-2 { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h2>🏦 EMI &amp; Loan Prepayment Simulator</h2>
+        <p>Compare baseline amortization vs. partial prepayments and see interest &amp; tenure savings locally.</p>
+    </header>
+
+    <div class="sim-grid">
+        <div class="card">
+            <h3>Loan Parameters</h3>
+            <label for="principal">Loan Principal (₹)</label>
+            <input type="number" id="principal" value="5000000" min="1000" step="10000" oninput="simulateLoan()">
+
+            <div class="row-2">
+                <div>
+                    <label for="rate">Annual Interest (%)</label>
+                    <input type="number" id="rate" value="8.5" min="0.1" max="40" step="0.05" oninput="simulateLoan()">
+                </div>
+                <div>
+                    <label for="tenureYears">Tenure (Years)</label>
+                    <input type="number" id="tenureYears" value="20" min="1" max="40" step="1" oninput="simulateLoan()">
+                </div>
+            </div>
+
+            <h3>Prepayment Strategy</h3>
+            <div class="row-2">
+                <div>
+                    <label for="extraEmi">Extra Monthly (₹)</label>
+                    <input type="number" id="extraEmi" value="5000" min="0" step="500" oninput="simulateLoan()">
+                </div>
+                <div>
+                    <label for="lumpSum">Annual Lump Sum (₹)</label>
+                    <input type="number" id="lumpSum" value="100000" min="0" step="5000" oninput="simulateLoan()">
+                </div>
+            </div>
+
+            <div class="row-2">
+                <div>
+                    <label for="lumpMonth">Lump Sum Every (Months)</label>
+                    <input type="number" id="lumpMonth" value="12" min="1" max="120" oninput="simulateLoan()">
+                </div>
+                <div>
+                    <label for="strategy">Prepayment Goal</label>
+                    <select id="strategy" onchange="simulateLoan()">
+                        <option value="reduce_tenure" selected>Reduce Tenure (Keep EMI)</option>
+                        <option value="reduce_emi">Reduce EMI (Keep Tenure)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="button" onclick="simulateLoan()">Recalculate Schedule</button>
+        </div>
+
+        <div class="card">
+            <h3>Impact Summary</h3>
+            <div class="kpi-grid">
+                <div class="kpi">
+                    <div class="lbl">Base Monthly EMI</div>
+                    <div class="val" id="kpiBaseEmi">—</div>
+                </div>
+                <div class="kpi">
+                    <div class="lbl">Base Total Interest</div>
+                    <div class="val" id="kpiBaseInt">—</div>
+                </div>
+                <div class="kpi highlight">
+                    <div class="lbl">Interest Saved</div>
+                    <div class="val" id="kpiIntSaved">—</div>
+                </div>
+                <div class="kpi highlight">
+                    <div class="lbl">Months Saved</div>
+                    <div class="val" id="kpiMonthsSaved">—</div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Opening</th>
+                            <th>EMI</th>
+                            <th>Prepayment</th>
+                            <th>Interest</th>
+                            <th>Principal</th>
+                            <th>Closing</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function fmtINR(num) {
+            return '₹' + Math.round(num).toLocaleString('en-IN');
+        }
+
+        function calcEmi(p, annualRate, months) {
+            const r = annualRate / 12 / 100;
+            if (r === 0) return p / months;
+            const factor = Math.pow(1 + r, months);
+            return (p * r * factor) / (factor - 1);
+        }
+
+        function simulateLoan() {
+            const P = parseFloat(document.getElementById('principal').value) || 0;
+            const rate = parseFloat(document.getElementById('rate').value) || 0;
+            const years = parseInt(document.getElementById('tenureYears').value, 10) || 1;
+            const extraMonthly = parseFloat(document.getElementById('extraEmi').value) || 0;
+            const lumpAmt = parseFloat(document.getElementById('lumpSum').value) || 0;
+            const lumpInterval = parseInt(document.getElementById('lumpMonth').value, 10) || 12;
+            const strategy = document.getElementById('strategy').value;
+
+            const baseMonths = years * 12;
+            const r = rate / 12 / 100;
+            const baseEmi = calcEmi(P, rate, baseMonths);
+
+            let baseBal = P;
+            let baseTotalInterest = 0;
+            for (let m = 1; m <= baseMonths && baseBal > 0.01; m++) {
+                const interest = baseBal * r;
+                const principalPaid = Math.min(baseBal, baseEmi - interest);
+                baseTotalInterest += interest;
+                baseBal = Math.max(0, baseBal - principalPaid);
+            }
+
+            let bal = P;
+            let activeEmi = baseEmi;
+            let totalInterest = 0;
+            let month = 0;
+            const maxCap = baseMonths * 2;
+            const rowsHtml = [];
+
+            while (bal > 0.01 && month < maxCap) {
+                month++;
+                const opening = bal;
+                const interest = bal * r;
+
+                let scheduledPrincipal = activeEmi - interest;
+                if (scheduledPrincipal < 0) scheduledPrincipal = 0;
+                if (scheduledPrincipal > bal) scheduledPrincipal = bal;
+
+                let prepay = extraMonthly;
+                if (lumpAmt > 0 && month % lumpInterval === 0) {
+                    prepay += lumpAmt;
+                }
+                const remainingAfterScheduled = bal - scheduledPrincipal;
+                if (prepay > remainingAfterScheduled) {
+                    prepay = Math.max(0, remainingAfterScheduled);
+                }
+
+                const principalTotal = scheduledPrincipal + prepay;
+                const closing = Math.max(0, bal - principalTotal);
+                totalInterest += interest;
+
+                if (rowsHtml.length < 240) {
+                    rowsHtml.push(`
+                        <tr>
+                            <td>M${month}</td>
+                            <td>${fmtINR(opening)}</td>
+                            <td>${fmtINR(scheduledPrincipal + interest)}</td>
+                            <td>${fmtINR(prepay)}</td>
+                            <td>${fmtINR(interest)}</td>
+                            <td>${fmtINR(principalTotal)}</td>
+                            <td>${fmtINR(closing)}</td>
+                        </tr>
+                    `);
+                }
+
+                bal = closing;
+                if (strategy === 'reduce_emi' && prepay > 0 && bal > 0.01) {
+                    const remMonths = Math.max(1, baseMonths - month);
+                    activeEmi = calcEmi(bal, rate, remMonths);
+                }
+            }
+
+            const interestSaved = Math.max(0, baseTotalInterest - totalInterest);
+            const monthsSaved = Math.max(0, baseMonths - month);
+
+            document.getElementById('kpiBaseEmi').textContent = fmtINR(baseEmi);
+            document.getElementById('kpiBaseInt').textContent = fmtINR(baseTotalInterest);
+            document.getElementById('kpiIntSaved').textContent = fmtINR(interestSaved);
+            document.getElementById('kpiMonthsSaved').textContent = `${monthsSaved} mos (${(monthsSaved / 12).toFixed(1)}y)`;
+            document.getElementById('scheduleBody').innerHTML = rowsHtml.join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', simulateLoan);
+    </script>
+</body>
+</html>
