@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mutual Fund NAV & Return Comparator | MultiAssist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --card: #ffffff;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            --warn: #b45309;
+            --warn-bg: #fffbeb;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 2.5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-dark);
+        }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        header h2 { font-size: 2rem; margin: 0 0 0.35rem; }
+        header p { color: var(--text-muted); margin: 0; font-size: 0.94rem; }
+        .badge {
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            padding: 0.45rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 4px 6px rgba(15, 23, 42, 0.04);
+            max-width: 1240px;
+            margin-bottom: 20px;
+        }
+        .card h3 { margin: 0 0 14px; font-size: 1.1rem; color: var(--primary); }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 190px 1fr 160px auto;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 14px;
+        }
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-family: inherit;
+            background: #fff;
+            color: var(--text-dark);
+        }
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.86rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        button:hover { background: var(--primary-dark); }
+        button.secondary { background: #0f172a; }
+        button.secondary:hover { background: #1e293b; }
+
+        .status-line {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .table-wrap {
+            max-height: 430px;
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+        th {
+            position: sticky;
+            top: 0;
+            background: #f1f5f9;
+            color: var(--text-dark);
+            font-weight: 700;
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+        td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        tr:hover td { background: #f8fafc; }
+        .pos { color: var(--success); font-weight: 700; }
+        .neg { color: #dc2626; font-weight: 700; }
+
+        .compare-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .cmp-card {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            background: #f8fafc;
+        }
+        .cmp-title { font-weight: 800; font-size: 0.9rem; margin-bottom: 6px; }
+        .cmp-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px; }
+        .cmp-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            font-size: 0.78rem;
+        }
+        .cmp-cell {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+        }
+        .cmp-cell span { display: block; color: var(--text-muted); font-size: 0.7rem; font-weight: 700; }
+        .cmp-cell strong { font-size: 0.88rem; }
+
+        @media (max-width: 900px) {
+            .filter-row { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            body { padding: 1.25rem 1rem; }
+            header h2 { font-size: 1.5rem; }
+            .filter-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h2>📈 Mutual Fund NAV &amp; Return Comparator</h2>
+            <p>Query live Indian mutual fund schemes from <code>api.mfapi.in/mf</code> and compute CAGR &amp; rolling returns locally.</p>
+        </div>
+        <span class="badge">Live MFAPI · Client-Side Calc</span>
+    </header>
+
+    <div class="card">
+        <h3>1. Filter &amp; Load Schemes</h3>
+        <div class="filter-row">
+            <div>
+                <label for="catSelect">Category</label>
+                <select id="catSelect" onchange="filterCatalog()">
+                    <option value="ALL" selected>All Target Categories</option>
+                    <option value="Large Cap">Large Cap</option>
+                    <option value="Mid Cap">Mid Cap</option>
+                    <option value="Contra">Contra</option>
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Debt">Debt</option>
+                    <option value="Liquid">Liquid</option>
+                </select>
+            </div>
+            <div>
+                <label for="searchInput">Scheme / AMC Search</label>
+                <input type="text" id="searchInput" placeholder="e.g. HDFC, SBI, ICICI, Nifty 50, Flexi/Contra..." oninput="filterCatalog()">
+            </div>
+            <div>
+                <label for="rollWindow">Rolling Window (Yrs)</label>
+                <select id="rollWindow" onchange="recomputeSelected()">
+                    <option value="1">1-Year Rolling</option>
+                    <option value="3" selected>3-Year Rolling</option>
+                    <option value="5">5-Year Rolling</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button type="button" onclick="loadCatalog()">Refresh Catalog</button>
+                <button type="button" class="secondary" onclick="exportComparisonCSV()">Export CSV</button>
+            </div>
+        </div>
+
+        <div class="status-line" id="catalogStatus">Loading scheme catalog from api.mfapi.in...</div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Scheme Code</th>
+                        <th>Scheme Name</th>
+                        <th>Matched Bucket</th>
+                        <th class="num">Latest NAV</th>
+                        <th class="num">1Y CAGR</th>
+                        <th class="num">3Y CAGR</th>
+                        <th class="num">5Y CAGR</th>
+                        <th class="num">10Y CAGR</th>
+                        <th class="num">15Y CAGR</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="catalogBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>2. Side-by-Side Comparison &amp; Rolling Return Summary</h3>
+        <div class="status-line" id="compareHint">Click "Analyze &amp; Compare" on up to 4 schemes above to fetch full NAV history and compute rolling returns.</div>
+        <div class="compare-box" id="compareGrid"></div>
+    </div>
+
+    <script>
+        const MF_BASE = 'https://api.mfapi.in/mf';
+        let allSchemes = [];
+        let filteredSchemes = [];
+        const navCache = new Map();
+        const metricsCache = new Map();
+        const comparedCodes = [];
+
+        function matchCategory(name) {
+            const s = (name || '').toLowerCase();
+            if (s.includes('contra')) return 'Contra';
+            if (s.includes('mid cap') || s.includes('midcap')) return 'Mid Cap';
+            if (s.includes('large cap') || s.includes('largecap') || s.includes('bluechip')) return 'Large Cap';
+            if (s.includes('liquid') || s.includes('overnight')) return 'Liquid';
+            if (s.includes('hybrid') || s.includes('balanced') || s.includes('equity savings') || s.includes('multi asset')) return 'Hybrid';
+            if (s.includes('debt') || s.includes('bond') || s.includes('gilt') || s.includes('corporate') || s.includes('short duration') || s.includes('income')) return 'Debt';
+            return 'Other';
+        }
+
+        function parseMfDate(str) {
+            // Format from mfapi is DD-MM-YYYY
+            if (!str) return null;
+            const parts = str.split('-');
+            if (parts.length !== 3) return null;
+            const d = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        function findNavOnOrBefore(sortedAsc, targetDate) {
+            const targetMs = targetDate.getTime();
+            let ans = null;
+            for (let i = 0; i < sortedAsc.length; i++) {
+                if (sortedAsc[i].ms <= targetMs) {
+                    ans = sortedAsc[i];
+                } else {
+                    break;
+                }
+            }
+            return ans;
+        }
+
+        function computeCagrPct(startNav, endNav, years) {
+            if (!startNav || !endNav || startNav <= 0 || endNav <= 0 || years <= 0) return null;
+            return (Math.pow(endNav / startNav, 1 / years) - 1) * 100;
+        }
+
+        function computeRollingStats(sortedAsc, windowYears) {
+            if (!sortedAsc || sortedAsc.length < 2) return null;
+            const msPerYear = 365.25 * 86400000;
+            const windowMs = windowYears * msPerYear;
+            const rates = [];
+
+            let j = 0;
+            for (let i = 0; i < sortedAsc.length; i++) {
+                const startPt = sortedAsc[i];
+                const targetEndMs = startPt.ms + windowMs;
+                if (targetEndMs > sortedAsc[sortedAsc.length - 1].ms) break;
+                while (j < sortedAsc.length - 1 && sortedAsc[j + 1].ms <= targetEndMs) {
+                    j++;
+                }
+                const endPt = sortedAsc[j];
+                const actualYears = (endPt.ms - startPt.ms) / msPerYear;
+                if (actualYears >= windowYears * 0.9) {
+                    const cagr = computeCagrPct(startPt.nav, endPt.nav, actualYears);
+                    if (cagr !== null && isFinite(cagr)) rates.push(cagr);
+                }
+            }
+
+            if (!rates.length) return null;
+            const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const min = Math.min(...rates);
+            const max = Math.max(...rates);
+            return { avg, min, max, count: rates.length };
+        }
+
+        async function fetchSchemeHistory(code) {
+            if (navCache.has(code)) return navCache.get(code);
+            const res = await fetch(`${MF_BASE}/${code}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            const rawList = Array.isArray(json.data) ? json.data : [];
+
+            const parsed = rawList
+                .map(item => {
+                    const dt = parseMfDate(item.date);
+                    const nav = parseFloat(item.nav);
+                    return dt && !isNaN(nav) ? { date: dt, ms: dt.getTime(), nav } : null;
+                })
+                .filter(Boolean)
+                .sort((a, b) => a.ms - b.ms);
+
+            const result = {
+                meta: json.meta || {},
+                points: parsed
+            };
+            navCache.set(code, result);
+            return result;
+        }
+
+        async function computeSchemeMetrics(code) {
+            if (metricsCache.has(code)) return metricsCache.get(code);
+            const hist = await fetchSchemeHistory(code);
+            const pts = hist.points;
+            if (!pts.length) {
+                const empty = { latestNav: null, latestDate: '—', r1: null, r3: null, r5: null, r10: null, r15: null, points: [] };
+                metricsCache.set(code, empty);
+                return empty;
+            }
+
+            const latest = pts[pts.length - 1];
+            const msPerYear = 365.25 * 86400000;
+            const horizons = [1, 3, 5, 10, 15];
+            const returns = {};
+
+            horizons.forEach(yr => {
+                const pastDate = new Date(latest.ms - yr * msPerYear);
+                const pastPt = findNavOnOrBefore(pts, pastDate);
+                const actualYrs = pastPt ? (latest.ms - pastPt.ms) / msPerYear : 0;
+                returns[yr] = pastPt && actualYrs >= yr * 0.85 ? computeCagrPct(pastPt.nav, latest.nav, actualYrs) : null;
+            });
+
+            const out = {
+                latestNav: latest.nav,
+                latestDate: latest.date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+                r1: returns[1],
+                r3: returns[3],
+                r5: returns[5],
+                r10: returns[10],
+                r15: returns[15],
+                points: pts
+            };
+            metricsCache.set(code, out);
+            return out;
+        }
+
+        function fmtPct(v) {
+            if (v === null || v === undefined || isNaN(v)) return '—';
+            const cls = v >= 0 ? 'pos' : 'neg';
+            return `<span class="${cls}">${v.toFixed(2)}%</span>`;
+        }
+
+        async function loadCatalog() {
+            const statusEl = document.getElementById('catalogStatus');
+            statusEl.textContent = 'Fetching live scheme list from https://api.mfapi.in/mf ...';
+            try {
+                const res = await fetch(MF_BASE);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                allSchemes = (Array.isArray(data) ? data : []).map(item => ({
+                    schemeCode: String(item.schemeCode),
+                    schemeName: item.schemeName || '',
+                    bucket: matchCategory(item.schemeName)
+                }));
+                statusEl.textContent = `Loaded ${allSchemes.length.toLocaleString()} schemes. Select a category or search below.`;
+                filterCatalog();
+            } catch (err) {
+                statusEl.textContent = `Failed to load catalog: ${err.message}`;
+            }
+        }
+
+        function filterCatalog() {
+            const cat = document.getElementById('catSelect').value;
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            filteredSchemes = allSchemes.filter(s => {
+                const catOk = cat === 'ALL' ? s.bucket !== 'Other' : s.bucket === cat;
+                const qOk = !q || s.schemeName.toLowerCase().includes(q) || s.schemeCode.includes(q);
+                return catOk && qOk;
+            });
+
+            document.getElementById('catalogStatus').textContent =
+                `Showing ${filteredSchemes.length.toLocaleString()} matching schemes (displaying top 80; click "Analyze & Compare" to fetch historical NAVs).`;
+
+            renderCatalogTable();
+        }
+
+        function renderCatalogTable() {
+            const tbody = document.getElementById('catalogBody');
+            const slice = filteredSchemes.slice(0, 80);
+
+            tbody.innerHTML = slice.map(s => {
+                const m = metricsCache.get(s.schemeCode);
+                return `
+                    <tr>
+                        <td><code>${s.schemeCode}</code></td>
+                        <td>${s.schemeName}</td>
+                        <td>${s.bucket}</td>
+                        <td class="num">${m && m.latestNav !== null ? '₹' + m.latestNav.toFixed(2) : '—'}</td>
+                        <td class="num">${fmtPct(m && m.r1)}</td>
+                        <td class="num">${fmtPct(m && m.r3)}</td>
+                        <td class="num">${fmtPct(m && m.r5)}</td>
+                        <td class="num">${fmtPct(m && m.r10)}</td>
+                        <td class="num">${fmtPct(m && m.r15)}</td>
+                        <td><button type="button" onclick="selectForCompare('${s.schemeCode}')">Analyze &amp; Compare</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function selectForCompare(code) {
+            const scheme = allSchemes.find(s => s.schemeCode === code);
+            if (!scheme) return;
+
+            if (!comparedCodes.includes(code)) {
+                if (comparedCodes.length >= 4) comparedCodes.shift();
+                comparedCodes.push(code);
+            }
+
+            document.getElementById('compareHint').textContent = `Computing historical CAGRs & rolling returns for ${scheme.schemeName}...`;
+            await computeSchemeMetrics(code);
+            renderCatalogTable();
+            recomputeSelected();
+        }
+
+        function recomputeSelected() {
+            const winYrs = parseInt(document.getElementById('rollWindow').value, 10) || 3;
+            const grid = document.getElementById('compareGrid');
+            if (!comparedCodes.length) {
+                grid.innerHTML = '';
+                return;
+            }
+
+            document.getElementById('compareHint').textContent =
+                `Comparing ${comparedCodes.length} scheme(s) · Rolling window: ${winYrs}-Year CAGR`;
+
+            grid.innerHTML = comparedCodes.map(code => {
+                const scheme = allSchemes.find(s => s.schemeCode === code) || { schemeCode: code, schemeName: code, bucket: '' };
+                const m = metricsCache.get(code) || {};
+                const roll = computeRollingStats(m.points || [], winYrs);
+
+                return `
+                    <div class="cmp-card">
+                        <div class="cmp-title">${scheme.schemeName}</div>
+                        <div class="cmp-meta">Code: ${code} · ${scheme.bucket} · NAV: ${m.latestNav ? '₹' + m.latestNav.toFixed(2) : '—'} (${m.latestDate || '—'})</div>
+                        <div class="cmp-grid" style="margin-bottom:8px;">
+                            <div class="cmp-cell"><span>1Y</span><strong>${m.r1 != null ? m.r1.toFixed(1) + '%' : '—'}</strong></div>
+                            <div class="cmp-cell"><span>3Y</span><strong>${m.r3 != null ? m.r3.toFixed(1) + '%' : '—'}</strong></div>
+                            <div class="cmp-cell"><span>5Y</span><strong>${m.r5 != null ? m.r5.toFixed(1) + '%' : '—'}</strong></div>
+                        </div>
+                        <div class="cmp-grid">
+                            <div class="cmp-cell"><span>${winYrs}Y Roll Avg</span><strong>${roll ? roll.avg.toFixed(1) + '%' : '—'}</strong></div>
+                            <div class="cmp-cell"><span>${winYrs}Y Roll Min</span><strong>${roll ? roll.min.toFixed(1) + '%' : '—'}</strong></div>
+                            <div class="cmp-cell"><span>${winYrs}Y Roll Max</span><strong>${roll ? roll.max.toFixed(1) + '%' : '—'}</strong></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportComparisonCSV() {
+            const winYrs = parseInt(document.getElementById('rollWindow').value, 10) || 3;
+            const rows = comparedCodes.map(code => {
+                const s = allSchemes.find(x => x.schemeCode === code) || { schemeName: code, bucket: '' };
+                const m = metricsCache.get(code) || {};
+                const roll = computeRollingStats(m.points || [], winYrs);
+                return [
+                    code,
+                    `"${String(s.schemeName).replace(/"/g, '""')}"`,
+                    s.bucket,
+                    m.latestNav ?? '',
+                    m.r1 != null ? m.r1.toFixed(2) : '',
+                    m.r3 != null ? m.r3.toFixed(2) : '',
+                    m.r5 != null ? m.r5.toFixed(2) : '',
+                    m.r10 != null ? m.r10.toFixed(2) : '',
+                    m.r15 != null ? m.r15.toFixed(2) : '',
+                    roll ? roll.avg.toFixed(2) : '',
+                    roll ? roll.min.toFixed(2) : '',
+                    roll ? roll.max.toFixed(2) : ''
+                ].join(',');
+            });
+
+            if (!rows.length) return;
+            const header = ['Scheme_Code', 'Scheme_Name', 'Category', 'Latest_NAV', '1Y_CAGR_%', '3Y_CAGR_%', '5Y_CAGR_%', '10Y_CAGR_%', '15Y_CAGR_%', `Roll_${winYrs}Y_Avg_%`, `Roll_${winYrs}Y_Min_%`, `Roll_${winYrs}Y_Max_%`];
+            const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'MF_Comparison_Returns.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        window.addEventListener('DOMContentLoaded', loadCatalog);
+    </script>
+</body>
+</html>
