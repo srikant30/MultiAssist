@@ -268,7 +268,7 @@
                     <span class="nav-icon">🔑</span><span class="nav-label">Password Vault</span>
                 </div>
                 <div class="nav-item" data-view="Converter" onclick="loadView('Converter')">
-                    <span class="nav-icon">💱</span><span class="nav-label">FX & Metric</span>
+                    <span class="nav-icon">💱</span><span class="nav-label">FX &amp; Metric</span>
                 </div>
                 <div class="nav-item" data-view="MoneySplit" onclick="loadView('MoneySplit')">
                     <span class="nav-icon">💰</span><span class="nav-label">MoneySplit</span>
@@ -278,6 +278,18 @@
                 </div>
                 <div class="nav-item" data-view="QRCode" onclick="loadView('QRCode')">
                     <span class="nav-icon">📱</span><span class="nav-label">QR Generator</span>
+                </div>
+                <div class="nav-item" data-view="LoanSim" onclick="loadView('LoanSim')">
+                    <span class="nav-icon">🏦</span><span class="nav-label">Loan Simulator</span>
+                </div>
+                <div class="nav-item" data-view="DateDiff" onclick="loadView('DateDiff')">
+                    <span class="nav-icon">📅</span><span class="nav-label">Date &amp; Days</span>
+                </div>
+                <div class="nav-item" data-view="TimeZone" onclick="loadView('TimeZone')">
+                    <span class="nav-icon">🌐</span><span class="nav-label">Time Zones</span>
+                </div>
+                <div class="nav-item" data-view="RegexLab" onclick="loadView('RegexLab')">
+                    <span class="nav-icon">🧪</span><span class="nav-label">Regex Lab</span>
                 </div>
             </nav>
         </aside>
@@ -319,7 +331,7 @@
                     </div>
 
                     <div class="readme-card">
-                        <h3>FX & Metric Converter</h3>
+                        <h3>FX &amp; Metric Converter</h3>
                         <p>Real-time rates and regional land measurements.</p>
                         <ul>
                             <li>Live Forex rates via API.</li>
@@ -343,8 +355,8 @@
                         <h3>Data Cleansing Pro</h3>
                         <p>Standardize technical Excel/CSV data.</p>
                         <ul>
-                            <li>Text & Date normalization.</li>
-                            <li>Regex Find & Replace.</li>
+                            <li>Text &amp; Date normalization.</li>
+                            <li>Regex Find &amp; Replace.</li>
                         </ul>
                         <button class="btn-launch" style="margin-top:15px" onclick="loadView('DataCleansing')">Open Cleanser</button>
                     </div>
@@ -357,6 +369,46 @@
                             <li>Download crisp PNG or vector SVG.</li>
                         </ul>
                         <button class="btn-launch" style="margin-top:15px" onclick="loadView('QRCode')">Open QR Generator</button>
+                    </div>
+
+                    <div class="readme-card">
+                        <h3>EMI &amp; Loan Simulator</h3>
+                        <p>Model monthly amortization schedules and prepayment savings.</p>
+                        <ul>
+                            <li>Extra monthly &amp; lump-sum prepayments.</li>
+                            <li>Tenure vs. EMI reduction comparison.</li>
+                        </ul>
+                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('LoanSim')">Open Loan Simulator</button>
+                    </div>
+
+                    <div class="readme-card">
+                        <h3>Date &amp; Business Days</h3>
+                        <p>Compute intervals and business-day offsets locally.</p>
+                        <ul>
+                            <li>Exact years, months, days &amp; weeks.</li>
+                            <li>Add/subtract Mon–Fri business days.</li>
+                        </ul>
+                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('DateDiff')">Open Date &amp; Days</button>
+                    </div>
+
+                    <div class="readme-card">
+                        <h3>Time Zone Scheduler</h3>
+                        <p>Compare meeting times across IST, UTC, EST, CET, and SGT.</p>
+                        <ul>
+                            <li>Automatic Daylight Saving handling.</li>
+                            <li>Instant multi-region clock grid.</li>
+                        </ul>
+                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('TimeZone')">Open Time Zones</button>
+                    </div>
+
+                    <div class="readme-card">
+                        <h3>Regex &amp; Text Extractor</h3>
+                        <p>Test patterns and extract structured values from text or logs.</p>
+                        <ul>
+                            <li>Presets for emails, IPs, URLs &amp; PAN.</li>
+                            <li>Live match index &amp; pattern testing.</li>
+                        </ul>
+                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('RegexLab')">Open Regex Lab</button>
                     </div>
                 </div>
             </div>
