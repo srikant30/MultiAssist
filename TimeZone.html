@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Zone Converter | MultiAssist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --card: #ffffff;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 2.5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-dark);
+        }
+        header h2 { font-size: 2rem; margin: 0 0 0.35rem; }
+        header p { color: var(--text-muted); margin: 0 0 1.5rem; }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px;
+            max-width: 1050px;
+            box-shadow: 0 4px 6px rgba(15, 23, 42, 0.04);
+            margin-bottom: 20px;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: #fff;
+        }
+        .zone-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+            max-width: 1050px;
+            padding-bottom: 40px;
+        }
+        .zone-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+        }
+        .zone-code { font-size: 0.78rem; font-weight: 800; color: var(--primary); }
+        .zone-name { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+        .zone-time { font-size: 1.35rem; font-weight: 800; }
+        .zone-date { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+        @media (max-width: 768px) {
+            body { padding: 1.25rem 1rem; }
+            header h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h2>🌐 Cross-Region Time Zone Scheduler</h2>
+        <p>Convert any reference time across IST, UTC, EST/EDT, CET/CEST, and SGT with DST awareness.</p>
+    </header>
+
+    <div class="card">
+        <div class="controls">
+            <div>
+                <label for="refDate">Date</label>
+                <input type="date" id="refDate" onchange="updateZones()">
+            </div>
+            <div>
+                <label for="refTime">Time</label>
+                <input type="time" id="refTime" value="16:00" onchange="updateZones()">
+            </div>
+            <div>
+                <label for="refZone">Source Time Zone</label>
+                <select id="refZone" onchange="updateZones()">
+                    <option value="Asia/Kolkata" selected>IST — India (Asia/Kolkata)</option>
+                    <option value="UTC">UTC — Coordinated Universal Time</option>
+                    <option value="America/New_York">EST/EDT — US Eastern</option>
+                    <option value="Europe/Berlin">CET/CEST — Central Europe</option>
+                    <option value="Asia/Singapore">SGT — Singapore</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="zone-grid" id="zoneCards"></div>
+
+    <script>
+        const ZONES = [
+            { code: 'IST', name: 'India Standard Time', tz: 'Asia/Kolkata' },
+            { code: 'UTC', name: 'Coordinated Universal Time', tz: 'UTC' },
+            { code: 'US EAST', name: 'US Eastern (EST/EDT)', tz: 'America/New_York' },
+            { code: 'EUROPE', name: 'Central Europe (CET/CEST)', tz: 'Europe/Berlin' },
+            { code: 'SGT', name: 'Singapore Time', tz: 'Asia/Singapore' }
+        ];
+
+        function getOffsetMinutes(date, timeZone) {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).formatToParts(date);
+
+            const map = {};
+            parts.forEach(p => { if (p.type !== 'literal') map[p.type] = parseInt(p.value, 10); });
+            const asUtc = Date.UTC(map.year, map.month - 1, map.day, map.hour === 24 ? 0 : map.hour, map.minute, map.second);
+            return (asUtc - date.getTime()) / 60000;
+        }
+
+        function updateZones() {
+            const dStr = document.getElementById('refDate').value;
+            const tStr = document.getElementById('refTime').value || '00:00';
+            const srcTz = document.getElementById('refZone').value;
+            if (!dStr) return;
+
+            const [y, m, d] = dStr.split('-').map(Number);
+            const [hh, mm] = tStr.split(':').map(Number);
+
+            const naiveUtc = new Date(Date.UTC(y, m - 1, d, hh, mm, 0));
+            const offsetMin = getOffsetMinutes(naiveUtc, srcTz);
+            const instant = new Date(naiveUtc.getTime() - offsetMin * 60000);
+
+            const container = document.getElementById('zoneCards');
+            container.innerHTML = ZONES.map(z => {
+                const timeText = new Intl.DateTimeFormat('en-IN', {
+                    timeZone: z.tz,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                }).format(instant);
+
+                const dateText = new Intl.DateTimeFormat('en-IN', {
+                    timeZone: z.tz,
+                    weekday: 'short',
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                }).format(instant);
+
+                return `
+                    <div class="zone-card">
+                        <div class="zone-code">${z.code}</div>
+                        <div class="zone-name">${z.name}</div>
+                        <div class="zone-time">${timeText}</div>
+                        <div class="zone-date">${dateText}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const now = new Date();
+            document.getElementById('refDate').value = now.toISOString().split('T')[0];
+            updateZones();
+        });
+    </script>
+</body>
+</html>
