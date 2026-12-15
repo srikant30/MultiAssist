@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Data Cleansing Software</title>
+<title>Data Cleansing Pro | MultiAssist</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #f1f5f9;
+  --bg: #080d17;
   --surface: #0c111e;
   --card: #111826;
   --card2: #161f30;
@@ -24,10 +24,9 @@
   --red-dim: rgba(248,113,113,0.1);
   --purple: #a78bfa;
   --purple-dim: rgba(167,139,250,0.1);
-  --orange: #fb923c;
   --text: #e2e8f0;
   --text2: #94a3b8;
-  --text3: #4a5568;
+  --text3: #64748b;
   --mono: 'JetBrains Mono', monospace;
   --sans: 'Space Grotesk', sans-serif;
 }
@@ -42,7 +41,7 @@ body {
 }
 
 /* ── SCROLLBAR ── */
-::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
 
@@ -50,7 +49,7 @@ body {
 .topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 0 2rem;
+  padding: 0 1.5rem;
   height: 56px;
   display: flex;
   align-items: center;
@@ -58,6 +57,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 200;
+  gap: 1rem;
 }
 .brand {
   display: flex;
@@ -77,10 +77,24 @@ body {
   letter-spacing: -0.01em;
 }
 .brand-name span { color: var(--accent); }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.privacy-pill {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--green);
+  background: var(--green-dim);
+  border: 1px solid rgba(0,229,160,0.25);
+  padding: 0.25rem 0.65rem;
+  border-radius: 99px;
+}
 .step-indicator {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   font-size: 0.72rem;
   color: var(--text2);
   font-family: var(--mono);
@@ -97,19 +111,20 @@ body {
 /* ── UPLOAD SCREEN ── */
 #screen-upload {
   min-height: calc(100vh - 56px);
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   padding: 2rem;
   position: relative;
   overflow: hidden;
 }
+#screen-upload.active { display: flex; }
 #screen-upload::before {
   content: '';
   position: absolute;
   width: 800px; height: 800px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(0,200,255,0.06) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(0,200,255,0.07) 0%, transparent 65%);
   top: 50%; left: 50%;
   transform: translate(-50%,-50%);
   pointer-events: none;
@@ -119,16 +134,16 @@ body {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 24px;
-  padding: 3rem;
-  max-width: 580px;
+  padding: 2.75rem;
+  max-width: 600px;
   width: 100%;
   position: relative;
   z-index: 1;
-  box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+  box-shadow: 0 40px 80px rgba(0,0,0,0.55);
 }
 .upload-heading {
   text-align: center;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
 }
 .upload-heading h1 {
   font-size: 2rem;
@@ -146,12 +161,12 @@ body {
 .drop-zone {
   border: 2px dashed var(--border2);
   border-radius: 16px;
-  padding: 3rem 2rem;
+  padding: 2.75rem 2rem;
   text-align: center;
   cursor: pointer;
   position: relative;
   transition: all 0.25s;
-  background: rgba(255,255,255,0.01);
+  background: rgba(255,255,255,0.015);
 }
 .drop-zone:hover, .drop-zone.over {
   border-color: var(--accent);
@@ -160,15 +175,31 @@ body {
 .drop-zone input[type="file"] {
   position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
 }
-.dz-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.dz-icon { font-size: 2.4rem; margin-bottom: 0.75rem; }
 .dz-cta { font-weight: 600; color: var(--accent); font-size: 1rem; }
 .dz-sub { color: var(--text3); font-size: 0.78rem; margin-top: 0.4rem; font-family: var(--mono); }
+
+.sheet-picker-box {
+  display: none;
+  margin-top: 1.25rem;
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 1rem;
+}
+.sheet-picker-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
 
 .upload-features {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-top: 2rem;
+  gap: 0.65rem;
+  margin-top: 1.75rem;
 }
 .uf-item {
   display: flex;
@@ -179,9 +210,8 @@ body {
   background: rgba(255,255,255,0.02);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 0.6rem 0.9rem;
+  padding: 0.55rem 0.85rem;
 }
-.uf-icon { font-size: 1rem; }
 
 /* ── SCREENS ── */
 .screen { display: none; }
@@ -190,7 +220,7 @@ body {
 /* ── MAIN LAYOUT ── */
 .app-layout {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 290px 1fr;
   min-height: calc(100vh - 56px);
 }
 
@@ -198,30 +228,32 @@ body {
 .sidebar {
   background: var(--surface);
   border-right: 1px solid var(--border);
-  padding: 1.5rem 1rem;
+  padding: 1.25rem 0.9rem;
   overflow-y: auto;
   position: sticky;
   top: 56px;
   height: calc(100vh - 56px);
+  display: flex;
+  flex-direction: column;
 }
-.sidebar-section { margin-bottom: 0.5rem; }
+.sidebar-section { margin-bottom: 0.4rem; }
 .sidebar-header {
   font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text3);
-  padding: 0.5rem 0.75rem;
-  margin-bottom: 0.25rem;
+  padding: 0.4rem 0.75rem;
+  margin-bottom: 0.2rem;
 }
 .sidebar-item {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: 10px;
+  padding: 0.52rem 0.75rem;
+  border-radius: 9px;
   cursor: pointer;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   color: var(--text2);
   transition: all 0.15s;
   border: 1px solid transparent;
@@ -230,23 +262,34 @@ body {
 .sidebar-item.active {
   background: var(--accent-dim);
   color: var(--accent);
-  border-color: rgba(0,200,255,0.2);
+  border-color: rgba(0,200,255,0.25);
 }
-.sidebar-item .si-icon { font-size: 1rem; width: 20px; text-align: center; }
-.sidebar-item .si-badge {
-  margin-left: auto;
-  background: var(--accent-dim);
-  color: var(--accent);
-  border-radius: 20px;
-  padding: 0.1rem 0.5rem;
-  font-size: 0.6rem;
+.sidebar-item .si-icon { font-size: 0.95rem; width: 20px; text-align: center; }
+.sidebar-divider { height: 1px; background: var(--border); margin: 0.65rem 0.5rem; }
+
+.preset-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+.mini-btn {
   font-family: var(--mono);
+  font-size: 0.7rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 8px;
+  background: var(--card2);
+  color: var(--text2);
+  border: 1px solid var(--border2);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
 }
-.sidebar-divider { height: 1px; background: var(--border); margin: 0.75rem 0.5rem; }
+.mini-btn:hover { color: var(--accent); border-color: var(--accent); }
 
 .run-btn {
   width: 100%;
-  margin-top: 1.5rem;
+  margin-top: 0.85rem;
   padding: 0.85rem;
   background: linear-gradient(135deg, var(--accent), #0099cc);
   border: none;
@@ -257,42 +300,94 @@ body {
   font-size: 0.88rem;
   cursor: pointer;
   transition: opacity 0.2s, transform 0.2s;
-  letter-spacing: -0.01em;
 }
-.run-btn:hover { opacity: 0.88; transform: translateY(-1px); }
-.run-btn:active { transform: translateY(0); }
+.run-btn:hover { opacity: 0.9; transform: translateY(-1px); }
 
 /* ── CONTENT AREA ── */
 .content { overflow-y: auto; }
-
-/* ── PANEL ── */
-.panel { padding: 2rem; }
+.panel { padding: 1.75rem 2rem; max-width: 1120px; }
 .panel-title {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.3rem;
 }
-.panel-sub { color: var(--text2); font-size: 0.83rem; margin-bottom: 1.75rem; }
+.panel-sub { color: var(--text2); font-size: 0.82rem; margin-bottom: 1.25rem; }
+
+/* ── PROFILER GRID ── */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+.prof-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+}
+.prof-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+.prof-name {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.type-pill {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+.type-num  { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.25); }
+.type-date { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(167,139,250,0.25); }
+.type-txt  { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(0,200,255,0.25); }
+.prof-meta {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--text2);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+.prof-sample {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--text3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /* ── CARDS ── */
 .option-card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  margin-bottom: 1rem;
+  margin-bottom: 0.85rem;
   overflow: hidden;
   transition: border-color 0.2s;
 }
-.option-card.active-card { border-color: rgba(0,200,255,0.3); }
+.option-card.active-card { border-color: rgba(0,200,255,0.35); }
 .card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.25rem;
+  padding: 0.95rem 1.2rem;
   cursor: pointer;
   user-select: none;
   background: rgba(255,255,255,0.01);
+  gap: 1rem;
 }
 .card-head-left { display: flex; align-items: center; gap: 0.75rem; }
 .card-head-icon { font-size: 1.1rem; }
@@ -323,12 +418,12 @@ body {
 .card-toggle input:checked + .toggle-slider { background: var(--accent); }
 .card-toggle input:checked + .toggle-slider::after { transform: translateX(18px); }
 .card-body {
-  padding: 0 1.25rem;
+  padding: 0 1.2rem;
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.3s ease, padding 0.3s ease;
 }
-.card-body.open { max-height: 600px; padding: 0.75rem 1.25rem 1.25rem; }
+.card-body.open { max-height: 750px; padding: 0.75rem 1.2rem 1.2rem; border-top: 1px solid rgba(255,255,255,0.04); }
 
 /* ── FORM ELEMENTS ── */
 .form-row {
@@ -338,7 +433,7 @@ body {
   margin-bottom: 0.75rem;
   flex-wrap: wrap;
 }
-.form-label { font-size: 0.78rem; color: var(--text2); min-width: 140px; }
+.form-label { font-size: 0.78rem; color: var(--text2); min-width: 145px; }
 .form-select, .form-input {
   font-family: var(--mono);
   font-size: 0.78rem;
@@ -353,12 +448,11 @@ body {
 }
 .form-select:focus, .form-input:focus { border-color: var(--accent); }
 .form-select option { background: var(--card2); }
-.form-hint { font-size: 0.7rem; color: var(--text3); margin-top: 0.25rem; font-family: var(--mono); }
 
 /* ── COLUMN GRID ── */
 .col-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
@@ -366,24 +460,22 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.48rem 0.7rem;
   background: var(--card2);
   border: 1px solid var(--border);
   border-radius: 8px;
   cursor: pointer;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   transition: all 0.15s;
   user-select: none;
 }
 .col-check:hover { border-color: var(--border2); }
 .col-check input { accent-color: var(--accent); cursor: pointer; }
 .col-check.checked { background: var(--accent-dim); border-color: rgba(0,200,255,0.3); color: var(--accent); }
-.col-check-label { font-family: var(--mono); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.col-check-label { font-family: var(--mono); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; flex: 1; }
 
 /* ── PREVIEW TABLE ── */
-.preview-container {
-  padding: 1.5rem 2rem;
-}
+.preview-container { padding: 1.5rem 2rem; }
 .preview-toolbar {
   display: flex;
   align-items: center;
@@ -392,27 +484,31 @@ body {
   flex-wrap: wrap;
   gap: 0.75rem;
 }
-.preview-title { font-weight: 700; font-size: 1.1rem; }
-.preview-stats { display: flex; gap: 0.75rem; }
+.preview-title { font-weight: 700; font-size: 1.15rem; }
+.preview-stats { display: flex; gap: 0.55rem; flex-wrap: wrap; }
 .stat-chip {
   font-size: 0.72rem;
   font-family: var(--mono);
   padding: 0.3rem 0.7rem;
   border-radius: 20px;
   border: 1px solid;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
 }
+.stat-chip:hover { transform: translateY(-1px); }
+.stat-chip.active-filter { box-shadow: 0 0 0 2px rgba(255,255,255,0.2); }
 .stat-chip.green  { color: var(--green);  border-color: rgba(0,229,160,0.3); background: var(--green-dim); }
 .stat-chip.yellow { color: var(--yellow); border-color: rgba(251,191,36,0.3); background: var(--yellow-dim); }
 .stat-chip.red    { color: var(--red);    border-color: rgba(248,113,113,0.3); background: var(--red-dim); }
 .stat-chip.blue   { color: var(--accent); border-color: rgba(0,200,255,0.3); background: var(--accent-dim); }
 
-.table-wrap { overflow: auto; max-height: 400px; border: 1px solid var(--border); border-radius: 12px; }
+.table-wrap { overflow: auto; max-height: 440px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 table { width: 100%; border-collapse: collapse; font-size: 0.76rem; font-family: var(--mono); }
 thead th {
   background: var(--surface);
   color: var(--text2);
   font-weight: 500;
-  padding: 0.65rem 1rem;
+  padding: 0.65rem 0.9rem;
   text-align: left;
   border-bottom: 1px solid var(--border);
   position: sticky;
@@ -420,79 +516,84 @@ thead th {
   font-size: 0.68rem;
   letter-spacing: 0.05em;
   white-space: nowrap;
+  z-index: 2;
 }
 tbody tr { border-bottom: 1px solid rgba(255,255,255,0.03); transition: background 0.1s; }
-tbody tr:hover { background: rgba(255,255,255,0.03); }
-tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
-.cell-error { background: var(--red-dim); color: var(--red); border-radius: 4px; padding: 0.1rem 0.4rem; }
-.cell-warn  { background: var(--yellow-dim); color: var(--yellow); border-radius: 4px; padding: 0.1rem 0.4rem; }
+tbody tr:hover { background: rgba(255,255,255,0.035); }
+tbody td { padding: 0.55rem 0.9rem; color: var(--text); white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.cell-error { background: var(--red-dim); color: var(--red); border-radius: 4px; padding: 0.12rem 0.4rem; }
+.cell-warn  { background: var(--yellow-dim); color: var(--yellow); border-radius: 4px; padding: 0.12rem 0.4rem; }
 .cell-ok    { color: var(--green); }
 
 /* ── ISSUES PANEL ── */
-.issues-list { margin-top: 1rem; }
+.issues-list { margin-top: 0.75rem; }
 .issue-item {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  padding: 0.7rem 1rem;
   border-radius: 10px;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
   font-size: 0.8rem;
 }
-.issue-item.err { background: var(--red-dim); border: 1px solid rgba(248,113,113,0.2); }
+.issue-item.err  { background: var(--red-dim); border: 1px solid rgba(248,113,113,0.2); }
 .issue-item.warn { background: var(--yellow-dim); border: 1px solid rgba(251,191,36,0.2); }
 .issue-item.info { background: var(--accent-dim); border: 1px solid rgba(0,200,255,0.2); }
 .issue-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.05rem; }
 .issue-msg { flex: 1; }
-.issue-msg strong { display: block; margin-bottom: 0.15rem; }
+.issue-msg strong { display: block; margin-bottom: 0.1rem; }
 .issue-msg span { color: var(--text2); font-size: 0.74rem; font-family: var(--mono); }
 
 /* ── DOWNLOAD SCREEN ── */
 .done-screen {
   text-align: center;
-  padding: 4rem 2rem;
+  padding: 3.5rem 2rem;
+  max-width: 900px;
+  margin: 0 auto;
 }
-.done-icon { font-size: 4rem; margin-bottom: 1.5rem; }
-.done-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 0.5rem; }
+.done-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+.done-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 0.4rem; }
 .done-title em { font-style: normal; color: var(--green); }
-.done-sub { color: var(--text2); font-size: 0.88rem; margin-bottom: 2.5rem; }
+.done-sub { color: var(--text2); font-size: 0.88rem; margin-bottom: 2rem; }
 .done-stats {
   display: flex;
   justify-content: center;
-  gap: 1.5rem;
+  gap: 1.25rem;
   flex-wrap: wrap;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2.25rem;
 }
 .done-stat {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 1.25rem 2rem;
+  padding: 1.15rem 1.75rem;
   text-align: center;
+  min-width: 140px;
 }
-.done-stat-val { font-size: 2rem; font-weight: 700; font-family: var(--mono); }
-.done-stat-lbl { font-size: 0.74rem; color: var(--text2); margin-top: 0.25rem; }
-.download-btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+.done-stat-val { font-size: 1.85rem; font-weight: 700; font-family: var(--mono); }
+.done-stat-lbl { font-size: 0.74rem; color: var(--text2); margin-top: 0.2rem; }
+.download-btns { display: flex; justify-content: center; gap: 0.85rem; flex-wrap: wrap; }
 .dl-btn {
-  padding: 0.85rem 2rem;
+  padding: 0.85rem 1.5rem;
   border-radius: 12px;
   font-family: var(--sans);
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   cursor: pointer;
   transition: all 0.2s;
   border: none;
 }
 .dl-btn.primary { background: linear-gradient(135deg, var(--green), #009970); color: #000; }
+.dl-btn.accent  { background: linear-gradient(135deg, var(--accent), #0099cc); color: #000; }
+.dl-btn.warn    { background: var(--yellow-dim); border: 1px solid rgba(251,191,36,0.35); color: var(--yellow); }
 .dl-btn.secondary { background: var(--card); border: 1px solid var(--border2); color: var(--text); }
-.dl-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+.dl-btn:hover { opacity: 0.88; transform: translateY(-1px); }
 
 /* ── SECTION SELECTORS ── */
 .section-toggle-group {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.45rem;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
 }
 .stg-btn {
   font-family: var(--mono);
@@ -505,7 +606,7 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
   cursor: pointer;
   transition: all 0.15s;
 }
-.stg-btn.sel { background: var(--accent-dim); border-color: rgba(0,200,255,0.3); color: var(--accent); }
+.stg-btn.sel { background: var(--accent-dim); border-color: rgba(0,200,255,0.35); color: var(--accent); }
 
 /* ── FIND REPLACE ── */
 .fr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
@@ -513,47 +614,49 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
 /* ── TOAST ── */
 .toast {
   position: fixed;
-  bottom: 2rem; right: 2rem;
+  bottom: 1.5rem; right: 1.5rem;
   background: var(--card2);
   border: 1px solid var(--border2);
   border-radius: 12px;
-  padding: 0.9rem 1.25rem;
+  padding: 0.85rem 1.2rem;
   font-size: 0.82rem;
   z-index: 999;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.55);
   transform: translateY(100px);
   opacity: 0;
-  transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
 }
 .toast.show { transform: translateY(0); opacity: 1; }
 
 /* ── PROGRESS ── */
 .progress-bar-wrap {
-  height: 3px;
+  height: 4px;
   background: var(--border);
   border-radius: 99px;
   overflow: hidden;
-  margin-bottom: 1rem;
+  margin-bottom: 0.45rem;
 }
 .progress-bar-fill {
   height: 100%;
   background: linear-gradient(90deg, var(--accent), var(--green));
   border-radius: 99px;
-  transition: width 0.5s ease;
+  transition: width 0.35s ease;
 }
 
 /* ── RESPONSIVE ── */
 @media(max-width: 900px) {
   .app-layout { grid-template-columns: 1fr; }
   .sidebar { position: static; height: auto; }
+  .privacy-pill { display: none; }
 }
 @media(max-width: 600px) {
-  .fr-grid { grid-template-columns: 1fr; }
-  .panel { padding: 1rem; }
+  .fr-grid, .upload-features { grid-template-columns: 1fr; }
+  .panel, .preview-container { padding: 1rem; }
   .col-grid { grid-template-columns: repeat(2, 1fr); }
+  .upload-panel { padding: 1.75rem 1.25rem; }
 }
 </style>
 </head>
@@ -563,14 +666,17 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
 <div class="topbar">
   <div class="brand">
     <div class="brand-icon">🧹</div>
-    <div class="brand-name">Data <span>Cleansing</span> Software</div>
+    <div class="brand-name">Data <span>Cleansing</span> Pro</div>
   </div>
-  <div class="step-indicator">
-    <div class="step-dot active" id="dot-1"></div>
-    <div class="step-dot" id="dot-2"></div>
-    <div class="step-dot" id="dot-3"></div>
-    <div class="step-dot" id="dot-4"></div>
-    <span id="step-label">Step 1 of 4 · Upload</span>
+  <div class="topbar-right">
+    <span class="privacy-pill">🔒 100% Local Browser Processing</span>
+    <div class="step-indicator">
+      <div class="step-dot active" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+      <div class="step-dot" id="dot-4"></div>
+      <span id="step-label">Step 1 of 4 · Upload</span>
+    </div>
   </div>
 </div>
 
@@ -579,7 +685,7 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
   <div class="upload-panel">
     <div class="upload-heading">
       <h1>Clean Your <em>Data</em> Instantly</h1>
-      <p>Upload any Excel or CSV file. Configure cleansing rules.<br>Download a clean, validated dataset in seconds.</p>
+      <p>Upload any Excel or CSV file, profile columns, configure cleansing rules, and export validated output locally.</p>
     </div>
     <div class="drop-zone" id="drop-zone">
       <input type="file" id="file-input" accept=".xlsx,.xls,.csv" />
@@ -587,13 +693,22 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
       <div class="dz-cta">Click to browse or drag &amp; drop</div>
       <div class="dz-sub">.xlsx · .xls · .csv &nbsp;|&nbsp; Up to 25 MB</div>
     </div>
+
+    <div class="sheet-picker-box" id="sheet-picker-box">
+      <div style="font-size:0.76rem;color:var(--text2);font-family:var(--mono);">📑 Multiple worksheets detected — select sheet to cleanse:</div>
+      <div class="sheet-picker-row">
+        <select class="form-select" id="sel-workbook-sheet" style="flex:1;"></select>
+        <button type="button" onclick="confirmSheetLoad()" style="background:var(--accent);color:#000;border:none;border-radius:8px;padding:0.48rem 1rem;font-weight:700;font-size:0.8rem;cursor:pointer;">Load Sheet →</button>
+      </div>
+    </div>
+
     <div class="upload-features">
-      <div class="uf-item"><span class="uf-icon">✂️</span> Trim & clean text</div>
-      <div class="uf-item"><span class="uf-icon">📅</span> Date normalization</div>
-      <div class="uf-item"><span class="uf-icon">🔍</span> Duplicate detection</div>
-      <div class="uf-item"><span class="uf-icon">✅</span> Validation rules</div>
-      <div class="uf-item"><span class="uf-icon">🔢</span> Number formatting</div>
-      <div class="uf-item"><span class="uf-icon">📤</span> Export Excel / CSV</div>
+      <div class="uf-item"><span>📊</span> Column profiling</div>
+      <div class="uf-item"><span>✂️</span> Trim, split &amp; merge</div>
+      <div class="uf-item"><span>📅</span> Date &amp; FY normalization</div>
+      <div class="uf-item"><span>🔍</span> Regex &amp; outlier checks</div>
+      <div class="uf-item"><span>💾</span> Save/Load JSON presets</div>
+      <div class="uf-item"><span>📤</span> Clean &amp; Audit exports</div>
     </div>
     <p id="upload-err" style="color:var(--red);font-size:0.78rem;margin-top:1rem;display:none;text-align:center;"></p>
   </div>
@@ -607,57 +722,84 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
     <div class="sidebar">
       <div class="sidebar-section">
         <div class="sidebar-header">Navigation</div>
-        <div class="sidebar-item active" onclick="navTo('sec-text')">
+        <div class="sidebar-item active" onclick="navTo('sec-profile', this)">
+          <span class="si-icon">📊</span> Column Profile
+        </div>
+        <div class="sidebar-item" onclick="navTo('sec-text', this)">
           <span class="si-icon">✏️</span> Text Cleansing
         </div>
-        <div class="sidebar-item" onclick="navTo('sec-date')">
-          <span class="si-icon">📅</span> Date & Time
+        <div class="sidebar-item" onclick="navTo('sec-columns', this)">
+          <span class="si-icon">🔀</span> Split &amp; Merge Cols
         </div>
-        <div class="sidebar-item" onclick="navTo('sec-period')">
+        <div class="sidebar-item" onclick="navTo('sec-date', this)">
+          <span class="si-icon">📅</span> Date &amp; Time
+        </div>
+        <div class="sidebar-item" onclick="navTo('sec-period', this)">
           <span class="si-icon">🗓️</span> Period Formats
         </div>
-        <div class="sidebar-item" onclick="navTo('sec-number')">
-          <span class="si-icon">🔢</span> Numbers
+        <div class="sidebar-item" onclick="navTo('sec-number', this)">
+          <span class="si-icon">🔢</span> Numbers &amp; Outliers
         </div>
-        <div class="sidebar-item" onclick="navTo('sec-validation')">
-          <span class="si-icon">✅</span> Validation
+        <div class="sidebar-item" onclick="navTo('sec-validation', this)">
+          <span class="si-icon">✅</span> Validation &amp; Regex
         </div>
-        <div class="sidebar-item" onclick="navTo('sec-mandatory')">
+        <div class="sidebar-item" onclick="navTo('sec-mandatory', this)">
           <span class="si-icon">🔴</span> Mandatory Columns
         </div>
-        <div class="sidebar-item" onclick="navTo('sec-gtZero')">
+        <div class="sidebar-item" onclick="navTo('sec-gtZero', this)">
           <span class="si-icon">📈</span> Greater Than Zero
         </div>
-        <div class="sidebar-item" onclick="navTo('sec-duplicates')">
+        <div class="sidebar-item" onclick="navTo('sec-duplicates', this)">
           <span class="si-icon">🔁</span> Duplicates
         </div>
-        <div class="sidebar-item" onclick="navTo('sec-findreplace')">
-          <span class="si-icon">🔍</span> Find & Replace
+        <div class="sidebar-item" onclick="navTo('sec-findreplace', this)">
+          <span class="si-icon">🔍</span> Find &amp; Replace
         </div>
-        <div class="sidebar-item" onclick="navTo('sec-advanced')">
+        <div class="sidebar-item" onclick="navTo('sec-advanced', this)">
           <span class="si-icon">⚙️</span> Advanced
         </div>
       </div>
 
       <div class="sidebar-divider"></div>
 
-      <div style="padding: 0 0.25rem;">
-        <div style="font-size:0.72rem;color:var(--text2);margin-bottom:0.75rem;font-family:var(--mono);">
+      <div style="padding: 0 0.25rem; margin-top: auto;">
+        <div style="font-size:0.72rem;color:var(--text2);margin-bottom:0.65rem;font-family:var(--mono);">
           📄 <span id="sb-filename" style="color:var(--accent)">—</span><br>
           <span id="sb-stats" style="color:var(--text3)">—</span>
         </div>
         <div class="progress-bar-wrap">
           <div class="progress-bar-fill" id="rules-progress" style="width:0%"></div>
         </div>
-        <div style="font-size:0.68rem;color:var(--text3);font-family:var(--mono);" id="rules-count">0 rules active</div>
-      </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.68rem;color:var(--text3);font-family:var(--mono);" id="rules-count">0 rules active</span>
+          <button type="button" onclick="clearAllRules()" style="background:none;border:none;color:var(--text3);font-family:var(--mono);font-size:0.68rem;cursor:pointer;text-decoration:underline;">Reset rules</button>
+        </div>
 
-      <button class="run-btn" onclick="runCleanse()">▶ Run Cleanse &amp; Preview</button>
+        <div class="preset-row">
+          <button type="button" class="mini-btn" onclick="exportRulesPreset()">⬇ Save Preset</button>
+          <label class="mini-btn" style="cursor:pointer;">
+            ⬆ Load Preset
+            <input type="file" id="preset-input" accept=".json" style="display:none" onchange="importRulesPreset(event)">
+          </label>
+        </div>
+
+        <button type="button" class="run-btn" onclick="runCleanse()">▶ Run Cleanse &amp; Preview</button>
+      </div>
     </div>
 
     <!-- CONTENT -->
     <div class="content" id="config-content">
       <div class="panel">
+
+        <!-- ─ COLUMN PROFILE ─ -->
+        <div id="sec-profile">
+          <div class="panel-title">📊 Column Data Profile</div>
+          <div class="panel-sub">Quick summary of inferred types, completeness, and cardinality across your uploaded dataset.</div>
+          <div class="profile-grid" id="profile-grid"></div>
+        </div>
+
+        <div style="height:2rem"></div>
+
         <!-- ─ TEXT CLEANSING ─ -->
         <div id="sec-text">
           <div class="panel-title">✏️ Text Cleansing</div>
@@ -672,8 +814,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Strips whitespace from the start of cell values</div>
                 </div>
               </div>
-              <label class="card-toggle" onclick="e=>e.stopPropagation()">
-                <input type="checkbox" id="chk-trim-lead" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-trim-lead" onchange="onRuleToggle('trim-lead')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -681,8 +823,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('trim-lead','all',this)">All</button>
-                  <button class="stg-btn" onclick="setColScope('trim-lead','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('trim-lead','all',this)">All</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('trim-lead','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-trim-lead" style="display:none"></div>
@@ -698,8 +840,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Strips whitespace from the end of cell values</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-trim-trail" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-trim-trail" onchange="onRuleToggle('trim-trail')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -707,8 +849,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('trim-trail','all',this)">All</button>
-                  <button class="stg-btn" onclick="setColScope('trim-trail','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('trim-trail','all',this)">All</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('trim-trail','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-trim-trail" style="display:none"></div>
@@ -724,8 +866,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Collapses multiple consecutive spaces into one</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-trim-extra" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-trim-extra" onchange="onRuleToggle('trim-extra')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -733,8 +875,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('trim-extra','all',this)">All</button>
-                  <button class="stg-btn" onclick="setColScope('trim-extra','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('trim-extra','all',this)">All</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('trim-extra','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-trim-extra" style="display:none"></div>
@@ -747,11 +889,11 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                 <span class="card-head-icon">🔠</span>
                 <div>
                   <div class="card-head-label">Case Conversion</div>
-                  <div class="card-head-desc">Convert text to UPPER, lower or Title Case</div>
+                  <div class="card-head-desc">Convert text to UPPER, lower, Title, or Sentence case</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-case" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-case" onchange="onRuleToggle('case')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -768,8 +910,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('case','all',this)">All</button>
-                  <button class="stg-btn" onclick="setColScope('case','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('case','all',this)">All</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('case','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-case" style="display:none"></div>
@@ -782,11 +924,11 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                 <span class="card-head-icon">🚫</span>
                 <div>
                   <div class="card-head-label">Remove Special Characters</div>
-                  <div class="card-head-desc">Strip unwanted symbols, control chars or custom patterns</div>
+                  <div class="card-head-desc">Strip unwanted symbols, control chars, or custom patterns</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-special" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-special" onchange="onRuleToggle('special')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -806,8 +948,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('special','all',this)">All</button>
-                  <button class="stg-btn" onclick="setColScope('special','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('special','all',this)">All</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('special','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-special" style="display:none"></div>
@@ -820,28 +962,28 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                 <span class="card-head-icon">📝</span>
                 <div>
                   <div class="card-head-label">Fill Blank Cells</div>
-                  <div class="card-head-desc">Replace empty / null cells with a default value</div>
+                  <div class="card-head-desc">Replace empty / null cells using column-aware defaults</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-fillblank" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-fillblank" onchange="onRuleToggle('fillblank')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
             <div class="card-body" id="cb-fillblank">
               <div class="form-row">
                 <span class="form-label">Fill text cols with</span>
-                <input type="text" class="form-input" id="inp-fill-text" placeholder="N/A" style="width:120px;" />
+                <input type="text" class="form-input" id="inp-fill-text" placeholder="N/A" style="width:140px;" />
               </div>
               <div class="form-row">
                 <span class="form-label">Fill numeric cols with</span>
-                <input type="number" class="form-input" id="inp-fill-num" placeholder="0" style="width:100px;" />
+                <input type="number" class="form-input" id="inp-fill-num" placeholder="0" style="width:140px;" />
               </div>
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('fillblank','all',this)">All</button>
-                  <button class="stg-btn" onclick="setColScope('fillblank','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('fillblank','all',this)">All</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('fillblank','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-fillblank" style="display:none"></div>
@@ -851,9 +993,77 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
 
         <div style="height:2rem"></div>
 
+        <!-- ─ SPLIT & MERGE COLUMNS ─ -->
+        <div id="sec-columns">
+          <div class="panel-title">🔀 Split &amp; Merge Columns</div>
+          <div class="panel-sub">Split delimited fields into new columns or concatenate multiple columns together.</div>
+
+          <div class="option-card" id="oc-splitcol">
+            <div class="card-head" onclick="toggleCard('splitcol')">
+              <div class="card-head-left">
+                <span class="card-head-icon">✂️</span>
+                <div>
+                  <div class="card-head-label">Split Column by Delimiter</div>
+                  <div class="card-head-desc">Split one column into multiple numbered columns</div>
+                </div>
+              </div>
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-splitcol" onchange="onRuleToggle('splitcol')">
+                <div class="toggle-slider"></div>
+              </label>
+            </div>
+            <div class="card-body" id="cb-splitcol">
+              <div class="form-row">
+                <span class="form-label">Source column</span>
+                <select class="form-select" id="sel-split-src"><option value="">— select —</option></select>
+              </div>
+              <div class="form-row">
+                <span class="form-label">Delimiter</span>
+                <input type="text" class="form-input" id="inp-split-delim" placeholder="," value="," style="width:100px;" />
+              </div>
+              <div class="form-row">
+                <span class="form-label">Output prefix</span>
+                <input type="text" class="form-input" id="inp-split-prefix" placeholder="Part" style="width:160px;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="option-card" id="oc-mergecol">
+            <div class="card-head" onclick="toggleCard('mergecol')">
+              <div class="card-head-left">
+                <span class="card-head-icon">🔗</span>
+                <div>
+                  <div class="card-head-label">Merge / Concatenate Columns</div>
+                  <div class="card-head-desc">Combine two or more columns into a single new column</div>
+                </div>
+              </div>
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-mergecol" onchange="onRuleToggle('mergecol')">
+                <div class="toggle-slider"></div>
+              </label>
+            </div>
+            <div class="card-body" id="cb-mergecol">
+              <div class="form-row">
+                <span class="form-label">New column name</span>
+                <input type="text" class="form-input" id="inp-merge-name" placeholder="Combined_Col" style="width:180px;" />
+              </div>
+              <div class="form-row">
+                <span class="form-label">Separator</span>
+                <input type="text" class="form-input" id="inp-merge-sep" value=" " placeholder="Space or -" style="width:120px;" />
+              </div>
+              <div class="form-row">
+                <span class="form-label">Columns to merge</span>
+              </div>
+              <div class="col-grid" id="cols-mergecol"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:2rem"></div>
+
         <!-- ─ DATE ─ -->
         <div id="sec-date">
-          <div class="panel-title">📅 Date & Time Formatting</div>
+          <div class="panel-title">📅 Date &amp; Time Formatting</div>
           <div class="panel-sub">Standardize date columns to a consistent output format.</div>
           <div class="option-card" id="oc-date">
             <div class="card-head" onclick="toggleCard('date')">
@@ -864,8 +1074,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Convert all date values to a standard output format</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-date" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-date" onchange="onRuleToggle('date')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -886,8 +1096,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('date','all',this)">All date cols</button>
-                  <button class="stg-btn" onclick="setColScope('date','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('date','all',this)">All date cols</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('date','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-date" style="display:none"></div>
@@ -900,7 +1110,7 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
         <!-- ─ PERIOD FORMATS ─ -->
         <div id="sec-period">
           <div class="panel-title">🗓️ Period Formats</div>
-          <div class="panel-sub">Add or reformat Quarter, Month, and Year columns derived from date fields.</div>
+          <div class="panel-sub">Add Quarter, Month, and Year columns derived from date fields.</div>
 
           <div class="option-card" id="oc-quarter">
             <div class="card-head" onclick="toggleCard('quarter')">
@@ -911,8 +1121,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Derive or standardize quarter values</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-quarter" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-quarter" onchange="onRuleToggle('quarter')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -949,8 +1159,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Derive or standardize month values</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-month" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-month" onchange="onRuleToggle('month')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -983,11 +1193,11 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                 <span class="card-head-icon">📊</span>
                 <div>
                   <div class="card-head-label">Year Format</div>
-                  <div class="card-head-desc">Derive or standardize year values</div>
+                  <div class="card-head-desc">Derive or standardize year values (Calendar or Indian FY)</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-year" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-year" onchange="onRuleToggle('year')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -1015,10 +1225,10 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
 
         <div style="height:2rem"></div>
 
-        <!-- ─ NUMBERS ─ -->
+        <!-- ─ NUMBERS & OUTLIERS ─ -->
         <div id="sec-number">
-          <div class="panel-title">🔢 Number Formatting</div>
-          <div class="panel-sub">Clean and standardize numeric values across columns.</div>
+          <div class="panel-title">🔢 Number Formatting &amp; Outliers</div>
+          <div class="panel-sub">Clean numeric strings, clamp ranges, and detect statistical outliers.</div>
 
           <div class="option-card" id="oc-numclean">
             <div class="card-head" onclick="toggleCard('numclean')">
@@ -1029,19 +1239,19 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Remove currency symbols, commas; convert text-numbers to numeric</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-numclean" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-numclean" onchange="onRuleToggle('numclean')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
             <div class="card-body" id="cb-numclean">
               <div class="form-row">
                 <span class="form-label">Remove currency symbol</span>
-                <input type="text" class="form-input" id="inp-currency" placeholder="₹ $ € £" style="width:100px;" />
+                <input type="text" class="form-input" id="inp-currency" placeholder="₹ $ € £" style="width:120px;" />
               </div>
               <div class="form-row">
                 <span class="form-label">Decimal places</span>
-                <select class="form-select" id="sel-decimals" style="width:120px;">
+                <select class="form-select" id="sel-decimals" style="width:140px;">
                   <option value="-1">No change</option>
                   <option value="0">0</option>
                   <option value="1">1</option>
@@ -1053,8 +1263,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('numclean','all',this)">All</button>
-                  <button class="stg-btn" onclick="setColScope('numclean','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('numclean','all',this)">All</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('numclean','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-numclean" style="display:none"></div>
@@ -1070,8 +1280,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Clamp numeric values within a defined range</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-numrange" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-numrange" onchange="onRuleToggle('numrange')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -1087,21 +1297,51 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('numrange','all',this)">All numeric</button>
-                  <button class="stg-btn" onclick="setColScope('numrange','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('numrange','all',this)">All numeric</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('numrange','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-numrange" style="display:none"></div>
+            </div>
+          </div>
+
+          <div class="option-card" id="oc-outliers">
+            <div class="card-head" onclick="toggleCard('outliers')">
+              <div class="card-head-left">
+                <span class="card-head-icon">📉</span>
+                <div>
+                  <div class="card-head-label">Statistical Outlier Detection (IQR)</div>
+                  <div class="card-head-desc">Detect values outside Q1 − 1.5×IQR and Q3 + 1.5×IQR</div>
+                </div>
+              </div>
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-outliers" onchange="onRuleToggle('outliers')">
+                <div class="toggle-slider"></div>
+              </label>
+            </div>
+            <div class="card-body" id="cb-outliers">
+              <div class="form-row">
+                <span class="form-label">On outlier</span>
+                <select class="form-select" id="sel-outlier-action">
+                  <option value="flag">Flag row (keep)</option>
+                  <option value="clamp">Clamp to IQR fence</option>
+                  <option value="remove">Remove row</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <span class="form-label">Numeric column(s)</span>
+              </div>
+              <div class="col-grid" id="cols-outliers"></div>
             </div>
           </div>
         </div>
 
         <div style="height:2rem"></div>
 
-        <!-- ─ VALIDATION ─ -->
+        <!-- ─ VALIDATION & REGEX ─ -->
         <div id="sec-validation">
-          <div class="panel-title">✅ Data Validation</div>
-          <div class="panel-sub">Flag or remove invalid records. Results shown in preview.</div>
+          <div class="panel-title">✅ Data Validation &amp; Pattern Checks</div>
+          <div class="panel-sub">Flag, clear, or remove records failing format validation.</div>
 
           <div class="option-card" id="oc-email">
             <div class="card-head" onclick="toggleCard('email')">
@@ -1109,20 +1349,20 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                 <span class="card-head-icon">📧</span>
                 <div>
                   <div class="card-head-label">Email Validation</div>
-                  <div class="card-head-desc">Flag cells that are not valid email addresses</div>
+                  <div class="card-head-desc">Check cells for valid email syntax</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-email" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-email" onchange="onRuleToggle('email')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
             <div class="card-body" id="cb-email">
               <div class="form-row">
                 <span class="form-label">Email column(s)</span>
-                <div class="col-grid" id="cols-email"></div>
               </div>
-              <div class="form-row">
+              <div class="col-grid" id="cols-email"></div>
+              <div class="form-row" style="margin-top:0.75rem;">
                 <span class="form-label">On invalid</span>
                 <select class="form-select" id="sel-email-action">
                   <option value="flag">Flag in output (keep row)</option>
@@ -1142,17 +1382,17 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Normalize phone numbers to a consistent format</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-phone" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-phone" onchange="onRuleToggle('phone')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
             <div class="card-body" id="cb-phone">
               <div class="form-row">
                 <span class="form-label">Phone column(s)</span>
-                <div class="col-grid" id="cols-phone"></div>
               </div>
-              <div class="form-row">
+              <div class="col-grid" id="cols-phone"></div>
+              <div class="form-row" style="margin-top:0.75rem;">
                 <span class="form-label">Output format</span>
                 <select class="form-select" id="sel-phone-fmt">
                   <option value="digits">Digits only (9876543210)</option>
@@ -1161,6 +1401,50 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <option value="dots">XXX.XXX.XXXX</option>
                 </select>
               </div>
+            </div>
+          </div>
+
+          <div class="option-card" id="oc-regexval">
+            <div class="card-head" onclick="toggleCard('regexval')">
+              <div class="card-head-left">
+                <span class="card-head-icon">🪪</span>
+                <div>
+                  <div class="card-head-label">ID / Pattern Format Validator</div>
+                  <div class="card-head-desc">Validate PAN, GSTIN, Indian PIN Code, IFSC, or custom regex</div>
+                </div>
+              </div>
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-regexval" onchange="onRuleToggle('regexval')">
+                <div class="toggle-slider"></div>
+              </label>
+            </div>
+            <div class="card-body" id="cb-regexval">
+              <div class="form-row">
+                <span class="form-label">Pattern preset</span>
+                <select class="form-select" id="sel-regexval-preset" onchange="onRegexPresetChange()">
+                  <option value="^[A-Z]{5}[0-9]{4}[A-Z]{1}$">Indian PAN (ABCDE1234F)</option>
+                  <option value="^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$">Indian GSTIN (15-char)</option>
+                  <option value="^[1-9][0-9]{5}$">Indian PIN Code (6-digit)</option>
+                  <option value="^[A-Z]{4}0[A-Z0-9]{6}$">Bank IFSC Code (11-char)</option>
+                  <option value="custom">Custom Regex Pattern</option>
+                </select>
+              </div>
+              <div class="form-row" id="fr-regexval-custom" style="display:none;">
+                <span class="form-label">Custom regex</span>
+                <input type="text" class="form-input" id="inp-regexval-custom" placeholder="e.g. ^EMP-[0-9]{4}$" />
+              </div>
+              <div class="form-row">
+                <span class="form-label">On invalid</span>
+                <select class="form-select" id="sel-regexval-action">
+                  <option value="flag">Flag row (keep)</option>
+                  <option value="blank">Clear invalid cell</option>
+                  <option value="remove">Remove row</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <span class="form-label">Target column(s)</span>
+              </div>
+              <div class="col-grid" id="cols-regexval"></div>
             </div>
           </div>
 
@@ -1173,8 +1457,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Convert Yes/No, y/n, 1/0, TRUE/FALSE to a uniform format</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-boolean" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-boolean" onchange="onRuleToggle('boolean')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -1191,8 +1475,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('boolean','all',this)">All</button>
-                  <button class="stg-btn" onclick="setColScope('boolean','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('boolean','all',this)">All</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('boolean','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-boolean" style="display:none"></div>
@@ -1205,8 +1489,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
         <!-- ─ MANDATORY ─ -->
         <div id="sec-mandatory">
           <div class="panel-title">🔴 Mandatory Columns</div>
-          <div class="panel-sub">Select which columns must not be empty. Rows with missing values will be flagged.</div>
-          <div class="option-card" style="border-color:rgba(248,113,113,0.2);">
+          <div class="panel-sub">Select which columns must not be empty. Rows with missing values will be flagged or removed.</div>
+          <div class="option-card" id="oc-mandatory" style="border-color:rgba(248,113,113,0.25);">
             <div class="card-head" onclick="toggleCard('mandatory')">
               <div class="card-head-left">
                 <span class="card-head-icon">📌</span>
@@ -1215,8 +1499,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Flag or remove rows where selected columns are empty</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-mandatory" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-mandatory" onchange="onRuleToggle('mandatory')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -1238,18 +1522,18 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
         <!-- ─ GREATER THAN ZERO ─ -->
         <div id="sec-gtZero">
           <div class="panel-title">📈 Greater Than Zero</div>
-          <div class="panel-sub">Validate that numeric values in selected columns are positive (> 0).</div>
-          <div class="option-card" style="border-color:rgba(251,191,36,0.2);">
+          <div class="panel-sub">Validate that numeric values in selected columns are strictly positive (&gt; 0).</div>
+          <div class="option-card" id="oc-gtZero" style="border-color:rgba(251,191,36,0.25);">
             <div class="card-head" onclick="toggleCard('gtZero')">
               <div class="card-head-left">
                 <span class="card-head-icon">➕</span>
                 <div>
                   <div class="card-head-label">Positive Value Enforcement</div>
-                  <div class="card-head-desc">Flag rows where column value is zero, negative or blank</div>
+                  <div class="card-head-desc">Flag or handle rows where column value is zero, negative, or blank</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-gtZero" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-gtZero" onchange="onRuleToggle('gtZero')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -1272,18 +1556,18 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
         <!-- ─ DUPLICATES ─ -->
         <div id="sec-duplicates">
           <div class="panel-title">🔁 Duplicate Detection</div>
-          <div class="panel-sub">Find and remove or flag duplicate rows.</div>
+          <div class="panel-sub">Find and remove or flag duplicate rows across all columns or a key subset.</div>
           <div class="option-card" id="oc-dupes">
             <div class="card-head" onclick="toggleCard('dupes')">
               <div class="card-head-left">
                 <span class="card-head-icon">🪞</span>
                 <div>
                   <div class="card-head-label">Remove / Flag Duplicates</div>
-                  <div class="card-head-desc">Based on all columns or a key-column subset</div>
+                  <div class="card-head-desc">Based on all columns or key-column subset</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-dupes" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-dupes" onchange="onRuleToggle('dupes')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -1291,12 +1575,12 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="form-row">
                 <span class="form-label">Detect duplicates on</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('dupes','all',this)">All columns</button>
-                  <button class="stg-btn" onclick="setColScope('dupes','select',this)">Key columns only</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('dupes','all',this)">All columns</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('dupes','select',this)">Key columns only</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-dupes" style="display:none"></div>
-              <div class="form-row" style="margin-top:0.5rem;">
+              <div class="form-row" style="margin-top:0.65rem;">
                 <span class="form-label">On duplicate</span>
                 <select class="form-select" id="sel-dupes-action">
                   <option value="remove">Keep first, remove rest</option>
@@ -1323,19 +1607,19 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Multiple search-replace pairs, with optional regex</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-fr" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-fr" onchange="onRuleToggle('fr')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
             <div class="card-body" id="cb-fr">
               <div id="fr-rules-list"></div>
-              <button onclick="addFrRule()" style="font-family:var(--mono);font-size:0.76rem;background:var(--accent-dim);color:var(--accent);border:1px solid rgba(0,200,255,0.2);border-radius:8px;padding:0.4rem 1rem;cursor:pointer;margin-top:0.5rem;">+ Add Rule</button>
+              <button type="button" onclick="addFrRule()" style="font-family:var(--mono);font-size:0.76rem;background:var(--accent-dim);color:var(--accent);border:1px solid rgba(0,200,255,0.25);border-radius:8px;padding:0.4rem 1rem;cursor:pointer;margin-top:0.5rem;">+ Add Rule</button>
               <div class="form-row" style="margin-top:1rem;">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('fr','all',this)">All</button>
-                  <button class="stg-btn" onclick="setColScope('fr','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('fr','all',this)">All</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('fr','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-fr" style="display:none"></div>
@@ -1348,7 +1632,7 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
         <!-- ─ ADVANCED ─ -->
         <div id="sec-advanced">
           <div class="panel-title">⚙️ Advanced Options</div>
-          <div class="panel-sub">Additional cleansing operations for power users.</div>
+          <div class="panel-sub">Additional cleansing and audit operations.</div>
 
           <div class="option-card" id="oc-emptyrows">
             <div class="card-head" onclick="toggleCard('emptyrows')">
@@ -1356,11 +1640,11 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                 <span class="card-head-icon">🗑️</span>
                 <div>
                   <div class="card-head-label">Remove Blank Rows</div>
-                  <div class="card-head-desc">Delete rows where all cells are empty</div>
+                  <div class="card-head-desc">Delete rows where all or most cells are empty</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-emptyrows" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-emptyrows" onchange="onRuleToggle('emptyrows')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -1384,8 +1668,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Remove &lt;b&gt;, &lt;span&gt; and other HTML markup from text</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-html" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-html" onchange="onRuleToggle('html')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
@@ -1393,8 +1677,8 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('html','all',this)">All</button>
-                  <button class="stg-btn" onclick="setColScope('html','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('html','all',this)">All</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('html','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-html" style="display:none"></div>
@@ -1410,19 +1694,19 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                   <div class="card-head-desc">Prepend a sequential row number column to the output</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-rowidx" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-rowidx" onchange="onRuleToggle('rowidx')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
             <div class="card-body" id="cb-rowidx">
               <div class="form-row">
                 <span class="form-label">Column name</span>
-                <input type="text" class="form-input" id="inp-rowidx-name" placeholder="Row_No" style="width:120px;" />
+                <input type="text" class="form-input" id="inp-rowidx-name" placeholder="Row_No" style="width:140px;" />
               </div>
               <div class="form-row">
                 <span class="form-label">Start from</span>
-                <input type="number" class="form-input" id="inp-rowidx-start" value="1" style="width:80px;" />
+                <input type="number" class="form-input" id="inp-rowidx-start" value="1" style="width:100px;" />
               </div>
             </div>
           </div>
@@ -1433,28 +1717,28 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
                 <span class="card-head-icon">📮</span>
                 <div>
                   <div class="card-head-label">Pad / Zero-fill Codes</div>
-                  <div class="card-head-desc">Ensure PIN codes, account numbers or IDs have fixed length</div>
+                  <div class="card-head-desc">Ensure PIN codes, account numbers, or IDs have fixed length</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-pincode" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-pincode" onchange="onRuleToggle('pincode')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
             <div class="card-body" id="cb-pincode">
               <div class="form-row">
                 <span class="form-label">Target length</span>
-                <input type="number" class="form-input" id="inp-pad-len" placeholder="6" style="width:80px;" />
+                <input type="number" class="form-input" id="inp-pad-len" placeholder="6" value="6" style="width:100px;" />
               </div>
               <div class="form-row">
                 <span class="form-label">Pad character</span>
-                <input type="text" class="form-input" id="inp-pad-char" placeholder="0" style="width:60px;" maxlength="1" />
+                <input type="text" class="form-input" id="inp-pad-char" placeholder="0" value="0" style="width:80px;" maxlength="1" />
               </div>
               <div class="form-row">
                 <span class="form-label">Apply to columns</span>
                 <div class="section-toggle-group">
-                  <button class="stg-btn sel" onclick="setColScope('pincode','all',this)">All</button>
-                  <button class="stg-btn" onclick="setColScope('pincode','select',this)">Select columns</button>
+                  <button type="button" class="stg-btn sel" onclick="setColScope('pincode','all',this)">All</button>
+                  <button type="button" class="stg-btn" onclick="setColScope('pincode','select',this)">Select columns</button>
                 </div>
               </div>
               <div class="col-grid" id="cols-pincode" style="display:none"></div>
@@ -1466,18 +1750,18 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
               <div class="card-head-left">
                 <span class="card-head-icon">🏷️</span>
                 <div>
-                  <div class="card-head-label">Add Cleanse Status Column</div>
-                  <div class="card-head-desc">Append a column showing PASS / FAIL / WARN for each row</div>
+                  <div class="card-head-label">Add Cleanse Status &amp; Notes Column</div>
+                  <div class="card-head-desc">Append PASS / WARN / ERR status and issue reasons to each row</div>
                 </div>
               </div>
-              <label class="card-toggle">
-                <input type="checkbox" id="chk-addstatus" onchange="updateRulesCount()">
+              <label class="card-toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="chk-addstatus" onchange="onRuleToggle('addstatus')">
                 <div class="toggle-slider"></div>
               </label>
             </div>
             <div class="card-body" id="cb-addstatus">
               <div class="form-row">
-                <span class="form-label">Column name</span>
+                <span class="form-label">Status column name</span>
                 <input type="text" class="form-input" id="inp-status-col" placeholder="Cleanse_Status" style="width:180px;" />
               </div>
             </div>
@@ -1496,19 +1780,19 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
     <div class="preview-toolbar">
       <div>
         <div class="preview-title">📊 Cleanse Preview</div>
-        <div style="font-size:0.78rem;color:var(--text2);margin-top:0.2rem;">Showing first 100 rows · Issues highlighted</div>
+        <div style="font-size:0.78rem;color:var(--text2);margin-top:0.2rem;">Showing up to 150 rows · Click a status chip below to filter preview</div>
       </div>
       <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
         <div class="preview-stats">
-          <span class="stat-chip blue" id="prev-total">0 rows</span>
-          <span class="stat-chip green" id="prev-clean">0 clean</span>
-          <span class="stat-chip yellow" id="prev-warn">0 warnings</span>
-          <span class="stat-chip red" id="prev-err">0 errors</span>
+          <span class="stat-chip blue active-filter" id="prev-total" onclick="setPreviewFilter('ALL', this)">0 rows</span>
+          <span class="stat-chip green" id="prev-clean" onclick="setPreviewFilter('PASS', this)">0 clean</span>
+          <span class="stat-chip yellow" id="prev-warn" onclick="setPreviewFilter('WARN', this)">0 warnings</span>
+          <span class="stat-chip red" id="prev-err" onclick="setPreviewFilter('ERR', this)">0 errors</span>
         </div>
-        <button onclick="goDownload()" style="font-family:var(--sans);font-size:0.82rem;font-weight:700;background:linear-gradient(135deg,var(--green),#009970);color:#000;border:none;border-radius:10px;padding:0.6rem 1.25rem;cursor:pointer;">
-          ✅ Accept &amp; Download
+        <button type="button" onclick="goDownload()" style="font-family:var(--sans);font-size:0.82rem;font-weight:700;background:linear-gradient(135deg,var(--green),#009970);color:#000;border:none;border-radius:10px;padding:0.6rem 1.25rem;cursor:pointer;">
+          ✅ Accept &amp; Export
         </button>
-        <button onclick="showScreen('screen-configure')" style="font-family:var(--sans);font-size:0.82rem;background:var(--card);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:0.6rem 1rem;cursor:pointer;">
+        <button type="button" onclick="showScreen('screen-configure')" style="font-family:var(--sans);font-size:0.82rem;background:var(--card);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:0.6rem 1rem;cursor:pointer;">
           ← Back to Configure
         </button>
       </div>
@@ -1532,19 +1816,19 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
   <div class="done-screen">
     <div class="done-icon">🎉</div>
     <div class="done-title">Data <em>Cleansed!</em></div>
-    <div class="done-sub">Your file has been processed. Download below in your preferred format.</div>
+    <div class="done-sub">Your dataset has been processed locally. Choose an export option below.</div>
     <div class="done-stats">
       <div class="done-stat">
         <div class="done-stat-val" id="dl-total" style="color:var(--accent)">0</div>
-        <div class="done-stat-lbl">Total Rows</div>
+        <div class="done-stat-lbl">Output Rows</div>
       </div>
       <div class="done-stat">
         <div class="done-stat-val" id="dl-clean" style="color:var(--green)">0</div>
-        <div class="done-stat-lbl">Clean Rows</div>
+        <div class="done-stat-lbl">Clean (PASS)</div>
       </div>
       <div class="done-stat">
         <div class="done-stat-val" id="dl-issues" style="color:var(--yellow)">0</div>
-        <div class="done-stat-lbl">Issues Found</div>
+        <div class="done-stat-lbl">Flagged Rows</div>
       </div>
       <div class="done-stat">
         <div class="done-stat-val" id="dl-removed" style="color:var(--red)">0</div>
@@ -1552,9 +1836,12 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
       </div>
     </div>
     <div class="download-btns">
-      <button class="dl-btn primary" onclick="downloadFile('xlsx')">⬇ Download Excel (.xlsx)</button>
-      <button class="dl-btn primary" onclick="downloadFile('csv')" style="background:linear-gradient(135deg,var(--accent),#0099cc);">⬇ Download CSV</button>
-      <button class="dl-btn secondary" onclick="showScreen('screen-upload');resetAll()">↩ Upload New File</button>
+      <button type="button" class="dl-btn primary" onclick="downloadFile('xlsx', 'ALL')">⬇ Download Full Excel (.xlsx)</button>
+      <button type="button" class="dl-btn accent" onclick="downloadFile('csv', 'ALL')">⬇ Download Full CSV</button>
+      <button type="button" class="dl-btn secondary" onclick="downloadFile('xlsx', 'PASS')">✅ Clean Rows Only (.xlsx)</button>
+      <button type="button" class="dl-btn warn" onclick="downloadIssuesReport()">⚠️ Audit Issues Report (.xlsx)</button>
+      <button type="button" class="dl-btn secondary" onclick="showScreen('screen-configure')">← Adjust Rules</button>
+      <button type="button" class="dl-btn secondary" onclick="showScreen('screen-upload');resetAll()">↩ Upload New File</button>
     </div>
   </div>
 </div>
@@ -1566,13 +1853,22 @@ tbody td { padding: 0.55rem 1rem; color: var(--text); white-space: nowrap; max-w
 // ═══════════════════════════════════════════════════════════
 //  STATE
 // ═══════════════════════════════════════════════════════════
-let rawData = [], headers = [], cleanedData = [], fileName = '';
-let colScopes = {};    // {ruleKey: 'all'|[col1,col2...]}
-let frRules   = [];    // [{find, replace, regex}]
+let currentWorkbook = null;
+let rawData = [], baseHeaders = [], outputHeaders = [], cleanedData = [], fileName = '';
+let colScopes = {};
+let frRules   = [];
 let stats     = { total:0, clean:0, warn:0, err:0, removed:0 };
+let previewFilter = 'ALL';
 
 const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONTHS_LONG  = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+const ALL_RULES = [
+  'trim-lead','trim-trail','trim-extra','case','special','fillblank',
+  'splitcol','mergecol','date','quarter','month','year',
+  'numclean','numrange','outliers','email','phone','regexval','boolean',
+  'mandatory','gtZero','dupes','fr','emptyrows','html','rowidx','pincode','addstatus'
+];
 
 // ═══════════════════════════════════════════════════════════
 //  NAVIGATION
@@ -1592,27 +1888,27 @@ function updateStepDots(id) {
   }
   document.getElementById('step-label').textContent = `Step ${step} of 4 · ${labels[step-1]}`;
 }
-function navTo(id) {
-  document.getElementById(id).scrollIntoView({ behavior:'smooth', block:'start' });
+function navTo(id, el) {
+  const target = document.getElementById(id);
+  if (target) target.scrollIntoView({ behavior:'smooth', block:'start' });
   document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
-  const map = {
-    'sec-text':'✏️','sec-date':'📅','sec-period':'🗓️','sec-number':'🔢',
-    'sec-validation':'✅','sec-mandatory':'🔴','sec-gtZero':'📈',
-    'sec-duplicates':'🔁','sec-findreplace':'🔍','sec-advanced':'⚙️'
-  };
-  document.querySelectorAll('.sidebar-item').forEach(s => {
-    if (s.getAttribute('onclick') === `navTo('${id}')`) s.classList.add('active');
-  });
+  if (el) el.classList.add('active');
 }
 
 // ═══════════════════════════════════════════════════════════
-//  FILE UPLOAD
+//  FILE UPLOAD & SHEET SELECTION
 // ═══════════════════════════════════════════════════════════
 const dz = document.getElementById('drop-zone');
 dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('over'); });
 dz.addEventListener('dragleave', () => dz.classList.remove('over'));
-dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); handleFile(e.dataTransfer.files[0]); });
-document.getElementById('file-input').addEventListener('change', e => { if(e.target.files[0]) handleFile(e.target.files[0]); });
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('over');
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+document.getElementById('file-input').addEventListener('change', e => {
+  if (e.target.files[0]) handleFile(e.target.files[0]);
+});
 
 function handleFile(file) {
   const ext = file.name.split('.').pop().toLowerCase();
@@ -1623,63 +1919,145 @@ function handleFile(file) {
   const reader = new FileReader();
   reader.onload = e => {
     try {
-      const wb   = XLSX.read(e.target.result, { type:'array', cellDates:true, raw:false });
-      const ws   = wb.Sheets[wb.SheetNames[0]];
-      const json = XLSX.utils.sheet_to_json(ws, { defval:'' });
-      if (!json.length) { showErr('Sheet is empty.'); return; }
-      rawData = json;
-      headers = Object.keys(json[0]);
-      populateConfigure();
-      showScreen('screen-configure');
-      toast(`✅ Loaded ${json.length.toLocaleString()} rows · ${headers.length} columns`, 'green');
-    } catch(err) { showErr('Parse error: ' + err.message); }
+      currentWorkbook = XLSX.read(e.target.result, { type:'array', cellDates:true, raw:false });
+      const sheetNames = currentWorkbook.SheetNames;
+      if (sheetNames.length > 1) {
+        const sel = document.getElementById('sel-workbook-sheet');
+        sel.innerHTML = '';
+        sheetNames.forEach(name => sel.add(new Option(name, name)));
+        document.getElementById('sheet-picker-box').style.display = 'block';
+      } else {
+        document.getElementById('sheet-picker-box').style.display = 'none';
+        loadWorksheet(sheetNames[0]);
+      }
+    } catch (err) {
+      showErr('Parse error: ' + err.message);
+    }
   };
   reader.readAsArrayBuffer(file);
 }
+
+function confirmSheetLoad() {
+  const sheetName = document.getElementById('sel-workbook-sheet').value;
+  if (sheetName) loadWorksheet(sheetName);
+}
+
+function loadWorksheet(sheetName) {
+  try {
+    const ws = currentWorkbook.Sheets[sheetName];
+    const json = XLSX.utils.sheet_to_json(ws, { defval:'' });
+    if (!json.length) { showErr(`Sheet "${sheetName}" is empty.`); return; }
+    rawData = json;
+    baseHeaders = Object.keys(json[0]);
+    outputHeaders = [...baseHeaders];
+    populateConfigure();
+    showScreen('screen-configure');
+    toast(`✅ Loaded "${sheetName}" (${json.length.toLocaleString()} rows · ${baseHeaders.length} cols)`, 'green');
+  } catch (err) {
+    showErr('Error reading sheet: ' + err.message);
+  }
+}
+
 function showErr(m) {
   const el = document.getElementById('upload-err');
-  el.textContent = m; el.style.display='block';
-  setTimeout(()=>el.style.display='none', 5000);
+  el.textContent = m; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 5000);
 }
 
 // ═══════════════════════════════════════════════════════════
-//  POPULATE CONFIGURE
+//  COLUMN PROFILING & POPULATE CONFIGURE
 // ═══════════════════════════════════════════════════════════
+function inferColumnStats(col) {
+  let nonEmpty = 0, numCount = 0, dateCount = 0;
+  const uniqueSet = new Set();
+  const samples = [];
+
+  for (const row of rawData) {
+    const raw = row[col];
+    const str = String(raw ?? '').trim();
+    if (str !== '') {
+      nonEmpty++;
+      uniqueSet.add(str);
+      if (samples.length < 2 && !samples.includes(str)) samples.push(str);
+      const cleanedNum = str.replace(/[₹$€£,\s]/g, '');
+      if (cleanedNum !== '' && !isNaN(Number(cleanedNum))) numCount++;
+      else if (parseAnyDate(raw)) dateCount++;
+    }
+  }
+
+  let type = 'Text';
+  if (nonEmpty > 0 && numCount / nonEmpty >= 0.75) type = 'Number';
+  else if (nonEmpty > 0 && dateCount / nonEmpty >= 0.75) type = 'Date';
+
+  const blankPct = rawData.length ? Math.round(((rawData.length - nonEmpty) / rawData.length) * 100) : 0;
+  return { type, nonEmpty, blankPct, unique: uniqueSet.size, samples };
+}
+
+function renderColumnProfile() {
+  const grid = document.getElementById('profile-grid');
+  grid.innerHTML = '';
+  baseHeaders.forEach(col => {
+    const st = inferColumnStats(col);
+    const pillClass = st.type === 'Number' ? 'type-num' : st.type === 'Date' ? 'type-date' : 'type-txt';
+    const card = document.createElement('div');
+    card.className = 'prof-card';
+    card.innerHTML = `
+      <div class="prof-top">
+        <span class="prof-name" title="${col}">${col}</span>
+        <span class="type-pill ${pillClass}">${st.type}</span>
+      </div>
+      <div class="prof-meta">
+        <span>Unique: ${st.unique}</span>
+        <span>Blank: ${st.blankPct}%</span>
+      </div>
+      <div class="prof-sample" title="${st.samples.join(', ')}">e.g. ${st.samples.join(', ') || '—'}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
 function populateConfigure() {
   document.getElementById('sb-filename').textContent = fileName;
-  document.getElementById('sb-stats').textContent = `${rawData.length} rows · ${headers.length} cols`;
+  document.getElementById('sb-stats').textContent = `${rawData.length.toLocaleString()} rows · ${baseHeaders.length} cols`;
 
-  // Column grids
-  const multi = ['trim-lead','trim-trail','trim-extra','case','special','fillblank',
-                 'date','email','phone','boolean','mandatory','gtZero','dupes',
-                 'fr','html','numclean','numrange','pincode'];
+  renderColumnProfile();
+
+  const multi = [
+    'trim-lead','trim-trail','trim-extra','case','special','fillblank',
+    'mergecol','date','numclean','numrange','outliers',
+    'email','phone','regexval','boolean','mandatory','gtZero','dupes',
+    'fr','html','pincode'
+  ];
   multi.forEach(key => {
     const el = document.getElementById(`cols-${key}`);
     if (!el) return;
     el.innerHTML = '';
-    headers.forEach(h => {
+    baseHeaders.forEach(h => {
       const div = document.createElement('div');
       div.className = 'col-check';
-      div.innerHTML = `<input type="checkbox" id="col-${key}-${h}" value="${h}" onchange="onColCheck('${key}','${h}',this)"><label class="col-check-label" for="col-${key}-${h}">${h}</label>`;
+      const safeId = `col-${key}-${h.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+      div.innerHTML = `<input type="checkbox" id="${safeId}" value="${h}" onchange="onColCheck(this)"><label class="col-check-label" for="${safeId}" title="${h}">${h}</label>`;
       el.appendChild(div);
     });
     colScopes[key] = 'all';
   });
 
-  // Date source selects
-  ['quarter','month','year'].forEach(p => {
+  ['quarter','month','year','split'].forEach(p => {
     const sel = document.getElementById(`sel-${p}-src`);
+    if (!sel) return;
     sel.innerHTML = '<option value="">— select column —</option>';
-    headers.forEach(h => sel.add(new Option(h, h)));
+    baseHeaders.forEach(h => sel.add(new Option(h, h)));
   });
 
-  // Add first FR rule
+  document.getElementById('fr-rules-list').innerHTML = '';
+  frRules = [];
   addFrRule();
+  updateRulesCount();
 }
 
-function onColCheck(key, col, cb) {
+function onColCheck(cb) {
   const el = cb.closest('.col-check');
-  el.classList.toggle('checked', cb.checked);
+  if (el) el.classList.toggle('checked', cb.checked);
 }
 
 function setColScope(key, mode, btn) {
@@ -1693,19 +2071,24 @@ function setColScope(key, mode, btn) {
   } else {
     grid.style.display = 'none';
     colScopes[key] = 'all';
-    grid.querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = false; c.closest('.col-check').classList.remove('checked'); });
+    grid.querySelectorAll('input[type=checkbox]').forEach(c => {
+      c.checked = false;
+      c.closest('.col-check').classList.remove('checked');
+    });
   }
 }
 
-function getSelectedCols(key) {
-  if (colScopes[key] === 'all') return headers;
+function getSelectedCols(key, alwaysExplicit = false) {
   const grid = document.getElementById(`cols-${key}`);
-  if (!grid) return headers;
-  return [...grid.querySelectorAll('input:checked')].map(c => c.value);
+  if (!grid) return baseHeaders;
+  if (alwaysExplicit || colScopes[key] === 'select') {
+    return [...grid.querySelectorAll('input:checked')].map(c => c.value);
+  }
+  return baseHeaders;
 }
 
 // ═══════════════════════════════════════════════════════════
-//  CARD TOGGLES
+//  CARD TOGGLES & PRESETS
 // ═══════════════════════════════════════════════════════════
 function toggleCard(key) {
   const body = document.getElementById(`cb-${key}`);
@@ -1713,6 +2096,75 @@ function toggleCard(key) {
   body.classList.toggle('open');
   const card = document.getElementById(`oc-${key}`);
   if (card) card.classList.toggle('active-card', body.classList.contains('open'));
+}
+
+function onRuleToggle(key) {
+  const isChecked = chk(`chk-${key}`);
+  const body = document.getElementById(`cb-${key}`);
+  const card = document.getElementById(`oc-${key}`);
+  if (body && isChecked && !body.classList.contains('open')) {
+    body.classList.add('open');
+  }
+  if (card) card.classList.toggle('active-card', isChecked);
+  updateRulesCount();
+}
+
+function onRegexPresetChange() {
+  const val = document.getElementById('sel-regexval-preset').value;
+  document.getElementById('fr-regexval-custom').style.display = val === 'custom' ? '' : 'none';
+}
+
+function clearAllRules() {
+  ALL_RULES.forEach(r => {
+    const el = document.getElementById(`chk-${r}`);
+    if (el) el.checked = false;
+    const card = document.getElementById(`oc-${r}`);
+    if (card) card.classList.remove('active-card');
+  });
+  updateRulesCount();
+  toast('All rules reset', 'blue');
+}
+
+function exportRulesPreset() {
+  const preset = {
+    version: 1,
+    rules: {},
+    colScopes,
+    frRules: frRules.filter(Boolean)
+  };
+  ALL_RULES.forEach(r => {
+    preset.rules[r] = chk(`chk-${r}`);
+  });
+  const blob = new Blob([JSON.stringify(preset, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${fileName || 'datacleanse'}_preset.json`;
+  a.click();
+  toast('💾 Rule preset exported!', 'green');
+}
+
+function importRulesPreset(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const preset = JSON.parse(e.target.result);
+      if (!preset.rules) throw new Error('Invalid preset structure.');
+      ALL_RULES.forEach(r => {
+        const el = document.getElementById(`chk-${r}`);
+        if (el) {
+          el.checked = Boolean(preset.rules[r]);
+          onRuleToggle(r);
+        }
+      });
+      toast('📂 Preset rules applied!', 'green');
+    } catch (err) {
+      toast('Invalid preset JSON: ' + err.message, 'red');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1740,7 +2192,7 @@ function addFrRule() {
       <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.74rem;color:var(--text2);cursor:pointer;">
         <input type="checkbox" onchange="frRules[${idx}].regex=this.checked" style="accent-color:var(--accent)"> Use Regex
       </label>
-      <button onclick="removeFrRule(${idx})" style="font-size:0.7rem;background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,0.2);border-radius:6px;padding:0.25rem 0.6rem;cursor:pointer;">Remove</button>
+      <button type="button" onclick="removeFrRule(${idx})" style="font-size:0.7rem;background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,0.2);border-radius:6px;padding:0.25rem 0.6rem;cursor:pointer;">Remove</button>
     </div>
   `;
   list.appendChild(div);
@@ -1751,18 +2203,8 @@ function removeFrRule(idx) {
   frRules[idx] = null;
 }
 
-// ═══════════════════════════════════════════════════════════
-//  RULES COUNT
-// ═══════════════════════════════════════════════════════════
-const ALL_RULES = ['trim-lead','trim-trail','trim-extra','case','special','fillblank','date',
-  'quarter','month','year','numclean','numrange','email','phone','boolean','mandatory',
-  'gtZero','dupes','fr','emptyrows','html','rowidx','pincode','addstatus'];
-
 function updateRulesCount() {
-  const active = ALL_RULES.filter(r => {
-    const chk = document.getElementById(`chk-${r}`);
-    return chk && chk.checked;
-  }).length;
+  const active = ALL_RULES.filter(r => chk(`chk-${r}`)).length;
   document.getElementById('rules-count').textContent = `${active} rule${active!==1?'s':''} active`;
   document.getElementById('rules-progress').style.width = `${Math.min(100,(active/ALL_RULES.length)*100)}%`;
 }
@@ -1775,17 +2217,18 @@ function val(id) { const el = document.getElementById(id); return el ? el.value 
 
 function runCleanse() {
   stats = { total: rawData.length, clean:0, warn:0, err:0, removed:0 };
+  outputHeaders = [...baseHeaders];
   let data = rawData.map(row => ({ ...row, _status:'PASS', _issues:[] }));
 
   // ── 1. EMPTY ROWS
   if (chk('chk-emptyrows')) {
     const mode = val('sel-emptyrows');
     data = data.filter(row => {
-      const vals = headers.map(h => String(row[h]||'').trim());
-      const empties = vals.filter(v=>v==='').length;
-      const allEmpty = empties === headers.length;
-      const mostEmpty = empties / headers.length > 0.5;
-      const remove = mode==='all' ? allEmpty : mostEmpty;
+      const vals = baseHeaders.map(h => String(row[h] ?? '').trim());
+      const empties = vals.filter(v => v === '').length;
+      const allEmpty = empties === baseHeaders.length;
+      const mostEmpty = empties / baseHeaders.length > 0.5;
+      const remove = mode === 'all' ? allEmpty : mostEmpty;
       if (remove) stats.removed++;
       return !remove;
     });
@@ -1793,14 +2236,14 @@ function runCleanse() {
 
   // ── 2. TEXT RULES
   const textRules = [
-    { key:'trim-lead',  fn: v => typeof v==='string' ? v.trimStart() : v },
-    { key:'trim-trail', fn: v => typeof v==='string' ? v.trimEnd()   : v },
-    { key:'trim-extra', fn: v => typeof v==='string' ? v.replace(/\s{2,}/g,' ') : v },
+    { key:'trim-lead',  fn: v => typeof v === 'string' ? v.trimStart() : v },
+    { key:'trim-trail', fn: v => typeof v === 'string' ? v.trimEnd()   : v },
+    { key:'trim-extra', fn: v => typeof v === 'string' ? v.replace(/\s{2,}/g,' ') : v },
   ];
   textRules.forEach(({key, fn}) => {
     if (!chk(`chk-${key}`)) return;
     const cols = getSelectedCols(key);
-    data.forEach(row => cols.forEach(h => { if (row[h]!==undefined) row[h] = fn(row[h]); }));
+    data.forEach(row => cols.forEach(h => { if (row[h] !== undefined) row[h] = fn(row[h]); }));
   });
 
   // ── 3. CASE
@@ -1809,12 +2252,10 @@ function runCleanse() {
     const cols = getSelectedCols('case');
     data.forEach(row => cols.forEach(h => {
       if (typeof row[h] === 'string') {
-        if (mode==='upper')    row[h] = row[h].toUpperCase();
-        else if(mode==='lower') row[h] = row[h].toLowerCase();
-        else if(mode==='title') row[h] = row[h].replace(/\w\S*/g, w => w[0].toUpperCase()+w.slice(1).toLowerCase());
-        else if(mode==='sentence') {
-          row[h] = row[h].charAt(0).toUpperCase() + row[h].slice(1).toLowerCase();
-        }
+        if (mode === 'upper') row[h] = row[h].toUpperCase();
+        else if (mode === 'lower') row[h] = row[h].toLowerCase();
+        else if (mode === 'title') row[h] = row[h].replace(/\w\S*/g, w => w[0].toUpperCase() + w.slice(1).toLowerCase());
+        else if (mode === 'sentence') row[h] = row[h].charAt(0).toUpperCase() + row[h].slice(1).toLowerCase();
       }
     }));
   }
@@ -1823,26 +2264,27 @@ function runCleanse() {
   if (chk('chk-special')) {
     const mode = val('sel-special');
     const cols = getSelectedCols('special');
-    let re;
-    if (mode==='nonalpha')  re = /[^a-zA-Z0-9\s]/g;
-    else if(mode==='nonword') re = /\W/g;
+    let re = null;
+    if (mode === 'nonalpha') re = /[^a-zA-Z0-9\s]/g;
+    else if (mode === 'nonword') re = /\W/g;
     else {
-      const pat = val('inp-custom-pattern');
-      try { re = new RegExp(pat, 'g'); } catch(e) { re = null; }
+      try { re = new RegExp(val('inp-custom-pattern'), 'g'); } catch (e) { toast('Invalid special char regex', 'red'); }
     }
     if (re) data.forEach(row => cols.forEach(h => {
-      if (typeof row[h]==='string') row[h] = row[h].replace(re,'');
+      if (typeof row[h] === 'string') row[h] = row[h].replace(re, '');
     }));
   }
 
-  // ── 5. FILL BLANKS
+  // ── 5. FILL BLANKS (column-type aware)
   if (chk('chk-fillblank')) {
     const fillT = val('inp-fill-text') || 'N/A';
-    const fillN = val('inp-fill-num')  || '0';
+    const fillN = val('inp-fill-num') !== '' ? Number(val('inp-fill-num')) : 0;
     const cols  = getSelectedCols('fillblank');
+    const colTypes = {};
+    cols.forEach(h => { colTypes[h] = inferColumnStats(h).type; });
     data.forEach(row => cols.forEach(h => {
-      if (row[h]==='' || row[h]===null || row[h]===undefined) {
-        row[h] = isNaN(parseFloat(String(row[h]))) ? fillT : fillN;
+      if (row[h] === '' || row[h] === null || row[h] === undefined) {
+        row[h] = colTypes[h] === 'Number' ? fillN : fillT;
       }
     }));
   }
@@ -1851,11 +2293,43 @@ function runCleanse() {
   if (chk('chk-html')) {
     const cols = getSelectedCols('html');
     data.forEach(row => cols.forEach(h => {
-      if (typeof row[h]==='string') row[h] = row[h].replace(/<[^>]*>/g,'');
+      if (typeof row[h] === 'string') row[h] = row[h].replace(/<[^>]*>/g, '');
     }));
   }
 
-  // ── 7. BOOLEAN
+  // ── 7. SPLIT & MERGE COLUMNS
+  if (chk('chk-splitcol')) {
+    const src = val('sel-split-src');
+    const delim = val('inp-split-delim') || ',';
+    const prefix = val('inp-split-prefix').trim() || `${src}_Part`;
+    if (src) {
+      let maxParts = 0;
+      const splitRows = data.map(row => {
+        const parts = String(row[src] ?? '').split(delim).map(s => s.trim());
+        if (parts.length > maxParts) maxParts = parts.length;
+        return parts;
+      });
+      for (let p = 0; p < maxParts; p++) {
+        const newCol = `${prefix}_${p + 1}`;
+        if (!outputHeaders.includes(newCol)) outputHeaders.push(newCol);
+        data.forEach((row, idx) => { row[newCol] = splitRows[idx][p] ?? ''; });
+      }
+    }
+  }
+
+  if (chk('chk-mergecol')) {
+    const cols = getSelectedCols('mergecol', true);
+    const newCol = val('inp-merge-name').trim() || 'Merged_Column';
+    const sep = val('inp-merge-sep');
+    if (cols.length >= 2) {
+      if (!outputHeaders.includes(newCol)) outputHeaders.push(newCol);
+      data.forEach(row => {
+        row[newCol] = cols.map(c => String(row[c] ?? '').trim()).filter(Boolean).join(sep);
+      });
+    }
+  }
+
+  // ── 8. BOOLEAN
   if (chk('chk-boolean')) {
     const mode = val('sel-bool-fmt');
     const cols = getSelectedCols('boolean');
@@ -1865,29 +2339,32 @@ function runCleanse() {
       const low = String(row[h]).trim().toLowerCase();
       if (TRUE_VALS.includes(low)) {
         row[h] = mode==='YN'?'Y' : mode==='YesNo'?'Yes' : mode==='10'?'1' : 'TRUE';
-      } else if(FALSE_VALS.includes(low)) {
+      } else if (FALSE_VALS.includes(low)) {
         row[h] = mode==='YN'?'N' : mode==='YesNo'?'No' : mode==='10'?'0' : 'FALSE';
       }
     }));
   }
 
-  // ── 8. NUMBERS
+  // ── 9. NUMBERS
   if (chk('chk-numclean')) {
     const curr  = val('inp-currency').trim();
-    const decs  = parseInt(val('sel-decimals'));
+    const decs  = parseInt(val('sel-decimals'), 10);
     const cols  = getSelectedCols('numclean');
     data.forEach(row => cols.forEach(h => {
       let v = String(row[h]);
-      if (curr) v = v.replace(new RegExp('\\'+curr.split('').join('|\\'), 'g'), '');
-      v = v.replace(/,/g,'').trim();
-      const num = parseFloat(v);
-      if (!isNaN(num)) {
+      if (curr) {
+        const escaped = curr.split('').map(c => '\\' + c).join('|');
+        v = v.replace(new RegExp(escaped, 'g'), '');
+      }
+      v = v.replace(/,/g, '').trim();
+      if (v !== '' && !isNaN(Number(v))) {
+        const num = parseFloat(v);
         row[h] = decs >= 0 ? parseFloat(num.toFixed(decs)) : num;
       }
     }));
   }
 
-  // ── 9. NUM RANGE
+  // ── 10. NUM RANGE
   if (chk('chk-numrange')) {
     const minV = val('inp-min-val') !== '' ? parseFloat(val('inp-min-val')) : null;
     const maxV = val('inp-max-val') !== '' ? parseFloat(val('inp-max-val')) : null;
@@ -1901,45 +2378,84 @@ function runCleanse() {
     }));
   }
 
-  // ── 10. PHONE
+  // ── 11. IQR OUTLIERS
+  if (chk('chk-outliers')) {
+    const action = val('sel-outlier-action');
+    const cols = getSelectedCols('outliers', true);
+    cols.forEach(h => {
+      const nums = data.map(r => parseFloat(r[h])).filter(n => !isNaN(n)).sort((a, b) => a - b);
+      if (nums.length < 4) return;
+      const q1 = nums[Math.floor(nums.length * 0.25)];
+      const q3 = nums[Math.floor(nums.length * 0.75)];
+      const iqr = q3 - q1;
+      const lower = q1 - 1.5 * iqr;
+      const upper = q3 + 1.5 * iqr;
+
+      data = data.filter(row => {
+        const n = parseFloat(row[h]);
+        if (isNaN(n)) return true;
+        if (n < lower || n > upper) {
+          if (action === 'flag') {
+            if (row._status !== 'ERR') row._status = 'WARN';
+            row._issues.push(`Outlier in "${h}" (${n} outside [${lower.toFixed(2)}, ${upper.toFixed(2)}])`);
+          } else if (action === 'clamp') {
+            row[h] = n < lower ? Number(lower.toFixed(2)) : Number(upper.toFixed(2));
+            if (row._status !== 'ERR') row._status = 'WARN';
+            row._issues.push(`Clamped outlier in "${h}"`);
+          } else {
+            stats.removed++;
+            return false;
+          }
+        }
+        return true;
+      });
+    });
+  }
+
+  // ── 12. PHONE
   if (chk('chk-phone')) {
     const fmt  = val('sel-phone-fmt');
-    const cols = getSelectedCols('phone');
+    const cols = getSelectedCols('phone', true);
     data.forEach(row => cols.forEach(h => {
-      const digits = String(row[h]).replace(/\D/g,'');
+      const digits = String(row[h] ?? '').replace(/\D/g,'');
       if (!digits) return;
-      if      (fmt==='digits')  row[h] = digits;
-      else if (fmt==='dashes')  row[h] = digits.replace(/(\d{3})(\d{3})(\d+)/,'$1-$2-$3');
-      else if (fmt==='country') row[h] = '+91-' + digits.slice(-10);
-      else if (fmt==='dots')    row[h] = digits.replace(/(\d{3})(\d{3})(\d+)/,'$1.$2.$3');
+      if (fmt === 'digits') row[h] = digits;
+      else if (fmt === 'dashes') row[h] = digits.replace(/(\d{3})(\d{3})(\d+)/, '$1-$2-$3');
+      else if (fmt === 'country') row[h] = '+91-' + digits.slice(-10);
+      else if (fmt === 'dots') row[h] = digits.replace(/(\d{3})(\d{3})(\d+)/, '$1.$2.$3');
     }));
   }
 
-  // ── 11. PAD CODES
+  // ── 13. PAD CODES
   if (chk('chk-pincode')) {
-    const len  = parseInt(val('inp-pad-len'))  || 6;
+    const len  = parseInt(val('inp-pad-len'), 10) || 6;
     const char = val('inp-pad-char') || '0';
     const cols = getSelectedCols('pincode');
     data.forEach(row => cols.forEach(h => {
-      row[h] = String(row[h]).padStart(len, char);
+      if (row[h] !== '' && row[h] !== null && row[h] !== undefined) {
+        row[h] = String(row[h]).padStart(len, char);
+      }
     }));
   }
 
-  // ── 12. FIND & REPLACE
+  // ── 14. FIND & REPLACE
   if (chk('chk-fr')) {
     const cols = getSelectedCols('fr');
     frRules.filter(Boolean).forEach(({ find, replace, regex }) => {
       if (!find) return;
-      const re = regex ? new RegExp(find,'g') : null;
+      let re = null;
+      if (regex) {
+        try { re = new RegExp(find, 'g'); } catch (e) { toast(`Skipped invalid regex: ${find}`, 'red'); return; }
+      }
       data.forEach(row => cols.forEach(h => {
-        if (typeof row[h]==='string') {
+        if (typeof row[h] === 'string') {
           row[h] = re ? row[h].replace(re, replace) : row[h].split(find).join(replace);
         }
       }));
     });
   }
 
-  // ── 13. DATE FORMAT
+  // ── 15. DATE FORMAT
   if (chk('chk-date')) {
     const fmt  = val('sel-date-fmt');
     const cols = getSelectedCols('date');
@@ -1949,69 +2465,71 @@ function runCleanse() {
     }));
   }
 
-  // ── 14. QUARTER / MONTH / YEAR derived columns
+  // ── 16. QUARTER / MONTH / YEAR derived columns
   if (chk('chk-quarter')) {
     const src = val('sel-quarter-src');
     const fmt = val('sel-quarter-fmt');
-    const col = val('inp-quarter-col') || 'Quarter';
+    const col = val('inp-quarter-col').trim() || 'Quarter';
     if (src) {
-      if (!headers.includes(col)) headers.push(col);
+      if (!outputHeaders.includes(col)) outputHeaders.push(col);
       data.forEach(row => {
         const d = parseAnyDate(row[src]);
         if (!d) { row[col]=''; return; }
-        const q = Math.floor(d.getMonth()/3)+1;
-        const y = d.getFullYear();
-        row[col] = fmtQuarter(q, y, fmt);
+        row[col] = fmtQuarter(Math.floor(d.getMonth()/3)+1, d.getFullYear(), fmt);
       });
     }
   }
   if (chk('chk-month')) {
     const src = val('sel-month-src');
     const fmt = val('sel-month-fmt');
-    const col = val('inp-month-col') || 'Month';
+    const col = val('inp-month-col').trim() || 'Month';
     if (src) {
-      if (!headers.includes(col)) headers.push(col);
+      if (!outputHeaders.includes(col)) outputHeaders.push(col);
       data.forEach(row => {
         const d = parseAnyDate(row[src]);
-        if (!d) { row[col]=''; return; }
-        row[col] = fmtMonth(d, fmt);
+        row[col] = d ? fmtMonth(d, fmt) : '';
       });
     }
   }
   if (chk('chk-year')) {
     const src = val('sel-year-src');
     const fmt = val('sel-year-fmt');
-    const col = val('inp-year-col') || 'Year';
+    const col = val('inp-year-col').trim() || 'Year';
     if (src) {
-      if (!headers.includes(col)) headers.push(col);
+      if (!outputHeaders.includes(col)) outputHeaders.push(col);
       data.forEach(row => {
         const d = parseAnyDate(row[src]);
         if (!d) { row[col]=''; return; }
         const y = d.getFullYear();
-        if (fmt==='YYYY') row[col] = y;
-        else if(fmt==='YY') row[col] = String(y).slice(-2);
-        else if(fmt==='FY-YYYY') {
-          const m = d.getMonth();
-          row[col] = m >= 3 ? `FY ${y}-${String(y+1).slice(-2)}` : `FY ${y-1}-${String(y).slice(-2)}`;
-        }
-        else row[col] = `CY ${y}`;
+        if (fmt === 'YYYY') row[col] = y;
+        else if (fmt === 'YY') row[col] = String(y).slice(-2);
+        else if (fmt === 'FY-YYYY') {
+          row[col] = d.getMonth() >= 3 ? `FY ${y}-${String(y+1).slice(-2)}` : `FY ${y-1}-${String(y).slice(-2)}`;
+        } else row[col] = `CY ${y}`;
       });
     }
   }
 
-  // ── 15. EMAIL VALIDATION
+  // ── 17. EMAIL VALIDATION
   if (chk('chk-email')) {
     const action = val('sel-email-action');
-    const cols   = getSelectedCols('email');
+    const cols   = getSelectedCols('email', true);
     const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     data = data.filter(row => {
       let remove = false;
       cols.forEach(h => {
-        const v = String(row[h]||'').trim();
+        const v = String(row[h] ?? '').trim();
         if (v && !emailRe.test(v)) {
-          if (action==='flag')   { row._status='WARN'; row._issues.push(`Invalid email in "${h}"`); }
-          else if(action==='blank') { row[h]=''; row._status='WARN'; row._issues.push(`Cleared invalid email in "${h}"`); }
-          else { remove=true; }
+          if (action === 'flag') {
+            if (row._status !== 'ERR') row._status = 'WARN';
+            row._issues.push(`Invalid email in "${h}"`);
+          } else if (action === 'blank') {
+            row[h] = '';
+            if (row._status !== 'ERR') row._status = 'WARN';
+            row._issues.push(`Cleared invalid email in "${h}"`);
+          } else {
+            remove = true;
+          }
         }
       });
       if (remove) { stats.removed++; return false; }
@@ -2019,16 +2537,53 @@ function runCleanse() {
     });
   }
 
-  // ── 16. MANDATORY
+  // ── 18. REGEX / ID FORMAT VALIDATION
+  if (chk('chk-regexval')) {
+    const preset = val('sel-regexval-preset');
+    const pat = preset === 'custom' ? val('inp-regexval-custom') : preset;
+    const action = val('sel-regexval-action');
+    const cols = getSelectedCols('regexval', true);
+    let re = null;
+    try { re = new RegExp(pat); } catch (e) { toast('Invalid validation regex pattern', 'red'); }
+
+    if (re && cols.length) {
+      data = data.filter(row => {
+        let remove = false;
+        cols.forEach(h => {
+          const v = String(row[h] ?? '').trim();
+          if (v && !re.test(v)) {
+            if (action === 'flag') {
+              if (row._status !== 'ERR') row._status = 'WARN';
+              row._issues.push(`Format mismatch in "${h}" (${v})`);
+            } else if (action === 'blank') {
+              row[h] = '';
+              if (row._status !== 'ERR') row._status = 'WARN';
+              row._issues.push(`Cleared invalid format in "${h}"`);
+            } else {
+              remove = true;
+            }
+          }
+        });
+        if (remove) { stats.removed++; return false; }
+        return true;
+      });
+    }
+  }
+
+  // ── 19. MANDATORY
   if (chk('chk-mandatory')) {
     const action = val('sel-mandatory-action');
-    const cols   = getSelectedCols('mandatory');
+    const cols   = getSelectedCols('mandatory', true);
     data = data.filter(row => {
       let remove = false;
       cols.forEach(h => {
-        if (row[h]==='' || row[h]===null || row[h]===undefined) {
-          if (action==='flag') { row._status='ERR'; row._issues.push(`"${h}" is mandatory but empty`); }
-          else remove = true;
+        if (String(row[h] ?? '').trim() === '') {
+          if (action === 'flag') {
+            row._status = 'ERR';
+            row._issues.push(`"${h}" is mandatory but empty`);
+          } else {
+            remove = true;
+          }
         }
       });
       if (remove) { stats.removed++; return false; }
@@ -2036,18 +2591,25 @@ function runCleanse() {
     });
   }
 
-  // ── 17. GREATER THAN ZERO
+  // ── 20. GREATER THAN ZERO
   if (chk('chk-gtZero')) {
     const action = val('sel-gtZero-action');
-    const cols   = getSelectedCols('gtZero');
+    const cols   = getSelectedCols('gtZero', true);
     data = data.filter(row => {
       let remove = false;
       cols.forEach(h => {
         const num = parseFloat(row[h]);
         if (isNaN(num) || num <= 0) {
-          if (action==='flag')   { row._status='WARN'; row._issues.push(`"${h}" must be > 0 (got ${row[h]})`); }
-          else if(action==='zero') { row[h] = 0; row._status='WARN'; row._issues.push(`"${h}" replaced with 0`); }
-          else remove = true;
+          if (action === 'flag') {
+            if (row._status !== 'ERR') row._status = 'WARN';
+            row._issues.push(`"${h}" must be > 0 (got "${row[h]}")`);
+          } else if (action === 'zero') {
+            row[h] = 0;
+            if (row._status !== 'ERR') row._status = 'WARN';
+            row._issues.push(`"${h}" replaced with 0`);
+          } else {
+            remove = true;
+          }
         }
       });
       if (remove) { stats.removed++; return false; }
@@ -2055,57 +2617,65 @@ function runCleanse() {
     });
   }
 
-  // ── 18. DUPLICATES
+  // ── 21. DUPLICATES
   if (chk('chk-dupes')) {
     const action = val('sel-dupes-action');
     const cols   = getSelectedCols('dupes');
     const seen   = new Map();
     data.forEach((row, i) => {
-      const key = cols.map(h => String(row[h]||'')).join('||');
+      const key = cols.map(h => String(row[h] ?? '')).join('||');
       if (!seen.has(key)) seen.set(key, i);
       else row._isDupe = true;
     });
-    if (action==='keep-last') {
-      // re-scan reversed
+    if (action === 'keep-last') {
       seen.clear();
-      for (let i=data.length-1; i>=0; i--) {
-        const key = cols.map(h => String(data[i][h]||'')).join('||');
-        if (!seen.has(key)) { seen.set(key,i); delete data[i]._isDupe; }
+      for (let i = data.length - 1; i >= 0; i--) {
+        const key = cols.map(h => String(data[i][h] ?? '')).join('||');
+        if (!seen.has(key)) { seen.set(key, i); delete data[i]._isDupe; }
         else data[i]._isDupe = true;
       }
     }
     data = data.filter(row => {
       if (!row._isDupe) return true;
-      if (action==='flag') { row._status='WARN'; row._issues.push('Duplicate row'); return true; }
-      stats.removed++; return false;
+      if (action === 'flag') {
+        if (row._status !== 'ERR') row._status = 'WARN';
+        row._issues.push('Duplicate row');
+        return true;
+      }
+      stats.removed++;
+      return false;
     });
   }
 
-  // ── 19. ROW INDEX
+  // ── 22. ROW INDEX
   if (chk('chk-rowidx')) {
-    const colName = val('inp-rowidx-name') || 'Row_No';
-    const start   = parseInt(val('inp-rowidx-start')) || 1;
-    if (!headers.includes(colName)) headers.unshift(colName);
+    const colName = val('inp-rowidx-name').trim() || 'Row_No';
+    const start   = parseInt(val('inp-rowidx-start'), 10) || 1;
+    if (!outputHeaders.includes(colName)) outputHeaders.unshift(colName);
     data.forEach((row, i) => row[colName] = start + i);
   }
 
-  // ── 20. CLEANSE STATUS COLUMN
+  // ── 23. CLEANSE STATUS & NOTES COLUMN
   if (chk('chk-addstatus')) {
-    const colName = val('inp-status-col') || 'Cleanse_Status';
-    if (!headers.includes(colName)) headers.push(colName);
+    const colName = val('inp-status-col').trim() || 'Cleanse_Status';
+    const notesCol = `${colName}_Notes`;
+    if (!outputHeaders.includes(colName)) outputHeaders.push(colName);
+    if (!outputHeaders.includes(notesCol)) outputHeaders.push(notesCol);
     data.forEach(row => {
       row[colName] = row._status || 'PASS';
+      row[notesCol] = (row._issues || []).join('; ');
     });
   }
 
   // ── FINAL STATS
   data.forEach(row => {
-    if (row._status==='ERR')  stats.err++;
-    else if(row._status==='WARN') stats.warn++;
+    if (row._status === 'ERR') stats.err++;
+    else if (row._status === 'WARN') stats.warn++;
     else stats.clean++;
   });
 
   cleanedData = data;
+  previewFilter = 'ALL';
   renderPreview();
   showScreen('screen-preview');
 }
@@ -2115,16 +2685,16 @@ function runCleanse() {
 // ═══════════════════════════════════════════════════════════
 function parseAnyDate(v) {
   if (!v) return null;
-  if (v instanceof Date) return isNaN(v)?null:v;
-  const d = new Date(v);
-  if (!isNaN(d)) return d;
-  // Try DD/MM/YYYY
-  const m = String(v).match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  const s = String(v).trim();
+  const m = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
   if (m) {
-    const d2 = new Date(`${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`);
+    const yr = m[3].length === 2 ? '20' + m[3] : m[3];
+    const d2 = new Date(`${yr}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`);
     if (!isNaN(d2)) return d2;
   }
-  return null;
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
 }
 function formatDate(d, fmt) {
   const dd   = String(d.getDate()).padStart(2,'0');
@@ -2161,52 +2731,61 @@ function fmtMonth(d, fmt) {
 }
 
 // ═══════════════════════════════════════════════════════════
-//  RENDER PREVIEW
+//  RENDER PREVIEW & FILTERING
 // ═══════════════════════════════════════════════════════════
+function setPreviewFilter(status, chipEl) {
+  previewFilter = status;
+  document.querySelectorAll('.preview-stats .stat-chip').forEach(c => c.classList.remove('active-filter'));
+  if (chipEl) chipEl.classList.add('active-filter');
+  renderPreview();
+}
+
 function renderPreview() {
   document.getElementById('prev-total').textContent = `${cleanedData.length} rows`;
   document.getElementById('prev-clean').textContent = `${stats.clean} clean`;
   document.getElementById('prev-warn').textContent  = `${stats.warn} warnings`;
   document.getElementById('prev-err').textContent   = `${stats.err} errors`;
 
-  // Issues
   const iCont = document.getElementById('issues-container');
   const allIssues = [];
   cleanedData.forEach((row, i) => {
-    (row._issues||[]).forEach(msg => allIssues.push({ row: i+1, msg, status: row._status }));
+    (row._issues || []).forEach(msg => allIssues.push({ row: i + 1, msg, status: row._status }));
   });
   if (stats.removed) allIssues.unshift({ row:'—', msg:`${stats.removed} rows removed by active rules`, status:'ERR' });
 
-  iCont.innerHTML = allIssues.slice(0,10).map(({row, msg, status}) => `
+  iCont.innerHTML = allIssues.slice(0, 8).map(({row, msg, status}) => `
     <div class="issue-item ${status==='ERR'?'err':status==='WARN'?'warn':'info'}">
       <span class="issue-icon">${status==='ERR'?'❌':status==='WARN'?'⚠️':'ℹ️'}</span>
       <div class="issue-msg"><strong>${msg}</strong><span>Row ${row}</span></div>
     </div>
-  `).join('') + (allIssues.length>10?`<div style="font-size:0.75rem;color:var(--text2);padding:0.5rem 1rem;">… and ${allIssues.length-10} more issues</div>`:'');
+  `).join('') + (allIssues.length > 8 ? `<div style="font-size:0.75rem;color:var(--text2);padding:0.4rem 1rem;">… and ${allIssues.length - 8} more issues</div>` : '');
 
   if (!allIssues.length) {
     iCont.innerHTML = `<div class="issue-item info"><span class="issue-icon">✅</span><div class="issue-msg"><strong>No issues detected</strong><span>All selected rules passed cleanly.</span></div></div>`;
   }
 
-  // Table
   const thead = document.getElementById('preview-thead');
   const tbody = document.getElementById('preview-tbody');
-  const displayHeaders = headers.filter(h => !['_status','_issues','_isDupe'].includes(h));
+  const displayHeaders = outputHeaders.filter(h => !['_status','_issues','_isDupe'].includes(h));
 
   thead.innerHTML = `<th style="color:var(--text3);width:60px;">#</th><th>Status</th>` +
     displayHeaders.map(h => `<th>${h}</th>`).join('');
 
-  const rows = cleanedData.slice(0, 100);
+  const filtered = previewFilter === 'ALL'
+    ? cleanedData
+    : cleanedData.filter(r => (r._status || 'PASS') === previewFilter);
+
+  const rows = filtered.slice(0, 150);
   tbody.innerHTML = rows.map((row, i) => {
     const st  = row._status || 'PASS';
     const sc  = st==='ERR' ? 'cell-error' : st==='WARN' ? 'cell-warn' : 'cell-ok';
-    const cells = displayHeaders.map(h => `<td title="${String(row[h]||'')}">${String(row[h]||'')}</td>`).join('');
+    const cells = displayHeaders.map(h => `<td title="${String(row[h] ?? '')}">${String(row[h] ?? '')}</td>`).join('');
     return `<tr><td style="color:var(--text3)">${i+1}</td><td><span class="${sc}">${st}</span></td>${cells}</tr>`;
   }).join('');
 }
 
 // ═══════════════════════════════════════════════════════════
-//  DOWNLOAD
+//  DOWNLOADS
 // ═══════════════════════════════════════════════════════════
 function goDownload() {
   document.getElementById('dl-total').textContent   = cleanedData.length;
@@ -2216,9 +2795,13 @@ function goDownload() {
   showScreen('screen-download');
 }
 
-function downloadFile(format) {
-  const displayHeaders = headers.filter(h => !['_status','_issues','_isDupe'].includes(h));
-  const exportData = cleanedData.map(row => {
+function downloadFile(format, filterStatus = 'ALL') {
+  const displayHeaders = outputHeaders.filter(h => !['_status','_issues','_isDupe'].includes(h));
+  const subset = filterStatus === 'PASS'
+    ? cleanedData.filter(r => (r._status || 'PASS') === 'PASS')
+    : cleanedData;
+
+  const exportData = subset.map(row => {
     const out = {};
     displayHeaders.forEach(h => out[h] = row[h] ?? '');
     return out;
@@ -2228,7 +2811,8 @@ function downloadFile(format) {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Cleansed Data');
 
-  const outName = `${fileName}_cleansed`;
+  const suffix = filterStatus === 'PASS' ? '_clean_only' : '_cleansed';
+  const outName = `${fileName}${suffix}`;
   if (format === 'xlsx') {
     XLSX.writeFile(wb, `${outName}.xlsx`);
   } else {
@@ -2242,21 +2826,46 @@ function downloadFile(format) {
   toast('⬇ Download started!', 'green');
 }
 
+function downloadIssuesReport() {
+  const displayHeaders = outputHeaders.filter(h => !['_status','_issues','_isDupe'].includes(h));
+  const flagged = cleanedData.filter(r => (r._status || 'PASS') !== 'PASS');
+  if (!flagged.length) {
+    toast('No flagged issues to export!', 'blue');
+    return;
+  }
+  const reportRows = flagged.map((row, idx) => {
+    const out = {
+      Flag_No: idx + 1,
+      Severity: row._status,
+      Issues: (row._issues || []).join('; ')
+    };
+    displayHeaders.forEach(h => out[h] = row[h] ?? '');
+    return out;
+  });
+  const ws = XLSX.utils.json_to_sheet(reportRows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Audit_Issues');
+  XLSX.writeFile(wb, `${fileName}_audit_issues.xlsx`);
+  toast('⚠️ Audit issues report downloaded!', 'yellow');
+}
+
 // ═══════════════════════════════════════════════════════════
 //  MISC
 // ═══════════════════════════════════════════════════════════
 function resetAll() {
-  rawData=[]; headers=[]; cleanedData=[]; fileName='';
-  colScopes={}; frRules=[]; stats={total:0,clean:0,warn:0,err:0,removed:0};
-  document.getElementById('file-input').value='';
+  currentWorkbook = null;
+  rawData = []; baseHeaders = []; outputHeaders = []; cleanedData = []; fileName = '';
+  colScopes = {}; frRules = []; stats = { total:0, clean:0, warn:0, err:0, removed:0 };
+  document.getElementById('file-input').value = '';
+  document.getElementById('sheet-picker-box').style.display = 'none';
 }
 
 document.getElementById('sel-special').addEventListener('change', function() {
-  document.getElementById('fr-custom-pattern').style.display = this.value==='custom' ? '' : 'none';
+  document.getElementById('fr-custom-pattern').style.display = this.value === 'custom' ? '' : 'none';
 });
 
 let toastTimer;
-function toast(msg, type='blue') {
+function toast(msg, type = 'blue') {
   const el = document.getElementById('toast');
   const colors = { green:'var(--green)', blue:'var(--accent)', red:'var(--red)', yellow:'var(--yellow)' };
   el.innerHTML = `<span style="color:${colors[type]||colors.blue}">${msg}</span>`;
