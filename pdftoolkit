@@ -3,569 +3,190 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PDF Toolkit</title>
+    <title>PDF Toolkit | MultiAssist</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- PDF LIB -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-    <!-- PDF JS -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-    <!-- XLSX -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
     <style>
         :root {
             --primary: #2563eb;
             --bg: #f8fafc;
-            --card: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
             --border: #e2e8f0;
-            --text: #0f172a;
-            --muted: #64748b;
-            --danger: #dc2626;
-            --success: #16a34a;
+            --card: #ffffff;
+            --success: #10b981;
+            --danger: #ef4444;
         }
-
-        *, *::before, *::after {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { box-sizing: border-box; }
         body {
+            margin: 0;
+            padding: 2.5rem;
             font-family: 'Plus Jakarta Sans', sans-serif;
             background: var(--bg);
-            color: var(--text);
-            padding: 24px;
+            color: var(--text-dark);
         }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .header {
-            margin-bottom: 24px;
-        }
-
-        .header h1 {
-            font-size: 2rem;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .header p {
-            margin-top: 8px;
-            color: var(--muted);
-        }
-
+        header h2 { font-size: 2rem; margin: 0 0 0.35rem; }
+        header p { color: var(--text-muted); margin: 0; }
         .tool-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 20px;
+            margin-top: 20px;
+            padding-bottom: 30px;
         }
-
         .card {
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 20px;
             padding: 22px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            display: flex;
-            flex-direction: column;
         }
-
-        .card h2 {
-            color: var(--primary);
-            margin-bottom: 10px;
-            font-size: 1.15rem;
-        }
-
-        .card p {
-            color: var(--muted);
-            margin-bottom: 14px;
-            font-size: 0.9rem;
-            line-height: 1.5;
-        }
-
-        input[type=file],
-        input[type=text],
-        input[type=password],
-        input[type=number],
-        select {
+        .card h2 { color: var(--primary); margin-top: 0; margin-bottom: 15px; font-size: 1.2rem; }
+        input[type=file], input[type=password], input[type=number] {
             width: 100%;
-            padding: 11px 12px;
+            padding: 12px;
             border: 1px solid var(--border);
             border-radius: 10px;
             margin-bottom: 12px;
             font-size: 0.9rem;
-            font-family: inherit;
-            background: #ffffff;
-            color: var(--text);
+            background: #fff;
         }
-
         button {
             width: 100%;
             padding: 12px;
             border: none;
             border-radius: 10px;
             background: var(--primary);
-            color: #ffffff;
+            color: white;
             font-weight: 700;
-            font-family: inherit;
             cursor: pointer;
-            transition: opacity 0.2s;
-            margin-top: auto;
+            transition: 0.2s;
         }
-
-        button:hover {
-            opacity: 0.92;
-        }
-
-        .status {
-            margin-top: 10px;
-            color: var(--success);
-            font-size: 0.85rem;
-            font-weight: 600;
-            word-break: break-word;
-            min-height: 1.1em;
-        }
-
-        .status.error {
-            color: var(--danger);
-        }
-
-        .footer-note {
-            margin-top: 28px;
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 15px;
-            text-align: center;
-            color: var(--muted);
-            font-size: 0.9rem;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 14px;
-            }
-            .header h1 {
-                font-size: 1.55rem;
-            }
-            .card {
-                padding: 18px;
-                border-radius: 16px;
-            }
+        button:hover { opacity: 0.92; }
+        .status { margin-top: 10px; color: var(--success); font-size: 0.82rem; font-weight: 600; min-height: 1.2em; }
+        .status.error { color: var(--danger); }
+        @media (max-width: 768px) {
+            body { padding: 1.25rem 1rem; }
+            header h2 { font-size: 1.5rem; }
+            .card { padding: 1.25rem; border-radius: 16px; }
         }
     </style>
 </head>
 <body>
-
-<div class="container">
-    <div class="header">
-        <h1>📄 MultiAssist PDF Toolkit</h1>
-        <p>Browser-based PDF processing toolkit. No files are uploaded to any server.</p>
-    </div>
+    <header>
+        <h2>📄 PDF Toolkit</h2>
+        <p>Secure, local PDF processing.</p>
+    </header>
 
     <div class="tool-grid">
-        <!-- Merge PDFs -->
         <div class="card">
             <h2>Merge PDFs</h2>
-            <p>Combine multiple PDF files into a single document in selected order.</p>
             <input type="file" id="mergeFiles" multiple accept=".pdf">
             <button type="button" onclick="mergePDFs()">Merge PDFs</button>
             <div class="status" id="mergeStatus"></div>
         </div>
 
-        <!-- Split / Extract Pages -->
         <div class="card">
-            <h2>Split / Extract Pages</h2>
-            <p>Extract a single page or range (e.g. <code>1</code>, <code>1-3</code>, or <code>1, 4, 5</code>).</p>
+            <h2>Split PDF</h2>
             <input type="file" id="splitFile" accept=".pdf">
-            <input type="text" id="pageRange" placeholder="Pages (e.g. 1 or 1-3, 5)">
-            <button type="button" onclick="splitPDF()">Extract Pages</button>
+            <input type="number" id="pageNumber" placeholder="Page Number (e.g. 1)" min="1">
+            <button type="button" onclick="splitPDF()">Extract Page</button>
             <div class="status" id="splitStatus"></div>
         </div>
 
-        <!-- Compress PDF -->
-        <div class="card">
-            <h2>Compress PDF</h2>
-            <p>Rebuild PDF structure with object streams to reduce file overhead.</p>
-            <input type="file" id="compressFile" accept=".pdf">
-            <button type="button" onclick="compressPDF()">Compress PDF</button>
-            <div class="status" id="compressStatus"></div>
-        </div>
-
-        <!-- Rotate / Delete Pages -->
-        <div class="card">
-            <h2>Rotate & Trim Pages</h2>
-            <p>Rotate all pages or remove specific pages (optional comma-separated list).</p>
-            <input type="file" id="rotateFile" accept=".pdf">
-            <select id="rotateAngle">
-                <option value="90">Rotate 90° Clockwise</option>
-                <option value="180">Rotate 180°</option>
-                <option value="270">Rotate 270° Clockwise (90° CCW)</option>
-                <option value="0">Do Not Rotate (Trim Only)</option>
-            </select>
-            <input type="text" id="deletePages" placeholder="Optional pages to delete (e.g. 2, 6)">
-            <button type="button" onclick="rotateAndTrimPDF()">Apply Changes</button>
-            <div class="status" id="rotateStatus"></div>
-        </div>
-
-        <!-- Watermark PDF -->
-        <div class="card">
-            <h2>Add Watermark</h2>
-            <p>Add diagonal watermark text across every page of a PDF.</p>
-            <input type="file" id="watermarkFile" accept=".pdf">
-            <input type="text" id="watermarkText" placeholder="Enter Watermark Text (ASCII)">
-            <button type="button" onclick="watermarkPDF()">Add Watermark</button>
-            <div class="status" id="watermarkStatus"></div>
-        </div>
-
-        <!-- PDF to JPG -->
-        <div class="card">
-            <h2>PDF to JPG</h2>
-            <p>Render each PDF page locally into downloadable JPG images.</p>
-            <input type="file" id="pdfToJpgFile" accept=".pdf">
-            <button type="button" onclick="pdfToJPG()">Convert to JPG</button>
-            <div class="status" id="pdfToJpgStatus"></div>
-        </div>
-
-        <!-- Images to PDF -->
-        <div class="card">
-            <h2>Images to PDF</h2>
-            <p>Combine JPG or PNG images into a single PDF document.</p>
-            <input type="file" id="imagesToPdfFiles" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png">
-            <button type="button" onclick="imagesToPDF()">Create PDF</button>
-            <div class="status" id="imagesToPdfStatus"></div>
-        </div>
-
-        <!-- PDF to Excel -->
-        <div class="card">
-            <h2>PDF to Excel</h2>
-            <p>Extract text per page into a downloadable <code>.xlsx</code> workbook.</p>
-            <input type="file" id="pdfToExcelFile" accept=".pdf">
-            <button type="button" onclick="pdfToExcel()">Export to Excel</button>
-            <div class="status" id="excelStatus"></div>
-        </div>
-
-        <!-- Protect PDF -->
         <div class="card">
             <h2>Protect PDF</h2>
-            <p>Attempt password protection on a PDF document.</p>
             <input type="file" id="protectPdfFile" accept=".pdf">
-            <input type="password" id="pdfPassword" placeholder="Enter Password">
-            <button type="button" onclick="protectPDF()">Protect PDF</button>
+            <input type="password" id="pdfPassword" placeholder="Set Password">
+            <button type="button" onclick="protectPDF()">Encrypt PDF</button>
             <div class="status" id="protectStatus"></div>
         </div>
     </div>
 
-    <div class="footer-note">
-        🔒 100% Browser Processed | No Backend | No Server Upload | Privacy Friendly
-    </div>
-</div>
+    <script>
+        const { PDFDocument } = PDFLib;
 
-<script>
-    const { PDFDocument, rgb, degrees } = PDFLib;
+        function setStatus(id, msg, isError = false) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.classList.toggle('error', isError);
+        }
 
-    if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
-    }
+        function downloadFile(bytes, filename) {
+            const blob = new Blob([bytes], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
 
-    function setStatus(id, msg, isError = false) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.toggle("error", isError);
-    }
-
-    function downloadBytes(bytes, filename, mimeType = "application/pdf") {
-        const blob = new Blob([bytes], { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
-    function parsePageIndices(inputStr, maxPages) {
-        if (!inputStr || !inputStr.trim()) return [];
-        const indices = new Set();
-        const parts = inputStr.split(",").map(s => s.trim()).filter(Boolean);
-
-        for (const part of parts) {
-            if (part.includes("-")) {
-                const [startRaw, endRaw] = part.split("-").map(n => parseInt(n.trim(), 10));
-                if (isNaN(startRaw) || isNaN(endRaw) || startRaw < 1 || endRaw > maxPages || startRaw > endRaw) {
-                    return null;
+        async function mergePDFs() {
+            const files = document.getElementById('mergeFiles').files;
+            if (files.length < 2) {
+                setStatus('mergeStatus', 'Select at least 2 PDF files.', true);
+                return;
+            }
+            try {
+                const mergedPdf = await PDFDocument.create();
+                for (const file of files) {
+                    const bytes = await file.arrayBuffer();
+                    const pdf = await PDFDocument.load(bytes);
+                    const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                    copiedPages.forEach(page => mergedPdf.addPage(page));
                 }
-                for (let p = startRaw; p <= endRaw; p++) indices.add(p - 1);
-            } else {
-                const p = parseInt(part, 10);
-                if (isNaN(p) || p < 1 || p > maxPages) return null;
-                indices.add(p - 1);
+                downloadFile(await mergedPdf.save(), 'Merged.pdf');
+                setStatus('mergeStatus', 'Merged successfully.');
+            } catch (err) {
+                setStatus('mergeStatus', 'Error merging PDFs: ' + err.message, true);
             }
         }
-        return Array.from(indices).sort((a, b) => a - b);
-    }
 
-    async function mergePDFs() {
-        const files = document.getElementById("mergeFiles").files;
-        if (files.length < 2) {
-            setStatus("mergeStatus", "Please select at least 2 PDF files.", true);
-            return;
-        }
-        try {
-            const mergedPdf = await PDFDocument.create();
-            for (const file of files) {
-                const bytes = await file.arrayBuffer();
-                const pdf = await PDFDocument.load(bytes);
-                const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
-                copiedPages.forEach(page => mergedPdf.addPage(page));
-            }
-            const mergedBytes = await mergedPdf.save();
-            downloadBytes(mergedBytes, "Merged.pdf");
-            setStatus("mergeStatus", `Merged ${files.length} PDFs successfully.`);
-        } catch (err) {
-            setStatus("mergeStatus", `Merge failed: ${err.message}`, true);
-        }
-    }
-
-    async function splitPDF() {
-        const file = document.getElementById("splitFile").files[0];
-        const rangeStr = document.getElementById("pageRange").value;
-        if (!file || !rangeStr.trim()) {
-            setStatus("splitStatus", "Select a PDF and enter page number(s).", true);
-            return;
-        }
-        try {
-            const bytes = await file.arrayBuffer();
-            const pdf = await PDFDocument.load(bytes);
-            const total = pdf.getPageCount();
-            const pageIndices = parsePageIndices(rangeStr, total);
-            if (!pageIndices || pageIndices.length === 0) {
-                setStatus("splitStatus", `Invalid range. Enter pages between 1 and ${total}.`, true);
+        async function splitPDF() {
+            const file = document.getElementById('splitFile').files[0];
+            const pageNum = parseInt(document.getElementById('pageNumber').value, 10);
+            if (!file) {
+                setStatus('splitStatus', 'Select a PDF file first.', true);
                 return;
             }
-            const newPdf = await PDFDocument.create();
-            const copiedPages = await newPdf.copyPages(pdf, pageIndices);
-            copiedPages.forEach(page => newPdf.addPage(page));
-            downloadBytes(await newPdf.save(), "Extracted_Pages.pdf");
-            setStatus("splitStatus", `Extracted ${pageIndices.length} page(s) successfully.`);
-        } catch (err) {
-            setStatus("splitStatus", `Extract failed: ${err.message}`, true);
-        }
-    }
-
-    async function compressPDF() {
-        const file = document.getElementById("compressFile").files[0];
-        if (!file) {
-            setStatus("compressStatus", "Please select a PDF file.", true);
-            return;
-        }
-        try {
-            const origSize = file.size;
-            const bytes = await file.arrayBuffer();
-            const pdf = await PDFDocument.load(bytes);
-            const compressedBytes = await pdf.save({ useObjectStreams: true });
-            downloadBytes(compressedBytes, "Compressed.pdf");
-            const kbOrig = (origSize / 1024).toFixed(1);
-            const kbNew = (compressedBytes.byteLength / 1024).toFixed(1);
-            setStatus("compressStatus", `Saved (${kbOrig} KB -> ${kbNew} KB).`);
-        } catch (err) {
-            setStatus("compressStatus", `Compress failed: ${err.message}`, true);
-        }
-    }
-
-    async function rotateAndTrimPDF() {
-        const file = document.getElementById("rotateFile").files[0];
-        const angle = parseInt(document.getElementById("rotateAngle").value, 10) || 0;
-        const delStr = document.getElementById("deletePages").value;
-
-        if (!file) {
-            setStatus("rotateStatus", "Please select a PDF file.", true);
-            return;
-        }
-
-        try {
-            const bytes = await file.arrayBuffer();
-            const pdf = await PDFDocument.load(bytes);
-            const total = pdf.getPageCount();
-            const toDelete = parsePageIndices(delStr, total);
-
-            if (toDelete === null) {
-                setStatus("rotateStatus", `Invalid page list to delete (1-${total}).`, true);
+            if (!pageNum || pageNum < 1) {
+                setStatus('splitStatus', 'Enter a valid page number starting from 1.', true);
                 return;
             }
-            if (toDelete.length >= total) {
-                setStatus("rotateStatus", "Cannot delete all pages from a PDF.", true);
+            try {
+                const srcPdf = await PDFDocument.load(await file.arrayBuffer());
+                const totalPages = srcPdf.getPageCount();
+                if (pageNum > totalPages) {
+                    setStatus('splitStatus', `PDF only has ${totalPages} page(s).`, true);
+                    return;
+                }
+                const newPdf = await PDFDocument.create();
+                const [copiedPage] = await newPdf.copyPages(srcPdf, [pageNum - 1]);
+                newPdf.addPage(copiedPage);
+                downloadFile(await newPdf.save(), `Page_${pageNum}.pdf`);
+                setStatus('splitStatus', `Extracted page ${pageNum} of ${totalPages}.`);
+            } catch (err) {
+                setStatus('splitStatus', 'Error splitting PDF: ' + err.message, true);
+            }
+        }
+
+        async function protectPDF() {
+            const file = document.getElementById('protectPdfFile').files[0];
+            const password = document.getElementById('pdfPassword').value;
+            if (!file || !password) {
+                setStatus('protectStatus', 'Select a PDF and enter a password.', true);
                 return;
             }
-
-            if (angle !== 0) {
-                pdf.getPages().forEach(page => {
-                    const current = page.getRotation().angle || 0;
-                    page.setRotation(degrees((current + angle) % 360));
-                });
+            try {
+                const pdf = await PDFDocument.load(await file.arrayBuffer());
+                const bytes = await pdf.save({ userPassword: password, ownerPassword: password });
+                downloadFile(bytes, 'Protected.pdf');
+                setStatus('protectStatus', 'Protected successfully.');
+            } catch (err) {
+                setStatus('protectStatus', 'Error encrypting PDF: ' + err.message, true);
             }
-
-            // Remove in reverse index order so indices stay valid
-            for (let i = toDelete.length - 1; i >= 0; i--) {
-                pdf.removePage(toDelete[i]);
-            }
-
-            downloadBytes(await pdf.save(), "Updated.pdf");
-            setStatus("rotateStatus", `Updated PDF (${pdf.getPageCount()} pages remaining).`);
-        } catch (err) {
-            setStatus("rotateStatus", `Update failed: ${err.message}`, true);
         }
-    }
-
-    async function watermarkPDF() {
-        const file = document.getElementById("watermarkFile").files[0];
-        const rawText = document.getElementById("watermarkText").value.trim();
-
-        if (!file || !rawText) {
-            setStatus("watermarkStatus", "Select a PDF and enter watermark text.", true);
-            return;
-        }
-
-        const safeText = rawText.replace(/[^\x20-\x7E]/g, "");
-        if (!safeText) {
-            setStatus("watermarkStatus", "Use standard ASCII characters for standard PDF font.", true);
-            return;
-        }
-
-        try {
-            const bytes = await file.arrayBuffer();
-            const pdf = await PDFDocument.load(bytes);
-            pdf.getPages().forEach(page => {
-                const { width, height } = page.getSize();
-                page.drawText(safeText, {
-                    x: width * 0.2,
-                    y: height * 0.5,
-                    size: 36,
-                    color: rgb(0.65, 0.65, 0.65),
-                    rotate: degrees(-40),
-                    opacity: 0.4
-                });
-            });
-            downloadBytes(await pdf.save(), "Watermarked.pdf");
-            setStatus("watermarkStatus", `Watermark added to ${pdf.getPageCount()} page(s).`);
-        } catch (err) {
-            setStatus("watermarkStatus", `Watermark failed: ${err.message}`, true);
-        }
-    }
-
-    async function pdfToJPG() {
-        const file = document.getElementById("pdfToJpgFile").files[0];
-        if (!file) {
-            setStatus("pdfToJpgStatus", "Please select a PDF file.", true);
-            return;
-        }
-        try {
-            const arrayBuffer = await file.arrayBuffer();
-            const typedArray = new Uint8Array(arrayBuffer);
-            const pdf = await pdfjsLib.getDocument({ data: typedArray }).promise;
-
-            for (let i = 1; i <= pdf.numPages; i++) {
-                const page = await pdf.getPage(i);
-                const viewport = page.getViewport({ scale: 2 });
-                const canvas = document.createElement("canvas");
-                const context = canvas.getContext("2d");
-                canvas.width = viewport.width;
-                canvas.height = viewport.height;
-
-                await page.render({ canvasContext: context, viewport }).promise;
-                const imgData = canvas.toDataURL("image/jpeg", 0.92);
-                const a = document.createElement("a");
-                a.href = imgData;
-                a.download = `Page_${i}.jpg`;
-                a.click();
-            }
-            setStatus("pdfToJpgStatus", `Converted ${pdf.numPages} page(s) to JPG.`);
-        } catch (err) {
-            setStatus("pdfToJpgStatus", `JPG conversion failed: ${err.message}`, true);
-        }
-    }
-
-    async function imagesToPDF() {
-        const files = document.getElementById("imagesToPdfFiles").files;
-        if (!files || files.length === 0) {
-            setStatus("imagesToPdfStatus", "Select at least one JPG or PNG image.", true);
-            return;
-        }
-        try {
-            const pdfDoc = await PDFDocument.create();
-            for (const file of files) {
-                const bytes = await file.arrayBuffer();
-                const isPng = file.type === "image/png" || file.name.toLowerCase().endsWith(".png");
-                const img = isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
-                const page = pdfDoc.addPage([img.width, img.height]);
-                page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
-            }
-            downloadBytes(await pdfDoc.save(), "Images_Combined.pdf");
-            setStatus("imagesToPdfStatus", `Created PDF from ${files.length} image(s).`);
-        } catch (err) {
-            setStatus("imagesToPdfStatus", `Image-to-PDF failed: ${err.message}`, true);
-        }
-    }
-
-    async function protectPDF() {
-        const file = document.getElementById("protectPdfFile").files[0];
-        const password = document.getElementById("pdfPassword").value;
-        if (!file || !password) {
-            setStatus("protectStatus", "Select a PDF and enter a password.", true);
-            return;
-        }
-        try {
-            const bytes = await file.arrayBuffer();
-            const pdfDoc = await PDFDocument.load(bytes);
-            const protectedBytes = await pdfDoc.save({
-                userPassword: password,
-                ownerPassword: password
-            });
-            downloadBytes(protectedBytes, "Protected.pdf");
-            setStatus("protectStatus", "Saved PDF (verify encryption in your PDF viewer).");
-        } catch (err) {
-            setStatus("protectStatus", `Encryption not supported in this build: ${err.message}`, true);
-        }
-    }
-
-    async function pdfToExcel() {
-        const file = document.getElementById("pdfToExcelFile").files[0];
-        if (!file) {
-            setStatus("excelStatus", "Please select a PDF file.", true);
-            return;
-        }
-        try {
-            const arrayBuffer = await file.arrayBuffer();
-            const typedArray = new Uint8Array(arrayBuffer);
-            const pdf = await pdfjsLib.getDocument({ data: typedArray }).promise;
-
-            const extractedText = [];
-            for (let i = 1; i <= pdf.numPages; i++) {
-                const page = await pdf.getPage(i);
-                const textContent = await page.getTextContent();
-                const pageText = textContent.items.map(item => item.str).join(" ").replace(/\s+/g, " ").trim();
-                extractedText.push({
-                    Page: i,
-                    Content: pageText
-                });
-            }
-
-            const worksheet = XLSX.utils.json_to_sheet(extractedText);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "PDF Data");
-            XLSX.writeFile(workbook, "PDF_Data.xlsx");
-            setStatus("excelStatus", `Exported ${pdf.numPages} page(s) to PDF_Data.xlsx.`);
-        } catch (err) {
-            setStatus("excelStatus", `Excel export failed: ${err.message}`, true);
-        }
-    }
-</script>
-
+    </script>
 </body>
 </html>
