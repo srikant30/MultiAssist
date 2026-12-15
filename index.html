@@ -291,6 +291,12 @@
                 <div class="nav-item" data-view="RegexLab" onclick="loadView('RegexLab')">
                     <span class="nav-icon">🧪</span><span class="nav-label">Regex Lab</span>
                 </div>
+                <div class="nav-item" data-view="MFTracker" onclick="loadView('MFTracker')">
+                    <span class="nav-icon">📈</span><span class="nav-label">MF Tracker</span>
+                </div>
+                <div class="nav-item" data-view="PayloadDiff" onclick="loadView('PayloadDiff')">
+                    <span class="nav-icon">🧾</span><span class="nav-label">JSON &amp; Diff</span>
+                </div>
             </nav>
         </aside>
 
@@ -409,6 +415,26 @@
                             <li>Live match index &amp; pattern testing.</li>
                         </ul>
                         <button class="btn-launch" style="margin-top:15px" onclick="loadView('RegexLab')">Open Regex Lab</button>
+                    </div>
+
+                    <div class="readme-card">
+                        <h3>MF NAV &amp; Return Comparator</h3>
+                        <p>Query live Indian mutual fund data and compute multi-horizon returns.</p>
+                        <ul>
+                            <li>Filter Large Cap, Mid Cap, Contra, Hybrid, Debt &amp; Liquid.</li>
+                            <li>Point-to-point CAGRs &amp; rolling return windows.</li>
+                        </ul>
+                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('MFTracker')">Open MF Tracker</button>
+                    </div>
+
+                    <div class="readme-card">
+                        <h3>JSON Formatter &amp; Diff Viewer</h3>
+                        <p>Prettify, minify, validate JSON, export CSV, and diff blocks side-by-side.</p>
+                        <ul>
+                            <li>Instant syntax validation &amp; CSV conversion.</li>
+                            <li>Line-by-line diff for configs &amp; payloads.</li>
+                        </ul>
+                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('PayloadDiff')">Open JSON &amp; Diff</button>
                     </div>
                 </div>
             </div>
