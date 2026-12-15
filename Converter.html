@@ -16,7 +16,7 @@
             --text-muted: #64748b;
         }
 
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -26,7 +26,7 @@
             padding: 20px;
         }
 
-        .app-container { max-width: 1300px; margin: 0 auto; }
+        .app-container { max-width: 1320px; margin: 0 auto; }
 
         header { text-align: center; margin-bottom: 30px; }
         header h1 { font-size: 2.2rem; font-weight: 800; color: var(--dark); margin: 0; text-transform: uppercase; letter-spacing: -0.5px; }
@@ -34,7 +34,7 @@
 
         .dashboard-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
             gap: 20px;
         }
 
@@ -47,8 +47,37 @@
             height: fit-content;
         }
 
-        .card-header { text-align: center; margin-bottom: 20px; border-bottom: 1px solid var(--gray-light); padding-bottom: 12px; }
-        .card-header h2 { font-size: 1rem; font-weight: 800; margin: 0; color: var(--dark); text-transform: uppercase; letter-spacing: 0.5px; }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--gray-light);
+            padding-bottom: 12px;
+        }
+        .card-header h2 {
+            flex: 1;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 800;
+            margin: 0;
+            color: var(--dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn-reset {
+            background: var(--gray-light);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .btn-reset:hover { color: var(--dark); background: #e2e8f0; }
 
         .tab-wrapper { margin-bottom: 15px; }
         .tab-bar {
@@ -59,7 +88,7 @@
             scrollbar-width: none;
         }
         .tab-bar::-webkit-scrollbar { display: none; }
-        
+
         .tab {
             padding: 6px 12px;
             background: var(--gray-light);
@@ -77,7 +106,7 @@
 
         .input-group { display: flex; flex-direction: column; gap: 5px; width: 100%; margin-bottom: 12px; }
         label { font-size: 0.65rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-        
+
         input, select {
             width: 100%;
             padding: 10px 14px;
@@ -85,19 +114,52 @@
             border-radius: 10px;
             font-size: 0.95rem;
             font-family: inherit;
+            background: #ffffff;
+            color: var(--text-main);
             outline: none;
             transition: border 0.2s;
         }
-        input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+        input:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 
         .unit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
         .hidden { display: none; }
 
+        .fx-controls { display: flex; gap: 8px; align-items: stretch; }
+        .btn-swap {
+            background: var(--gray-light);
+            color: var(--dark);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        .btn-swap:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+
         .fx-display { background: var(--dark); color: white; padding: 18px; border-radius: 14px; text-align: center; margin-top: 10px; }
         .fx-result { font-size: 1.5rem; font-weight: 800; display: block; margin-bottom: 4px; }
         .btn-convert { background: var(--brand); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; width: 100%; text-transform: uppercase; letter-spacing: 0.5px; }
+        .btn-copy-fx {
+            margin-top: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .btn-copy-fx:hover { background: rgba(255, 255, 255, 0.22); }
 
-        @media (max-width: 480px) { .unit-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .card { padding: 18px; border-radius: 16px; }
+            .unit-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -110,52 +172,71 @@
 
     <div class="dashboard-grid">
         <div class="card">
-            <div class="card-header"><h2>FOREX EXCHANGE</h2></div>
-            <div class="input-group"><label>AMOUNT</label><input type="number" id="amtIn" value="100"></div>
-            <div class="unit-grid">
-                <div class="input-group"><label>FROM</label><select id="fromCur"></select></div>
-                <div class="input-group"><label>TO</label><select id="toCur"></select></div>
+            <div class="card-header">
+                <span style="width:48px;"></span>
+                <h2>FOREX EXCHANGE</h2>
+                <button type="button" class="btn-reset" onclick="resetFx()">Clear</button>
             </div>
-            <button class="btn-convert" onclick="fetchRates()">CALCULATE RATE</button>
+            <div class="input-group">
+                <label>AMOUNT</label>
+                <input type="number" id="amtIn" value="100" step="any" oninput="onFxInputChange()">
+            </div>
+            <div class="fx-controls">
+                <div class="unit-grid" style="flex:1; margin-bottom:0;">
+                    <div class="input-group" style="margin-bottom:0;"><label>FROM</label><select id="fromCur" onchange="onFxPairChange()"></select></div>
+                    <div class="input-group" style="margin-bottom:0;"><label>TO</label><select id="toCur" onchange="onFxPairChange()"></select></div>
+                </div>
+                <button type="button" class="btn-swap" title="Swap Currencies" aria-label="Swap Currencies" onclick="swapCurrencies()">⇄</button>
+            </div>
+            <button type="button" class="btn-convert" style="margin-top:12px;" onclick="fetchRates()">CALCULATE RATE</button>
             <div class="fx-display">
                 <span class="fx-result" id="fxOut">---</span>
-                <small id="fxMeta" style="opacity: 0.7; font-size: 0.65rem; text-transform: uppercase;"></small>
+                <small id="fxMeta" style="opacity: 0.75; font-size: 0.65rem; text-transform: uppercase; display:block;"></small>
+                <button type="button" class="btn-copy-fx" id="copyFxBtn" onclick="copyFxResult()">Copy Result</button>
             </div>
         </div>
 
         <div class="card">
-            <div class="card-header"><h2>LAND & AREA</h2></div>
+            <div class="card-header">
+                <span style="width:48px;"></span>
+                <h2>LAND & AREA</h2>
+                <button type="button" class="btn-reset" onclick="resetLand()">Clear</button>
+            </div>
             <div class="tab-wrapper">
                 <div class="tab-bar">
                     <div class="tab active" onclick="switchTab(this, 'land-reg')">INDIAN REGIONAL</div>
                     <div class="tab" onclick="switchTab(this, 'land-glob')">GLOBAL STANDARDS</div>
                 </div>
             </div>
-            
+
             <div id="land-reg" class="tab-content">
                 <div class="unit-grid">
-                    <div class="input-group"><label>GUNTHA</label><input type="number" id="guntha" oninput="landCalc('guntha')"></div>
-                    <div class="input-group"><label>BIGHA</label><input type="number" id="bigha" oninput="landCalc('bigha')"></div>
-                    <div class="input-group"><label>BISWA</label><input type="number" id="biswa" oninput="landCalc('biswa')"></div>
-                    <div class="input-group"><label>KANAL</label><input type="number" id="kanal" oninput="landCalc('kanal')"></div>
-                    <div class="input-group"><label>CENT</label><input type="number" id="cent" oninput="landCalc('cent')"></div>
-                    <div class="input-group"><label>GROUND</label><input type="number" id="ground" oninput="landCalc('ground')"></div>
+                    <div class="input-group"><label>GUNTHA</label><input type="number" step="any" id="guntha" oninput="landCalc('guntha')"></div>
+                    <div class="input-group"><label>BIGHA</label><input type="number" step="any" id="bigha" oninput="landCalc('bigha')"></div>
+                    <div class="input-group"><label>BISWA</label><input type="number" step="any" id="biswa" oninput="landCalc('biswa')"></div>
+                    <div class="input-group"><label>KANAL</label><input type="number" step="any" id="kanal" oninput="landCalc('kanal')"></div>
+                    <div class="input-group"><label>CENT</label><input type="number" step="any" id="cent" oninput="landCalc('cent')"></div>
+                    <div class="input-group"><label>GROUND</label><input type="number" step="any" id="ground" oninput="landCalc('ground')"></div>
                 </div>
             </div>
 
             <div id="land-glob" class="tab-content hidden">
                 <div class="unit-grid">
-                    <div class="input-group"><label>ACRES</label><input type="number" id="acre" oninput="landCalc('acre')"></div>
-                    <div class="input-group"><label>HECTARES</label><input type="number" id="hectare" oninput="landCalc('hectare')"></div>
-                    <div class="input-group"><label>SQ. METERS</label><input type="number" id="sqm" oninput="landCalc('sqm')"></div>
-                    <div class="input-group"><label>SQ. YARDS</label><input type="number" id="sqy" oninput="landCalc('sqy')"></div>
-                    <div class="input-group" style="grid-column: span 2;"><label>SQ. FEET</label><input type="number" id="sqf" oninput="landCalc('sqf')"></div>
+                    <div class="input-group"><label>ACRES</label><input type="number" step="any" id="acre" oninput="landCalc('acre')"></div>
+                    <div class="input-group"><label>HECTARES</label><input type="number" step="any" id="hectare" oninput="landCalc('hectare')"></div>
+                    <div class="input-group"><label>SQ. METERS</label><input type="number" step="any" id="sqm" oninput="landCalc('sqm')"></div>
+                    <div class="input-group"><label>SQ. YARDS</label><input type="number" step="any" id="sqy" oninput="landCalc('sqy')"></div>
+                    <div class="input-group" style="grid-column: span 2;"><label>SQ. FEET</label><input type="number" step="any" id="sqf" oninput="landCalc('sqf')"></div>
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <div class="card-header"><h2>SCIENCE & DAILY</h2></div>
+            <div class="card-header">
+                <span style="width:48px;"></span>
+                <h2>SCIENCE & DAILY</h2>
+                <button type="button" class="btn-reset" onclick="resetScience()">Clear</button>
+            </div>
             <div class="tab-wrapper">
                 <div class="tab-bar">
                     <div class="tab active" onclick="switchTab(this, 'sci-phys')">POWER/PRESS</div>
@@ -165,47 +246,69 @@
             </div>
 
             <div id="sci-phys" class="tab-content">
-                <label class="section-label" style="display:block; margin-bottom:5px; font-size:0.6rem; color:var(--brand)">POWER & ENERGY</label>
-                <div class="unit-grid" style="margin-bottom:15px;">
-                    <div class="input-group"><label>WATTS</label><input type="number" id="watts" oninput="uniCalc('watts','power')"></div>
-                    <div class="input-group"><label>HORSEPOWER</label><input type="number" id="hp" oninput="uniCalc('hp','power')"></div>
-                    <div class="input-group"><label>JOULES</label><input type="number" id="joule" oninput="uniCalc('joule','power')"></div>
-                    <div class="input-group"><label>KWH</label><input type="number" id="kwh" oninput="uniCalc('kwh','power')"></div>
+                <label class="section-label" style="display:block; margin-bottom:5px; font-size:0.6rem; color:var(--brand)">POWER</label>
+                <div class="unit-grid" style="margin-bottom:12px;">
+                    <div class="input-group"><label>WATTS</label><input type="number" step="any" id="watts" oninput="uniCalc('watts','power')"></div>
+                    <div class="input-group"><label>HORSEPOWER</label><input type="number" step="any" id="hp" oninput="uniCalc('hp','power')"></div>
+                </div>
+                <label class="section-label" style="display:block; margin-bottom:5px; font-size:0.6rem; color:var(--brand)">ENERGY</label>
+                <div class="unit-grid" style="margin-bottom:12px;">
+                    <div class="input-group"><label>JOULES</label><input type="number" step="any" id="joule" oninput="uniCalc('joule','energy')"></div>
+                    <div class="input-group"><label>KWH</label><input type="number" step="any" id="kwh" oninput="uniCalc('kwh','energy')"></div>
                 </div>
                 <label class="section-label" style="display:block; margin-bottom:5px; font-size:0.6rem; color:var(--brand)">PRESSURE</label>
                 <div class="unit-grid">
-                    <div class="input-group"><label>PSI</label><input type="number" id="psi" oninput="uniCalc('psi','press')"></div>
-                    <div class="input-group"><label>BAR</label><input type="number" id="bar" oninput="uniCalc('bar','press')"></div>
-                    <div class="input-group"><label>PASCAL</label><input type="number" id="pascal" oninput="uniCalc('pascal','press')"></div>
-                    <div class="input-group"><label>ATM</label><input type="number" id="atm" oninput="uniCalc('atm','press')"></div>
+                    <div class="input-group"><label>PSI</label><input type="number" step="any" id="psi" oninput="uniCalc('psi','press')"></div>
+                    <div class="input-group"><label>BAR</label><input type="number" step="any" id="bar" oninput="uniCalc('bar','press')"></div>
+                    <div class="input-group"><label>PASCAL</label><input type="number" step="any" id="pascal" oninput="uniCalc('pascal','press')"></div>
+                    <div class="input-group"><label>ATM</label><input type="number" step="any" id="atm" oninput="uniCalc('atm','press')"></div>
                 </div>
             </div>
 
             <div id="sci-basic" class="tab-content hidden">
+                <label class="section-label" style="display:block; margin-bottom:5px; font-size:0.6rem; color:var(--brand)">LENGTH</label>
+                <div class="unit-grid" style="margin-bottom:12px;">
+                    <div class="input-group"><label>INCH</label><input type="number" step="any" id="inch" oninput="uniCalc('inch','len')"></div>
+                    <div class="input-group"><label>FEET</label><input type="number" step="any" id="ft" oninput="uniCalc('ft','len')"></div>
+                    <div class="input-group"><label>CM</label><input type="number" step="any" id="cm" oninput="uniCalc('cm','len')"></div>
+                    <div class="input-group"><label>METERS</label><input type="number" step="any" id="m" oninput="uniCalc('m','len')"></div>
+                    <div class="input-group"><label>KM</label><input type="number" step="any" id="km" oninput="uniCalc('km','len')"></div>
+                    <div class="input-group"><label>MILES</label><input type="number" step="any" id="mile" oninput="uniCalc('mile','len')"></div>
+                </div>
+                <label class="section-label" style="display:block; margin-bottom:5px; font-size:0.6rem; color:var(--brand)">MASS</label>
+                <div class="unit-grid" style="margin-bottom:12px;">
+                    <div class="input-group"><label>GRAMS</label><input type="number" step="any" id="g" oninput="uniCalc('g','mass')"></div>
+                    <div class="input-group"><label>KG</label><input type="number" step="any" id="kg" oninput="uniCalc('kg','mass')"></div>
+                    <div class="input-group"><label>POUNDS (LB)</label><input type="number" step="any" id="lb" oninput="uniCalc('lb','mass')"></div>
+                    <div class="input-group"><label>TOLA (GOLD)</label><input type="number" step="any" id="tola" oninput="uniCalc('tola','mass')"></div>
+                </div>
+                <label class="section-label" style="display:block; margin-bottom:5px; font-size:0.6rem; color:var(--brand)">VOLUME</label>
                 <div class="unit-grid">
-                    <div class="input-group"><label>INCH</label><input type="number" id="inch" oninput="uniCalc('inch','len')"></div>
-                    <div class="input-group"><label>METERS</label><input type="number" id="m" oninput="uniCalc('m','len')"></div>
-                    <div class="input-group"><label>KG</label><input type="number" id="kg" oninput="uniCalc('kg','mass')"></div>
-                    <div class="input-group"><label>TOLA (GOLD)</label><input type="number" id="tola" oninput="uniCalc('tola','mass')"></div>
-                    <div class="input-group"><label>LITRE</label><input type="number" id="l" oninput="uniCalc('l','vol')"></div>
-                    <div class="input-group"><label>GALLON</label><input type="number" id="gal" oninput="uniCalc('gal','vol')"></div>
+                    <div class="input-group"><label>ML</label><input type="number" step="any" id="ml" oninput="uniCalc('ml','vol')"></div>
+                    <div class="input-group"><label>LITRE</label><input type="number" step="any" id="l" oninput="uniCalc('l','vol')"></div>
+                    <div class="input-group"><label>GALLON</label><input type="number" step="any" id="gal" oninput="uniCalc('gal','vol')"></div>
+                    <div class="input-group"><label>CUP</label><input type="number" step="any" id="cup" oninput="uniCalc('cup','vol')"></div>
                 </div>
             </div>
 
             <div id="sci-daily" class="tab-content hidden">
                 <label class="section-label" style="display:block; margin-bottom:5px; font-size:0.6rem; color:var(--brand)">TIME</label>
-                <div class="unit-grid" style="margin-bottom:15px;">
-                    <div class="input-group"><label>SECONDS</label><input type="number" id="sec" oninput="uniCalc('sec','time')"></div>
-                    <div class="input-group"><label>MINUTES</label><input type="number" id="min" oninput="uniCalc('min','time')"></div>
-                    <div class="input-group"><label>HOURS</label><input type="number" id="hour" oninput="uniCalc('hour','time')"></div>
-                    <div class="input-group"><label>DAYS</label><input type="number" id="day" oninput="uniCalc('day','time')"></div>
+                <div class="unit-grid" style="margin-bottom:12px;">
+                    <div class="input-group"><label>SECONDS</label><input type="number" step="any" id="sec" oninput="uniCalc('sec','time')"></div>
+                    <div class="input-group"><label>MINUTES</label><input type="number" step="any" id="min" oninput="uniCalc('min','time')"></div>
+                    <div class="input-group"><label>HOURS</label><input type="number" step="any" id="hour" oninput="uniCalc('hour','time')"></div>
+                    <div class="input-group"><label>DAYS</label><input type="number" step="any" id="day" oninput="uniCalc('day','time')"></div>
                 </div>
-                <label class="section-label" style="display:block; margin-bottom:5px; font-size:0.6rem; color:var(--brand)">MISC</label>
+                <label class="section-label" style="display:block; margin-bottom:5px; font-size:0.6rem; color:var(--brand)">TEMPERATURE</label>
+                <div class="unit-grid" style="margin-bottom:12px;">
+                    <div class="input-group"><label>TEMP °C</label><input type="number" step="any" id="c" oninput="tempCalc('c')"></div>
+                    <div class="input-group"><label>TEMP °F</label><input type="number" step="any" id="f" oninput="tempCalc('f')"></div>
+                    <div class="input-group" style="grid-column: span 2;"><label>KELVIN (K)</label><input type="number" step="any" id="k" oninput="tempCalc('k')"></div>
+                </div>
+                <label class="section-label" style="display:block; margin-bottom:5px; font-size:0.6rem; color:var(--brand)">DATA</label>
                 <div class="unit-grid">
-                    <div class="input-group"><label>TEMP °C</label><input type="number" id="c" oninput="tempCalc('c')"></div>
-                    <div class="input-group"><label>TEMP °F</label><input type="number" id="f" oninput="tempCalc('f')"></div>
-                    <div class="input-group"><label>DATA MB</label><input type="number" id="mb" oninput="uniCalc('mb','data')"></div>
-                    <div class="input-group"><label>DATA GB</label><input type="number" id="gb" oninput="uniCalc('gb','data')"></div>
+                    <div class="input-group"><label>DATA MB</label><input type="number" step="any" id="mb" oninput="uniCalc('mb','data')"></div>
+                    <div class="input-group"><label>DATA GB</label><input type="number" step="any" id="gb" oninput="uniCalc('gb','data')"></div>
                 </div>
             </div>
         </div>
@@ -213,6 +316,8 @@
 </div>
 
 <script>
+    let latestRatesCache = {};
+
     function switchTab(el, targetId) {
         const parent = el.parentElement;
         parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -223,61 +328,205 @@
     }
 
     const curs = ["USD","INR","EUR","GBP","JPY","DKK","AUD","CAD","AED","SAR","SGD","CNY","ZAR","QAR","KWD","SEK"];
-    window.onload = () => {
-        const f = document.getElementById('fromCur'), t = document.getElementById('toCur');
-        curs.sort().forEach(c => { f.add(new Option(c,c)); t.add(new Option(c,c)); });
-        f.value="INR"; t.value="USD";
-    };
+    window.addEventListener('DOMContentLoaded', () => {
+        const f = document.getElementById('fromCur');
+        const t = document.getElementById('toCur');
+        curs.slice().sort().forEach(c => {
+            f.add(new Option(c, c));
+            t.add(new Option(c, c));
+        });
+        f.value = "INR";
+        t.value = "USD";
+    });
+
+    function renderFxOutput(amt, from, to, rate, sourceNote) {
+        const out = document.getElementById('fxOut');
+        const meta = document.getElementById('fxMeta');
+        const converted = amt * rate;
+        out.innerText = `${converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })} ${to}`;
+        meta.innerText = `1 ${from} = ${rate.toFixed(4)} ${to}${sourceNote ? ' · ' + sourceNote : ''}`;
+    }
+
+    function onFxInputChange() {
+        const amt = parseFloat(document.getElementById('amtIn').value);
+        const from = document.getElementById('fromCur').value;
+        const to = document.getElementById('toCur').value;
+        if (isNaN(amt)) {
+            document.getElementById('fxOut').innerText = "---";
+            return;
+        }
+        const rate = latestRatesCache[from] && latestRatesCache[from][to];
+        if (typeof rate === 'number') {
+            renderFxOutput(amt, from, to, rate, "Cached Rate");
+        }
+    }
+
+    function onFxPairChange() {
+        const amt = parseFloat(document.getElementById('amtIn').value);
+        const from = document.getElementById('fromCur').value;
+        const to = document.getElementById('toCur').value;
+        if (isNaN(amt)) return;
+        const rate = latestRatesCache[from] && latestRatesCache[from][to];
+        if (typeof rate === 'number') {
+            renderFxOutput(amt, from, to, rate, "Cached Rate");
+        }
+    }
+
+    function swapCurrencies() {
+        const f = document.getElementById('fromCur');
+        const t = document.getElementById('toCur');
+        const temp = f.value;
+        f.value = t.value;
+        t.value = temp;
+        onFxPairChange();
+    }
 
     async function fetchRates() {
-        const amt = document.getElementById('amtIn').value;
-        const from = document.getElementById('fromCur').value, to = document.getElementById('toCur').value;
+        const amt = parseFloat(document.getElementById('amtIn').value);
+        const from = document.getElementById('fromCur').value;
+        const to = document.getElementById('toCur').value;
         const out = document.getElementById('fxOut');
-        if(!amt) return;
+        const meta = document.getElementById('fxMeta');
+        if (isNaN(amt)) return;
+
         out.innerText = "WAIT...";
+        meta.innerText = "";
+        const storageKey = `fx_cache_${from}`;
+
         try {
             const r = await fetch(`https://open.er-api.com/v6/latest/${from}`);
             const d = await r.json();
-            const rate = d.rates[to];
-            out.innerText = `${(amt * rate).toLocaleString(undefined, {minimumFractionDigits:2})} ${to}`;
-            document.getElementById('fxMeta').innerText = `1 ${from} = ${rate.toFixed(4)} ${to}`;
-        } catch (e) { out.innerText = "OFFLINE"; }
+            if (!d || !d.rates || typeof d.rates[to] !== 'number') {
+                throw new Error("Invalid rate response");
+            }
+            latestRatesCache[from] = d.rates;
+            try {
+                localStorage.setItem(storageKey, JSON.stringify({ rates: d.rates, ts: Date.now() }));
+            } catch (_) {}
+            renderFxOutput(amt, from, to, d.rates[to], "Live API");
+        } catch (e) {
+            try {
+                const rawCache = localStorage.getItem(storageKey);
+                if (rawCache) {
+                    const parsed = JSON.parse(rawCache);
+                    if (parsed.rates && typeof parsed.rates[to] === 'number') {
+                        latestRatesCache[from] = parsed.rates;
+                        renderFxOutput(amt, from, to, parsed.rates[to], "Offline Cache");
+                        return;
+                    }
+                }
+            } catch (_) {}
+            out.innerText = "OFFLINE";
+            meta.innerText = "Unable to reach exchange rate service";
+        }
     }
 
-    const landMap = { guntha:101.17, bigha:2529.28, biswa:126.44, kanal:505.85, cent:40.47, ground:222.97, acre:4046.86, hectare:10000, sqm:1, sqy:0.8361, sqf:0.0929 };
+    function copyFxResult() {
+        const text = document.getElementById('fxOut').innerText;
+        if (!text || text === "---" || text === "OFFLINE" || text === "WAIT...") return;
+        const btn = document.getElementById('copyFxBtn');
+        navigator.clipboard?.writeText(text).then(() => {
+            const prev = btn.innerText;
+            btn.innerText = "Copied!";
+            setTimeout(() => { btn.innerText = prev; }, 1200);
+        }).catch(() => {});
+    }
+
+    function resetFx() {
+        document.getElementById('amtIn').value = "";
+        document.getElementById('fxOut').innerText = "---";
+        document.getElementById('fxMeta').innerText = "";
+    }
+
+    const landMap = {
+        guntha: 101.17,
+        bigha: 2529.28,
+        biswa: 126.44,
+        kanal: 505.85,
+        cent: 40.47,
+        ground: 222.97,
+        acre: 4046.86,
+        hectare: 10000,
+        sqm: 1,
+        sqy: 0.8361,
+        sqf: 0.0929
+    };
+
     const uniMap = {
-        len: { inch:0.0254, m:1 },
-        mass: { kg:1, tola:0.01166 },
-        vol: { l:1, gal:3.78541 },
-        data: { mb:1, gb:1024 },
-        power: { watts:1, hp:745.7, joule:1, kwh:3600000 },
-        press: { psi:6894.76, bar:100000, pascal:1, atm:101325 },
-        time: { sec:1, min:60, hour:3600, day:86400 }
+        len: { inch: 0.0254, ft: 0.3048, cm: 0.01, m: 1, km: 1000, mile: 1609.344 },
+        mass: { g: 0.001, kg: 1, lb: 0.45359237, tola: 0.0116638038 },
+        vol: { ml: 0.001, l: 1, gal: 3.785411784, cup: 0.2365882365 },
+        data: { mb: 1, gb: 1024 },
+        power: { watts: 1, hp: 745.699872 },
+        energy: { joule: 1, kwh: 3600000 },
+        press: { psi: 6894.757, bar: 100000, pascal: 1, atm: 101325 },
+        time: { sec: 1, min: 60, hour: 3600, day: 86400 }
     };
 
     function landCalc(id) {
-        const v = parseFloat(document.getElementById(id).value);
-        if(isNaN(v)) return clearIds(Object.keys(landMap));
+        const rawVal = document.getElementById(id).value;
+        if (rawVal === "") return;
+        const v = parseFloat(rawVal);
+        if (isNaN(v)) return;
         const base = v * landMap[id];
-        Object.keys(landMap).forEach(k => { if(k!==id) document.getElementById(k).value = Number((base/landMap[k]).toPrecision(6)); });
+        Object.keys(landMap).forEach(k => {
+            if (k !== id) {
+                const el = document.getElementById(k);
+                if (el) el.value = Number((base / landMap[k]).toPrecision(6));
+            }
+        });
+    }
+
+    function resetLand() {
+        clearIds(Object.keys(landMap));
     }
 
     function uniCalc(id, cat) {
-        const v = parseFloat(document.getElementById(id).value);
+        const rawVal = document.getElementById(id).value;
         const map = uniMap[cat];
-        if(isNaN(v)) return clearIds(Object.keys(map));
+        if (!map) return;
+        if (rawVal === "") return;
+        const v = parseFloat(rawVal);
+        if (isNaN(v)) return;
         const base = v * map[id];
-        Object.keys(map).forEach(k => { if(k!==id) document.getElementById(k).value = Number((base/map[k]).toPrecision(6)); });
+        Object.keys(map).forEach(k => {
+            if (k !== id) {
+                const el = document.getElementById(k);
+                if (el) el.value = Number((base / map[k]).toPrecision(6));
+            }
+        });
     }
 
     function tempCalc(id) {
-        const v = parseFloat(document.getElementById(id).value);
-        if(isNaN(v)) { document.getElementById('c').value = ''; document.getElementById('f').value = ''; return; }
-        if(id==='c') document.getElementById('f').value = Number(((v * 9/5) + 32).toFixed(2));
-        else document.getElementById('c').value = Number(((v - 32) * 5/9).toFixed(2));
+        const rawVal = document.getElementById(id).value;
+        if (rawVal === "") return;
+        const v = parseFloat(rawVal);
+        if (isNaN(v)) return;
+
+        let cVal;
+        if (id === 'c') cVal = v;
+        else if (id === 'f') cVal = (v - 32) * 5 / 9;
+        else if (id === 'k') cVal = v - 273.15;
+
+        const fVal = (cVal * 9 / 5) + 32;
+        const kVal = cVal + 273.15;
+
+        if (id !== 'c') document.getElementById('c').value = Number(cVal.toFixed(2));
+        if (id !== 'f') document.getElementById('f').value = Number(fVal.toFixed(2));
+        if (id !== 'k') document.getElementById('k').value = Number(kVal.toFixed(2));
     }
 
-    function clearIds(ids) { ids.forEach(id => { const el = document.getElementById(id); if(el) el.value = ""; }); }
+    function resetScience() {
+        Object.values(uniMap).forEach(map => clearIds(Object.keys(map)));
+        clearIds(['c', 'f', 'k']);
+    }
+
+    function clearIds(ids) {
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+        });
+    }
 </script>
 
 </body>
