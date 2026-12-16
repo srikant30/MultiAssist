@@ -8,11 +8,13 @@
     <style>
         :root {
             --primary: #2563eb;
+            --primary-dark: #1d4ed8;
             --bg: #f8fafc;
             --text-dark: #0f172a;
             --text-muted: #64748b;
             --border: #e2e8f0;
             --card: #ffffff;
+            --accent-bg: #eff6ff;
         }
         * { box-sizing: border-box; }
         body {
@@ -21,6 +23,7 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background: var(--bg);
             color: var(--text-dark);
+            overflow-x: hidden;
         }
         header h2 { font-size: 2rem; margin: 0 0 0.35rem; }
         header p { color: var(--text-muted); margin: 0 0 1.5rem; }
@@ -30,38 +33,84 @@
             border: 1px solid var(--border);
             border-radius: 20px;
             padding: 22px;
-            max-width: 1050px;
+            max-width: 1160px;
             box-shadow: 0 4px 6px rgba(15, 23, 42, 0.04);
             margin-bottom: 20px;
         }
         .controls {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
             gap: 14px;
             align-items: end;
         }
+        .country-bar {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr 1.3fr auto;
+            gap: 12px;
+            align-items: end;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
         label {
             display: block;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.3px;
             margin-bottom: 5px;
+            color: var(--text-dark);
         }
         input, select {
             width: 100%;
+            min-height: 44px;
             padding: 10px 12px;
             border: 1px solid var(--border);
             border-radius: 10px;
             font-size: 0.9rem;
             font-family: inherit;
             background: #fff;
+            color: var(--text-dark);
         }
+        button {
+            min-height: 44px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.86rem;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        button:hover { background: var(--primary-dark); }
+        button.secondary {
+            background: #f1f5f9;
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+        }
+        button.secondary:hover { background: #e2e8f0; }
+
+        .section-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            max-width: 1160px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
         .zone-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 14px;
-            max-width: 1050px;
+            max-width: 1160px;
             padding-bottom: 40px;
         }
         .zone-card {
@@ -69,57 +118,307 @@
             border: 1px solid var(--border);
             border-radius: 16px;
             padding: 18px;
+            min-width: 0;
+            position: relative;
+        }
+        .zone-card.pinned-custom {
+            border-color: #93c5fd;
+            background: var(--accent-bg);
         }
         .zone-code { font-size: 0.78rem; font-weight: 800; color: var(--primary); }
-        .zone-name { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+        .zone-name { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 8px; }
         .zone-time { font-size: 1.35rem; font-weight: 800; }
         .zone-date { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+        .zone-tz { font-size: 0.74rem; color: var(--text-muted); font-family: monospace; margin-top: 6px; }
+        .remove-pin {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            min-height: 28px;
+            padding: 2px 8px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
 
+        @media (max-width: 900px) {
+            .country-bar { grid-template-columns: 1fr 1fr; }
+        }
         @media (max-width: 768px) {
             body { padding: 1.25rem 1rem; }
             header h2 { font-size: 1.5rem; }
+            .card { padding: 1.25rem; border-radius: 16px; }
+            .country-bar { grid-template-columns: 1fr; }
+            .zone-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .zone-card { padding: 14px; }
+            .zone-time { font-size: 1.15rem; }
+        }
+        @media (max-width: 440px) {
+            .zone-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
     <header>
-        <h2>🌐 Cross-Region Time Zone Scheduler</h2>
-        <p>Convert any reference time across IST, UTC, EST/EDT, CET/CEST, and SGT with DST awareness.</p>
+        <h2>🌐 Global Time Zone &amp; Country Scheduler</h2>
+        <p>Select any country or time zone, and compare against the Top 10 global time zones by default.</p>
     </header>
 
     <div class="card">
         <div class="controls">
             <div>
-                <label for="refDate">Date</label>
+                <label for="refDate">Reference Date</label>
                 <input type="date" id="refDate" onchange="updateZones()">
             </div>
             <div>
-                <label for="refTime">Time</label>
+                <label for="refTime">Reference Time</label>
                 <input type="time" id="refTime" value="16:00" onchange="updateZones()">
             </div>
             <div>
                 <label for="refZone">Source Time Zone</label>
-                <select id="refZone" onchange="updateZones()">
-                    <option value="Asia/Kolkata" selected>IST — India (Asia/Kolkata)</option>
-                    <option value="UTC">UTC — Coordinated Universal Time</option>
-                    <option value="America/New_York">EST/EDT — US Eastern</option>
-                    <option value="Europe/Berlin">CET/CEST — Central Europe</option>
-                    <option value="Asia/Singapore">SGT — Singapore</option>
-                </select>
+                <select id="refZone" onchange="updateZones()"></select>
             </div>
         </div>
+
+        <div class="country-bar">
+            <div>
+                <label for="countryFilter">Filter Country</label>
+                <input type="search" id="countryFilter" placeholder="Type country name..." oninput="populateCountries()">
+            </div>
+            <div>
+                <label for="countrySelect">Select Country</label>
+                <select id="countrySelect" onchange="onCountryChange()"></select>
+            </div>
+            <div>
+                <label for="countryTzSelect">Country Time Zone</label>
+                <select id="countryTzSelect" onchange="updateZones()"></select>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button type="button" onclick="pinSelectedZone()">+ Pin to Grid</button>
+                <button type="button" class="secondary" onclick="resetPinned()">Reset Top 10</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-meta">
+        <span id="gridSummary">Displaying Top 10 Global Time Zones</span>
+        <span id="instantUtcInfo"></span>
     </div>
 
     <div class="zone-grid" id="zoneCards"></div>
 
     <script>
-        const ZONES = [
-            { code: 'IST', name: 'India Standard Time', tz: 'Asia/Kolkata' },
+        const TOP_10_ZONES = [
+            { code: 'IST', name: 'India (Mumbai / Delhi)', tz: 'Asia/Kolkata' },
             { code: 'UTC', name: 'Coordinated Universal Time', tz: 'UTC' },
-            { code: 'US EAST', name: 'US Eastern (EST/EDT)', tz: 'America/New_York' },
-            { code: 'EUROPE', name: 'Central Europe (CET/CEST)', tz: 'Europe/Berlin' },
-            { code: 'SGT', name: 'Singapore Time', tz: 'Asia/Singapore' }
+            { code: 'EST/EDT', name: 'United States — Eastern', tz: 'America/New_York' },
+            { code: 'PST/PDT', name: 'United States — Pacific', tz: 'America/Los_Angeles' },
+            { code: 'GMT/BST', name: 'United Kingdom — London', tz: 'Europe/London' },
+            { code: 'CET/CEST', name: 'Germany / France — Central Europe', tz: 'Europe/Berlin' },
+            { code: 'GST', name: 'United Arab Emirates — Dubai', tz: 'Asia/Dubai' },
+            { code: 'SGT', name: 'Singapore', tz: 'Asia/Singapore' },
+            { code: 'JST', name: 'Japan — Tokyo', tz: 'Asia/Tokyo' },
+            { code: 'AEST/AEDT', name: 'Australia — Sydney', tz: 'Australia/Sydney' }
         ];
+
+        const COUNTRY_ZONES = [
+            { country: 'Afghanistan', zones: ['Asia/Kabul'] },
+            { country: 'Albania', zones: ['Europe/Tirane'] },
+            { country: 'Algeria', zones: ['Africa/Algiers'] },
+            { country: 'Andorra', zones: ['Europe/Andorra'] },
+            { country: 'Angola', zones: ['Africa/Luanda'] },
+            { country: 'Argentina', zones: ['America/Argentina/Buenos_Aires'] },
+            { country: 'Armenia', zones: ['Asia/Yerevan'] },
+            { country: 'Australia', zones: ['Australia/Sydney', 'Australia/Melbourne', 'Australia/Brisbane', 'Australia/Perth', 'Australia/Adelaide'] },
+            { country: 'Austria', zones: ['Europe/Vienna'] },
+            { country: 'Azerbaijan', zones: ['Asia/Baku'] },
+            { country: 'Bahamas', zones: ['America/Nassau'] },
+            { country: 'Bahrain', zones: ['Asia/Bahrain'] },
+            { country: 'Bangladesh', zones: ['Asia/Dhaka'] },
+            { country: 'Barbados', zones: ['America/Barbados'] },
+            { country: 'Belarus', zones: ['Europe/Minsk'] },
+            { country: 'Belgium', zones: ['Europe/Brussels'] },
+            { country: 'Belize', zones: ['America/Belize'] },
+            { country: 'Benin', zones: ['Africa/Porto-Novo'] },
+            { country: 'Bhutan', zones: ['Asia/Thimphu'] },
+            { country: 'Bolivia', zones: ['America/La_Paz'] },
+            { country: 'Bosnia and Herzegovina', zones: ['Europe/Sarajevo'] },
+            { country: 'Botswana', zones: ['Africa/Gaborone'] },
+            { country: 'Brazil', zones: ['America/Sao_Paulo', 'America/Manaus', 'America/Noronha'] },
+            { country: 'Brunei', zones: ['Asia/Brunei'] },
+            { country: 'Bulgaria', zones: ['Europe/Sofia'] },
+            { country: 'Burkina Faso', zones: ['Africa/Ouagadougou'] },
+            { country: 'Burundi', zones: ['Africa/Bujumbura'] },
+            { country: 'Cambodia', zones: ['Asia/Phnom_Penh'] },
+            { country: 'Cameroon', zones: ['Africa/Douala'] },
+            { country: 'Canada', zones: ['America/Toronto', 'America/Vancouver', 'America/Edmonton', 'America/Winnipeg', 'America/Halifax'] },
+            { country: 'Central African Republic', zones: ['Africa/Bangui'] },
+            { country: 'Chad', zones: ['Africa/Ndjamena'] },
+            { country: 'Chile', zones: ['America/Santiago'] },
+            { country: 'China', zones: ['Asia/Shanghai'] },
+            { country: 'Colombia', zones: ['America/Bogota'] },
+            { country: 'Costa Rica', zones: ['America/Costa_Rica'] },
+            { country: 'Croatia', zones: ['Europe/Zagreb'] },
+            { country: 'Cuba', zones: ['America/Havana'] },
+            { country: 'Cyprus', zones: ['Asia/Nicosia'] },
+            { country: 'Czechia', zones: ['Europe/Prague'] },
+            { country: 'Denmark', zones: ['Europe/Copenhagen'] },
+            { country: 'Dominican Republic', zones: ['America/Santo_Domingo'] },
+            { country: 'Ecuador', zones: ['America/Guayaquil'] },
+            { country: 'Egypt', zones: ['Africa/Cairo'] },
+            { country: 'El Salvador', zones: ['America/El_Salvador'] },
+            { country: 'Estonia', zones: ['Europe/Tallinn'] },
+            { country: 'Ethiopia', zones: ['Africa/Addis_Ababa'] },
+            { country: 'Fiji', zones: ['Pacific/Fiji'] },
+            { country: 'Finland', zones: ['Europe/Helsinki'] },
+            { country: 'France', zones: ['Europe/Paris'] },
+            { country: 'Georgia', zones: ['Asia/Tbilisi'] },
+            { country: 'Germany', zones: ['Europe/Berlin'] },
+            { country: 'Ghana', zones: ['Africa/Accra'] },
+            { country: 'Greece', zones: ['Europe/Athens'] },
+            { country: 'Guatemala', zones: ['America/Guatemala'] },
+            { country: 'Honduras', zones: ['America/Tegucigalpa'] },
+            { country: 'Hong Kong', zones: ['Asia/Hong_Kong'] },
+            { country: 'Hungary', zones: ['Europe/Budapest'] },
+            { country: 'Iceland', zones: ['Atlantic/Reykjavik'] },
+            { country: 'India', zones: ['Asia/Kolkata'] },
+            { country: 'Indonesia', zones: ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'] },
+            { country: 'Iran', zones: ['Asia/Tehran'] },
+            { country: 'Iraq', zones: ['Asia/Baghdad'] },
+            { country: 'Ireland', zones: ['Europe/Dublin'] },
+            { country: 'Israel', zones: ['Asia/Jerusalem'] },
+            { country: 'Italy', zones: ['Europe/Rome'] },
+            { country: 'Jamaica', zones: ['America/Jamaica'] },
+            { country: 'Japan', zones: ['Asia/Tokyo'] },
+            { country: 'Jordan', zones: ['Asia/Amman'] },
+            { country: 'Kazakhstan', zones: ['Asia/Almaty', 'Asia/Aqtobe'] },
+            { country: 'Kenya', zones: ['Africa/Nairobi'] },
+            { country: 'Kuwait', zones: ['Asia/Kuwait'] },
+            { country: 'Kyrgyzstan', zones: ['Asia/Bishkek'] },
+            { country: 'Laos', zones: ['Asia/Vientiane'] },
+            { country: 'Latvia', zones: ['Europe/Riga'] },
+            { country: 'Lebanon', zones: ['Asia/Beirut'] },
+            { country: 'Lithuania', zones: ['Europe/Vilnius'] },
+            { country: 'Luxembourg', zones: ['Europe/Luxembourg'] },
+            { country: 'Malaysia', zones: ['Asia/Kuala_Lumpur'] },
+            { country: 'Maldives', zones: ['Indian/Maldives'] },
+            { country: 'Malta', zones: ['Europe/Malta'] },
+            { country: 'Mauritius', zones: ['Indian/Mauritius'] },
+            { country: 'Mexico', zones: ['America/Mexico_City', 'America/Tijuana'] },
+            { country: 'Morocco', zones: ['Africa/Casablanca'] },
+            { country: 'Myanmar', zones: ['Asia/Yangon'] },
+            { country: 'Namibia', zones: ['Africa/Windhoek'] },
+            { country: 'Nepal', zones: ['Asia/Kathmandu'] },
+            { country: 'Netherlands', zones: ['Europe/Amsterdam'] },
+            { country: 'New Zealand', zones: ['Pacific/Auckland'] },
+            { country: 'Nigeria', zones: ['Africa/Lagos'] },
+            { country: 'Norway', zones: ['Europe/Oslo'] },
+            { country: 'Oman', zones: ['Asia/Muscat'] },
+            { country: 'Pakistan', zones: ['Asia/Karachi'] },
+            { country: 'Panama', zones: ['America/Panama'] },
+            { country: 'Peru', zones: ['America/Lima'] },
+            { country: 'Philippines', zones: ['Asia/Manila'] },
+            { country: 'Poland', zones: ['Europe/Warsaw'] },
+            { country: 'Portugal', zones: ['Europe/Lisbon', 'Atlantic/Azores'] },
+            { country: 'Qatar', zones: ['Asia/Qatar'] },
+            { country: 'Romania', zones: ['Europe/Bucharest'] },
+            { country: 'Russia', zones: ['Europe/Moscow', 'Asia/Yekaterinburg', 'Asia/Novosibirsk', 'Asia/Vladivostok'] },
+            { country: 'Saudi Arabia', zones: ['Asia/Riyadh'] },
+            { country: 'Senegal', zones: ['Africa/Dakar'] },
+            { country: 'Serbia', zones: ['Europe/Belgrade'] },
+            { country: 'Singapore', zones: ['Asia/Singapore'] },
+            { country: 'Slovakia', zones: ['Europe/Bratislava'] },
+            { country: 'Slovenia', zones: ['Europe/Ljubljana'] },
+            { country: 'South Africa', zones: ['Africa/Johannesburg'] },
+            { country: 'South Korea', zones: ['Asia/Seoul'] },
+            { country: 'Spain', zones: ['Europe/Madrid', 'Atlantic/Canary'] },
+            { country: 'Sri Lanka', zones: ['Asia/Colombo'] },
+            { country: 'Sweden', zones: ['Europe/Stockholm'] },
+            { country: 'Switzerland', zones: ['Europe/Zurich'] },
+            { country: 'Taiwan', zones: ['Asia/Taipei'] },
+            { country: 'Tanzania', zones: ['Africa/Dar_es_Salaam'] },
+            { country: 'Thailand', zones: ['Asia/Bangkok'] },
+            { country: 'Tunisia', zones: ['Africa/Tunis'] },
+            { country: 'Turkey', zones: ['Europe/Istanbul'] },
+            { country: 'Uganda', zones: ['Africa/Kampala'] },
+            { country: 'Ukraine', zones: ['Europe/Kyiv'] },
+            { country: 'United Arab Emirates', zones: ['Asia/Dubai'] },
+            { country: 'United Kingdom', zones: ['Europe/London'] },
+            { country: 'United States', zones: ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Phoenix', 'Pacific/Honolulu'] },
+            { country: 'Uruguay', zones: ['America/Montevideo'] },
+            { country: 'Uzbekistan', zones: ['Asia/Tashkent'] },
+            { country: 'Venezuela', zones: ['America/Caracas'] },
+            { country: 'Vietnam', zones: ['Asia/Ho_Chi_Minh'] },
+            { country: 'Zambia', zones: ['Africa/Lusaka'] },
+            { country: 'Zimbabwe', zones: ['Africa/Harare'] }
+        ];
+
+        let pinnedZones = [];
+
+        function populateSourceZoneSelect() {
+            const sel = document.getElementById('refZone');
+            const allUniqueTz = Array.from(new Set([
+                ...TOP_10_ZONES.map(z => z.tz),
+                ...COUNTRY_ZONES.flatMap(c => c.zones)
+            ])).sort();
+
+            sel.innerHTML = allUniqueTz.map(tz => {
+                const topMatch = TOP_10_ZONES.find(t => t.tz === tz);
+                const label = topMatch ? `${topMatch.code} — ${topMatch.name} (${tz})` : tz;
+                return `<option value="${tz}" ${tz === 'Asia/Kolkata' ? 'selected' : ''}>${label}</option>`;
+            }).join('');
+        }
+
+        function populateCountries() {
+            const q = (document.getElementById('countryFilter').value || '').trim().toLowerCase();
+            const cSel = document.getElementById('countrySelect');
+            const prevCountry = cSel.value;
+            const list = COUNTRY_ZONES.filter(c => !q || c.country.toLowerCase().includes(q));
+
+            cSel.innerHTML = list.map(c => `<option value="${c.country}">${c.country}</option>`).join('');
+            if (list.some(c => c.country === prevCountry)) {
+                cSel.value = prevCountry;
+            } else if (list.some(c => c.country === 'India')) {
+                cSel.value = 'India';
+            }
+            onCountryChange(false);
+        }
+
+        function onCountryChange(syncSource = true) {
+            const countryName = document.getElementById('countrySelect').value;
+            const tzSel = document.getElementById('countryTzSelect');
+            const entry = COUNTRY_ZONES.find(c => c.country === countryName);
+            if (!entry) return;
+
+            tzSel.innerHTML = entry.zones.map(tz => `<option value="${tz}">${tz}</option>`).join('');
+            if (syncSource && entry.zones[0]) {
+                document.getElementById('refZone').value = entry.zones[0];
+                updateZones();
+            }
+        }
+
+        function pinSelectedZone() {
+            const country = document.getElementById('countrySelect').value || 'Custom';
+            const tz = document.getElementById('countryTzSelect').value;
+            if (!tz) return;
+            if (!pinnedZones.some(p => p.tz === tz) && !TOP_10_ZONES.some(t => t.tz === tz)) {
+                pinnedZones.push({ code: country.slice(0, 12).toUpperCase(), name: country, tz, custom: true });
+            }
+            document.getElementById('refZone').value = tz;
+            updateZones();
+        }
+
+        function removePinned(tz) {
+            pinnedZones = pinnedZones.filter(p => p.tz !== tz);
+            updateZones();
+        }
+
+        function resetPinned() {
+            pinnedZones = [];
+            updateZones();
+        }
 
         function getOffsetMinutes(date, timeZone) {
             const parts = new Intl.DateTimeFormat('en-US', {
@@ -139,6 +438,15 @@
             return (asUtc - date.getTime()) / 60000;
         }
 
+        function getShortZoneAbbr(date, timeZone) {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone,
+                timeZoneName: 'short'
+            }).formatToParts(date);
+            const zPart = parts.find(p => p.type === 'timeZoneName');
+            return zPart ? zPart.value : '';
+        }
+
         function updateZones() {
             const dStr = document.getElementById('refDate').value;
             const tStr = document.getElementById('refTime').value || '00:00';
@@ -152,8 +460,14 @@
             const offsetMin = getOffsetMinutes(naiveUtc, srcTz);
             const instant = new Date(naiveUtc.getTime() - offsetMin * 60000);
 
+            const activeList = [...TOP_10_ZONES, ...pinnedZones];
+            document.getElementById('gridSummary').textContent =
+                `Displaying Top 10 Global Time Zones${pinnedZones.length ? ` + ${pinnedZones.length} Pinned` : ''}`;
+            document.getElementById('instantUtcInfo').textContent =
+                `Source: ${srcTz} · UTC: ${instant.toISOString().replace('T', ' ').slice(0, 16)}`;
+
             const container = document.getElementById('zoneCards');
-            container.innerHTML = ZONES.map(z => {
+            container.innerHTML = activeList.map(z => {
                 const timeText = new Intl.DateTimeFormat('en-IN', {
                     timeZone: z.tz,
                     hour: '2-digit',
@@ -169,12 +483,16 @@
                     year: 'numeric'
                 }).format(instant);
 
+                const abbr = getShortZoneAbbr(instant, z.tz);
+
                 return `
-                    <div class="zone-card">
-                        <div class="zone-code">${z.code}</div>
+                    <div class="zone-card ${z.custom ? 'pinned-custom' : ''}">
+                        ${z.custom ? `<button type="button" class="remove-pin" onclick="removePinned('${z.tz}')">✕</button>` : ''}
+                        <div class="zone-code">${z.code} ${abbr ? `(${abbr})` : ''}</div>
                         <div class="zone-name">${z.name}</div>
                         <div class="zone-time">${timeText}</div>
                         <div class="zone-date">${dateText}</div>
+                        <div class="zone-tz">${z.tz}</div>
                     </div>
                 `;
             }).join('');
@@ -183,6 +501,8 @@
         window.addEventListener('DOMContentLoaded', () => {
             const now = new Date();
             document.getElementById('refDate').value = now.toISOString().split('T')[0];
+            populateSourceZoneSelect();
+            populateCountries();
             updateZones();
         });
     </script>
