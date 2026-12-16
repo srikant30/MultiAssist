@@ -46,7 +46,8 @@
 
         body, html {
             margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg); min-height: 100dvh; overflow-x: hidden;
+            background-color: var(--bg); color: var(--text-dark);
+            min-height: 100dvh; overflow-x: hidden;
             -webkit-text-size-adjust: 100%;
         }
 
@@ -187,7 +188,7 @@
         .view-content.active { display: block; }
 
         .readme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; padding-bottom: 30px; }
-        .readme-card { background: white; padding: 1.75rem; border-radius: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); display: flex; flex-direction: column; }
+        .readme-card { background: var(--card); padding: 1.75rem; border-radius: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); display: flex; flex-direction: column; }
         .readme-card h3 { color: var(--primary); margin-top: 0; }
         .readme-card ul { padding-left: 1.2rem; color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; flex-grow: 1; }
 
@@ -229,3 +230,63 @@
                 top: var(--ticker-height);
                 left: 0;
                 height: calc(100dvh - var(--ticker-height) - var(--footer-height) - env(safe-area-inset-bottom, 0px));
+                transform: translateX(-100%);
+                width: var(--sidebar-width);
+                padding: 1.5rem 1.25rem;
+            }
+            aside.open { transform: translateX(0); }
+            aside.collapsed { width: var(--sidebar-width); padding: 1.5rem 1.25rem; }
+            aside.collapsed .brand { display: block; }
+            aside.collapsed .nav-item { justify-content: flex-start; padding: 0.8rem 0.9rem; }
+            aside.collapsed .nav-label { display: inline; }
+            #desktop-collapse-btn { display: none; }
+
+            .view-content { padding: 1.25rem 1rem 2rem; }
+            .readme-grid { grid-template-columns: 1fr; gap: 1rem; }
+
+            footer,
+            body.sidebar-collapsed footer {
+                width: 100%;
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T4GFWQGQ"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+    <div class="ticker-wrapper">
+        <div class="ticker-text">MultiAssist Digital Suite • Fast Client-Side Utilities • Local Browser Processing</div>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <div class="layout">
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand"><h1>MultiAssist</h1></div>
+                <button class="icon-btn" id="desktop-collapse-btn" type="button" title="Toggle Sidebar" aria-label="Toggle Sidebar">☰</button>
+            </div>
+
+            <nav id="nav-menu">
+                <div class="nav-item active" data-view="home">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">Suite Home</span>
+                </div>
+                <div class="nav-item" data-src="converter.html" data-title="FX & Metric Converter">
+                    <span class="nav-icon">💱</span>
+                    <span class="nav-label">FX & Metric Converter</span>
+                </div>
+                <div class="nav-item" data-src="moneysplit.html" data-title="MoneySplit">
+                    <span class="nav-icon">💸</span>
+                    <span class="nav-label">MoneySplit</span>
+                </div>
+                <div class="nav-item" data-src="cleanser.html" data-title="Data Cleansing Pro">
+                    <span class="nav-icon">🧹</span>
+                    <span class="nav-label">Data Cleansing Pro</span>
+                </div>
+            </nav>
+        </aside>
+
+        <main>
