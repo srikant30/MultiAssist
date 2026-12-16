@@ -7,7 +7,8 @@
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-T4GFWQGQ');</script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2563eb">
     <title>MultiAssist | Digital Suite</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
@@ -46,13 +47,14 @@
         body, html {
             margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg); min-height: 100dvh; overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
         }
 
         .layout {
             display: flex;
             min-height: calc(100dvh - var(--ticker-height));
             margin-top: var(--ticker-height);
-            padding-bottom: var(--footer-height);
+            padding-bottom: calc(var(--footer-height) + env(safe-area-inset-bottom, 0px));
             position: relative;
         }
 
@@ -61,12 +63,13 @@
             display: none;
             align-items: center;
             justify-content: space-between;
-            padding: 0.75rem 1rem;
+            padding: 0.7rem 1rem;
             background: var(--sidebar);
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
             z-index: 20;
+            min-height: 54px;
         }
         .mobile-brand {
             font-size: 1.2rem;
@@ -79,15 +82,16 @@
             color: var(--text-dark);
             border: 1px solid var(--border);
             border-radius: 10px;
-            width: 38px;
-            height: 38px;
+            width: 42px;
+            height: 42px;
             padding: 0;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             cursor: pointer;
             flex-shrink: 0;
+            touch-action: manipulation;
         }
         .icon-btn:hover { background: #e2e8f0; }
 
@@ -103,6 +107,8 @@
             gap: 1.25rem;
             transition: width 0.25s ease, transform 0.25s ease, padding 0.25s ease;
             z-index: 40;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
         .sidebar-header {
             display: flex;
@@ -118,9 +124,10 @@
             letter-spacing: -1px;
             white-space: nowrap;
         }
-        nav { display: flex; flex-direction: column; gap: 0.5rem; }
+        nav { display: flex; flex-direction: column; gap: 0.45rem; padding-bottom: 1rem; }
         .nav-item {
             padding: 0.8rem 0.9rem;
+            min-height: 44px;
             border-radius: 12px;
             cursor: pointer;
             color: var(--text-muted);
@@ -131,6 +138,7 @@
             gap: 10px;
             white-space: nowrap;
             overflow: hidden;
+            touch-action: manipulation;
         }
         .nav-icon { font-size: 1.05rem; flex-shrink: 0; }
         .nav-label { overflow: hidden; text-overflow: ellipsis; }
@@ -163,29 +171,32 @@
             display: flex;
             flex-direction: column;
             position: relative;
+            -webkit-overflow-scrolling: touch;
         }
         #app-frame {
             width: 100%;
-            min-height: calc(100dvh - var(--ticker-height) - var(--footer-height));
+            min-height: calc(100dvh - var(--ticker-height) - var(--footer-height) - 54px);
             flex-grow: 1;
             border: none;
             display: none;
+            background: var(--bg);
         }
 
         /* Home View */
         .view-content { padding: 2.5rem; display: none; }
         .view-content.active { display: block; }
 
-        .readme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; padding-bottom: 30px; }
+        .readme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; padding-bottom: 30px; }
         .readme-card { background: white; padding: 1.75rem; border-radius: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); display: flex; flex-direction: column; }
         .readme-card h3 { color: var(--primary); margin-top: 0; }
         .readme-card ul { padding-left: 1.2rem; color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; flex-grow: 1; }
 
         .btn-launch {
-            width: 100%; padding: 12px; border: none; border-radius: 10px;
-            background: var(--primary); color: white; font-weight: 700; cursor: pointer; transition: 0.2s;
+            width: 100%; padding: 12px 14px; min-height: 44px; border: none; border-radius: 10px;
+            background: var(--primary); color: white; font-weight: 700; font-family: inherit;
+            font-size: 0.9rem; cursor: pointer; transition: 0.2s; touch-action: manipulation;
         }
-        .btn-launch:hover { opacity: 0.9; }
+        .btn-launch:hover { opacity: 0.92; }
 
         /* Footer */
         footer {
@@ -193,7 +204,8 @@
             bottom: 0;
             right: 0;
             width: calc(100% - var(--sidebar-width));
-            height: var(--footer-height);
+            min-height: var(--footer-height);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
             background: var(--sidebar);
             border-top: 1px solid var(--border);
             display: flex;
@@ -216,304 +228,4 @@
                 position: fixed;
                 top: var(--ticker-height);
                 left: 0;
-                height: calc(100dvh - var(--ticker-height) - var(--footer-height));
-                transform: translateX(-100%);
-                box-shadow: 4px 0 20px rgba(15, 23, 42, 0.12);
-            }
-            aside.mobile-open { transform: translateX(0); }
-            aside.collapsed {
-                width: var(--sidebar-width);
-                padding: 1.5rem 1.25rem;
-            }
-            aside.collapsed .brand { display: block; }
-            aside.collapsed .nav-item { justify-content: flex-start; padding: 0.8rem 0.9rem; }
-            aside.collapsed .nav-label { display: inline; }
-
-            .view-content { padding: 1.25rem 1rem; }
-            .view-content header h2 { font-size: 1.5rem !important; margin-top: 0; }
-            .readme-grid { grid-template-columns: 1fr; gap: 1rem; }
-            .readme-card { padding: 1.25rem; border-radius: 16px; }
-
-            footer, body.sidebar-collapsed footer {
-                width: 100%;
-                left: 0;
-            }
-        }
-    </style>
-</head>
-<body>
-
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T4GFWQGQ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-
-    <div class="ticker-wrapper">
-        <div class="ticker-text">⚠️ Privacy Protected: All PDF and Data processing happens locally in your browser. No data is ever stored or uploaded to our servers. ⚠️</div>
-    </div>
-
-    <div class="layout">
-        <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
-
-        <aside id="sidebar">
-            <div class="sidebar-header">
-                <div class="brand"><h1>MultiAssist</h1></div>
-                <button type="button" class="icon-btn" id="collapse-btn" title="Toggle Menu" aria-label="Toggle Menu" onclick="toggleSidebar()">☰</button>
-            </div>
-            <nav>
-                <div class="nav-item active" data-view="home" onclick="loadView('home')">
-                    <span class="nav-icon">🏠</span><span class="nav-label">Home Dashboard</span>
-                </div>
-                <div class="nav-item" data-view="PDFToolkit" onclick="loadView('PDFToolkit')">
-                    <span class="nav-icon">📄</span><span class="nav-label">PDF Toolkit</span>
-                </div>
-                <div class="nav-item" data-view="PassGen" onclick="loadView('PassGen')">
-                    <span class="nav-icon">🔑</span><span class="nav-label">Password Vault</span>
-                </div>
-                <div class="nav-item" data-view="Converter" onclick="loadView('Converter')">
-                    <span class="nav-icon">💱</span><span class="nav-label">FX &amp; Metric</span>
-                </div>
-                <div class="nav-item" data-view="MoneySplit" onclick="loadView('MoneySplit')">
-                    <span class="nav-icon">💰</span><span class="nav-label">MoneySplit</span>
-                </div>
-                <div class="nav-item" data-view="DataCleansing" onclick="loadView('DataCleansing')">
-                    <span class="nav-icon">🧹</span><span class="nav-label">Data Cleansing</span>
-                </div>
-                <div class="nav-item" data-view="QRCode" onclick="loadView('QRCode')">
-                    <span class="nav-icon">📱</span><span class="nav-label">QR Generator</span>
-                </div>
-                <div class="nav-item" data-view="LoanSim" onclick="loadView('LoanSim')">
-                    <span class="nav-icon">🏦</span><span class="nav-label">Loan Simulator</span>
-                </div>
-                <div class="nav-item" data-view="DateDiff" onclick="loadView('DateDiff')">
-                    <span class="nav-icon">📅</span><span class="nav-label">Date &amp; Days</span>
-                </div>
-                <div class="nav-item" data-view="TimeZone" onclick="loadView('TimeZone')">
-                    <span class="nav-icon">🌐</span><span class="nav-label">Time Zones</span>
-                </div>
-                <div class="nav-item" data-view="RegexLab" onclick="loadView('RegexLab')">
-                    <span class="nav-icon">🧪</span><span class="nav-label">Regex Lab</span>
-                </div>
-                <div class="nav-item" data-view="MFTracker" onclick="loadView('MFTracker')">
-                    <span class="nav-icon">📈</span><span class="nav-label">MF Tracker</span>
-                </div>
-                <div class="nav-item" data-view="PayloadDiff" onclick="loadView('PayloadDiff')">
-                    <span class="nav-icon">🧾</span><span class="nav-label">JSON &amp; Diff</span>
-                </div>
-            </nav>
-        </aside>
-
-        <main>
-            <div class="mobile-topbar">
-                <button type="button" class="icon-btn" title="Open Menu" aria-label="Open Menu" onclick="toggleSidebar()">☰</button>
-                <span class="mobile-brand">MultiAssist</span>
-                <span style="width: 38px;"></span>
-            </div>
-
-            <div id="home-view" class="view-content active">
-                <header>
-                    <h2 style="font-size: 2rem; color: var(--text-dark);">Welcome to MultiAssist Suite</h2>
-                    <p style="color: var(--text-muted);">The all-in-one browser-based professional toolkit.</p>
-                </header>
-
-                <div class="readme-grid">
-                    <div class="readme-card">
-                        <h3>Password Vault</h3>
-                        <p>Deterministic 14-digit password generator with salt security.</p>
-                        <ul>
-                            <li>Deterministic generation (No database).</li>
-                            <li>Custom Secret Salt layer.</li>
-                            <li>Auto-wipe security timer.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('PassGen')">Open Vault</button>
-                    </div>
-
-                    <div class="readme-card">
-                        <h3>PDF Toolkit</h3>
-                        <p>Complete PDF manipulation without server uploads.</p>
-                        <ul>
-                            <li>Merge, Split, and Protect PDFs.</li>
-                            <li>Local browser processing with pdf-lib.</li>
-                            <li>Zero data upload to servers.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('PDFToolkit')">Open Toolkit</button>
-                    </div>
-
-                    <div class="readme-card">
-                        <h3>FX &amp; Metric Converter</h3>
-                        <p>Real-time rates and regional land measurements.</p>
-                        <ul>
-                            <li>Live Forex rates via API.</li>
-                            <li>Regional units (Guntha, Bigha).</li>
-                            <li>International units.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('Converter')">Open Converter</button>
-                    </div>
-
-                    <div class="readme-card">
-                        <h3>MoneySplit Buddy</h3>
-                        <p>Expense tracking and peer-to-peer settlement optimization tool.</p>
-                        <ul>
-                            <li>Track group expenses.</li>
-                            <li>Algorithm-based settlement plans.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('MoneySplit')">Open Split</button>
-                    </div>
-
-                    <div class="readme-card">
-                        <h3>Data Cleansing Pro</h3>
-                        <p>Standardize technical Excel/CSV data.</p>
-                        <ul>
-                            <li>Text &amp; Date normalization.</li>
-                            <li>Regex Find &amp; Replace.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('DataCleansing')">Open Cleanser</button>
-                    </div>
-
-                    <div class="readme-card">
-                        <h3>QR Code Generator</h3>
-                        <p>Instant QR codes for URLs, Wi-Fi, UPI payments, and vCards.</p>
-                        <ul>
-                            <li>Custom colors, sizing &amp; error correction.</li>
-                            <li>Download crisp PNG or vector SVG.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('QRCode')">Open QR Generator</button>
-                    </div>
-
-                    <div class="readme-card">
-                        <h3>EMI &amp; Loan Simulator</h3>
-                        <p>Model monthly amortization schedules and prepayment savings.</p>
-                        <ul>
-                            <li>Extra monthly &amp; lump-sum prepayments.</li>
-                            <li>Tenure vs. EMI reduction comparison.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('LoanSim')">Open Loan Simulator</button>
-                    </div>
-
-                    <div class="readme-card">
-                        <h3>Date &amp; Business Days</h3>
-                        <p>Compute intervals and business-day offsets locally.</p>
-                        <ul>
-                            <li>Exact years, months, days &amp; weeks.</li>
-                            <li>Add/subtract Mon–Fri business days.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('DateDiff')">Open Date &amp; Days</button>
-                    </div>
-
-                    <div class="readme-card">
-                        <h3>Time Zone Scheduler</h3>
-                        <p>Compare meeting times across IST, UTC, EST, CET, and SGT.</p>
-                        <ul>
-                            <li>Automatic Daylight Saving handling.</li>
-                            <li>Instant multi-region clock grid.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('TimeZone')">Open Time Zones</button>
-                    </div>
-
-                    <div class="readme-card">
-                        <h3>Regex &amp; Text Extractor</h3>
-                        <p>Test patterns and extract structured values from text or logs.</p>
-                        <ul>
-                            <li>Presets for emails, IPs, URLs &amp; PAN.</li>
-                            <li>Live match index &amp; pattern testing.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('RegexLab')">Open Regex Lab</button>
-                    </div>
-
-                    <div class="readme-card">
-                        <h3>MF NAV &amp; Return Comparator</h3>
-                        <p>Query live Indian mutual fund data and compute multi-horizon returns.</p>
-                        <ul>
-                            <li>Filter Large Cap, Mid Cap, Contra, Hybrid, Debt &amp; Liquid.</li>
-                            <li>Point-to-point CAGRs &amp; rolling return windows.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('MFTracker')">Open MF Tracker</button>
-                    </div>
-
-                    <div class="readme-card">
-                        <h3>JSON Formatter &amp; Diff Viewer</h3>
-                        <p>Prettify, minify, validate JSON, export CSV, and diff blocks side-by-side.</p>
-                        <ul>
-                            <li>Instant syntax validation &amp; CSV conversion.</li>
-                            <li>Line-by-line diff for configs &amp; payloads.</li>
-                        </ul>
-                        <button class="btn-launch" style="margin-top:15px" onclick="loadView('PayloadDiff')">Open JSON &amp; Diff</button>
-                    </div>
-                </div>
-            </div>
-
-            <iframe id="app-frame" src=""></iframe>
-
-            <footer>
-                <div class="visitor-counter">
-                    <span>VISITORS</span>
-                    <span id="visit-count">...</span>
-                </div>
-            </footer>
-        </main>
-    </div>
-
-    <script>
-        function isMobileView() {
-            return window.innerWidth <= 768;
-        }
-
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const backdrop = document.getElementById('sidebar-backdrop');
-
-            if (isMobileView()) {
-                const isOpen = sidebar.classList.toggle('mobile-open');
-                backdrop.classList.toggle('show', isOpen);
-            } else {
-                const isCollapsed = sidebar.classList.toggle('collapsed');
-                document.body.classList.toggle('sidebar-collapsed', isCollapsed);
-            }
-        }
-
-        function closeMobileSidebar() {
-            document.getElementById('sidebar').classList.remove('mobile-open');
-            document.getElementById('sidebar-backdrop').classList.remove('show');
-        }
-
-        window.addEventListener('resize', () => {
-            if (!isMobileView()) {
-                closeMobileSidebar();
-            }
-        });
-
-        function loadView(view) {
-            const frame = document.getElementById('app-frame');
-            const home = document.getElementById('home-view');
-
-            document.querySelectorAll('.nav-item').forEach(item => {
-                item.classList.toggle('active', item.getAttribute('data-view') === view);
-            });
-
-            if (view === 'home') {
-                frame.style.display = 'none';
-                frame.src = '';
-                home.style.display = 'block';
-            } else {
-                home.style.display = 'none';
-                frame.style.display = 'block';
-                frame.src = `${view}.html`;
-            }
-
-            if (isMobileView()) {
-                closeMobileSidebar();
-            }
-        }
-
-        async function initCounter() {
-            const countDisplay = document.getElementById('visit-count');
-            try {
-                const response = await fetch('https://api.counterapi.dev/v1/multiassist_digital/global/up');
-                const data = await response.json();
-                countDisplay.innerText = data.count.toLocaleString();
-            } catch (error) {
-                countDisplay.innerText = 'Online';
-            }
-        }
-
-        window.addEventListener('DOMContentLoaded', initCounter);
-    </script>
-</body>
-</html>
+                height: calc(100dvh - var(--ticker-height) - var(--footer-height) - env(safe-area-inset-bottom, 0px));
