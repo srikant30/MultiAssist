@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Compressor & Format Converter — MultiAssist</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .container { max-width: 920px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; }
+    .sub { font-size: 0.88rem; color: var(--muted); margin: 0 0 16px; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 32px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .dropzone p { margin: 6px 0 0; font-size: 0.9rem; color: var(--muted); }
+    .dropzone strong { color: var(--primary); }
+
+    /* Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+      background: #fff;
+    }
+    select:focus, input[type="number"]:focus { border-color: var(--primary); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    .dim-row { display: flex; gap: 8px; align-items: center; }
+    .dim-row input { flex: 1; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:hover { background: #e2e8f0; }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.secondary:hover { background: #cbd5e1; }
+
+    /* Preview */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .preview-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 6px;
+      background: repeating-conic-gradient(#e2e8f0 0% 25%, #fff 0% 50%) 50% / 14px 14px;
+      margin: 10px 0;
+    }
+    .meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .hidden { display: none; }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Image Compressor & Format Converter</h1>
+      <p class="sub">100% browser-based compression, resizing, and conversion between JPG, WebP, and PNG. Nothing leaves your device.</p>
+
+      <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+        <strong>Click to choose an image</strong> or drag & drop it here
+        <p>Supports JPG, PNG, WebP, GIF, BMP</p>
+        <input id="fileInput" type="file" accept="image/*" class="hidden" />
+      </div>
+    </div>
+
+    <!-- Settings & Actions -->
+    <div id="workspace" class="card hidden">
+      <div class="controls-grid">
+        <div>
+          <label for="formatSelect">Output Format</label>
+          <select id="formatSelect" onchange="onFormatChange()">
+            <option value="image/webp">WebP (Smallest size)</option>
+            <option value="image/jpeg">JPEG / JPG (Universal)</option>
+            <option value="image/png">PNG (Lossless / Transparency)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="qualityRange">Quality: <span id="qualityVal">80%</span></label>
+          <input id="qualityRange" type="range" min="10" max="100" value="80" oninput="onQualityInput()" />
+          <div id="qualityNote" class="note">Lower quality = smaller file size.</div>
+        </div>
+
+        <div>
+          <label>Resize (px)</label>
+          <div class="dim-row">
+            <input id="widthInput" type="number" min="16" max="8000" placeholder="Width" oninput="onDimChange('w')" />
+            <span>×</span>
+            <input id="heightInput" type="number" min="16" max="8000" placeholder="Height" oninput="onDimChange('h')" />
+          </div>
+          <label class="checkbox-row">
+            <input id="lockRatio" type="checkbox" checked />
+            Lock aspect ratio
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label>Quick Size Presets</label>
+        <div class="presets">
+          <button type="button" class="chip" onclick="applyDimPreset('orig')">Original</button>
+          <button type="button" class="chip" onclick="applyDimPreset(1920)">1920px wide</button>
+          <button type="button" class="chip" onclick="applyDimPreset(1280)">1280px wide</button>
+          <button type="button" class="chip" onclick="applyDimPreset(800)">800px wide</button>
+          <button type="button" class="chip" onclick="applyDimPreset(413, 531)">Passport (413×531)</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label>Auto-Fit Max File Size (for portals/forms)</label>
+        <div class="presets">
+          <button type="button" class="chip" onclick="fitTargetKB(50)">Under 50 KB</button>
+          <button type="button" class="chip" onclick="fitTargetKB(100)">Under 100 KB</button>
+          <button type="button" class="chip" onclick="fitTargetKB(200)">Under 200 KB</button>
+          <button type="button" class="chip" onclick="fitTargetKB(500)">Under 500 KB</button>
+        </div>
+        <div id="fitStatus" class="note"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="downloadBtn" onclick="downloadOutput()" disabled>Download Output</button>
+        <button class="secondary" onclick="resetTool()">Choose Another Image</button>
+      </div>
+    </div>
+
+    <!-- Side-by-side Preview -->
+    <div id="previewCard" class="card hidden">
+      <div class="preview-grid">
+        <div class="preview-box">
+          <strong>Original Image</strong>
+          <img id="origImg" alt="Original preview" />
+          <div class="meta">
+            <span id="origDims">—</span>
+            <span id="origSize">—</span>
+            <span id="origType">—</span>
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <strong>Compressed Output</strong>
+          <img id="outImg" alt="Compressed preview" />
+          <div class="meta">
+            <span id="outDims">—</span>
+            <span id="outSize">—</span>
+            <span id="savingsBadge" class="badge"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const formatSelect = document.getElementById("formatSelect");
+    const qualityRange = document.getElementById("qualityRange");
+    const qualityVal = document.getElementById("qualityVal");
+    const qualityNote = document.getElementById("qualityNote");
+    const widthInput = document.getElementById("widthInput");
+    const heightInput = document.getElementById("heightInput");
+    const lockRatio = document.getElementById("lockRatio");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const fitStatus = document.getElementById("fitStatus");
+
+    let sourceFile = null;
+    let sourceImg = new Image();
+    let aspectRatio = 1;
+    let outputBlob = null;
+    let outObjectUrl = null;
+    let origObjectUrl = null;
+    let debounceTimer = null;
+
+    // Drag & Drop handlers
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        loadFile(e.dataTransfer.files[0]);
+      }
+    });
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
+    });
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function loadFile(file) {
+      if (!file.type.startsWith("image/")) {
+        alert("Please select a valid image file.");
+        return;
+      }
+      sourceFile = file;
+      fitStatus.textContent = "";
+
+      if (origObjectUrl) URL.revokeObjectURL(origObjectUrl);
+      origObjectUrl = URL.createObjectURL(file);
+
+      sourceImg = new Image();
+      sourceImg.onload = () => {
+        aspectRatio = sourceImg.naturalWidth / sourceImg.naturalHeight;
+        widthInput.value = sourceImg.naturalWidth;
+        heightInput.value = sourceImg.naturalHeight;
+
+        document.getElementById("origImg").src = origObjectUrl;
+        document.getElementById("origDims").textContent = `${sourceImg.naturalWidth} × ${sourceImg.naturalHeight}`;
+        document.getElementById("origSize").textContent = formatBytes(file.size);
+        document.getElementById("origType").textContent = file.type.replace("image/", "").toUpperCase();
+
+        document.getElementById("workspace").classList.remove("hidden");
+        document.getElementById("previewCard").classList.remove("hidden");
+        onFormatChange();
+      };
+      sourceImg.src = origObjectUrl;
+    }
+
+    function onFormatChange() {
+      const isPng = formatSelect.value === "image/png";
+      qualityRange.disabled = isPng;
+      qualityNote.textContent = isPng
+        ? "PNG is lossless — resize dimensions to reduce file size."
+        : "Lower quality = smaller file size.";
+      scheduleRender();
+    }
+
+    function onQualityInput() {
+      qualityVal.textContent = qualityRange.value + "%";
+      fitStatus.textContent = "";
+      scheduleRender();
+    }
+
+    function onDimChange(changed) {
+      if (!sourceImg.naturalWidth) return;
+      fitStatus.textContent = "";
+      if (lockRatio.checked) {
+        if (changed === "w" && widthInput.value) {
+          heightInput.value = Math.max(1, Math.round(Number(widthInput.value) / aspectRatio));
+        } else if (changed === "h" && heightInput.value) {
+          widthInput.value = Math.max(1, Math.round(Number(heightInput.value) * aspectRatio));
+        }
+      }
+      scheduleRender();
+    }
+
+    function applyDimPreset(w, h) {
+      if (!sourceImg.naturalWidth) return;
+      fitStatus.textContent = "";
+      if (w === "orig") {
+        widthInput.value = sourceImg.naturalWidth;
+        heightInput.value = sourceImg.naturalHeight;
+      } else if (h) {
+        lockRatio.checked = false;
+        widthInput.value = w;
+        heightInput.value = h;
+      } else {
+        const targetW = Math.min(w, sourceImg.naturalWidth);
+        widthInput.value = targetW;
+        heightInput.value = Math.max(1, Math.round(targetW / aspectRatio));
+      }
+      scheduleRender();
+    }
+
+    function scheduleRender() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(renderOutput, 120);
+    }
+
+    function encodeCanvas(mime, quality, w, h) {
+      return new Promise((resolve) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+
+        // Fill white background for JPEG so transparency isn't black
+        if (mime === "image/jpeg") {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // Handle aspect-ratio crop nicely if unlocked (e.g. Passport preset)
+        const srcRatio = sourceImg.naturalWidth / sourceImg.naturalHeight;
+        const dstRatio = w / h;
+        let sx = 0, sy = 0, sw = sourceImg.naturalWidth, sh = sourceImg.naturalHeight;
+        if (Math.abs(srcRatio - dstRatio) > 0.01) {
+          if (srcRatio > dstRatio) {
+            sw = sourceImg.naturalHeight * dstRatio;
+            sx = (sourceImg.naturalWidth - sw) / 2;
+          } else {
+            sh = sourceImg.naturalWidth / dstRatio;
+            sy = (sourceImg.naturalHeight - sh) / 2;
+          }
+        }
+
+        ctx.drawImage(sourceImg, sx, sy, sw, sh, 0, 0, w, h);
+        canvas.toBlob((blob) => resolve(blob), mime, quality);
+      });
+    }
+
+    async function renderOutput() {
+      if (!sourceImg.naturalWidth) return;
+      const mime = formatSelect.value;
+      const quality = Number(qualityRange.value) / 100;
+      const w = Math.max(16, Number(widthInput.value) || sourceImg.naturalWidth);
+      const h = Math.max(16, Number(heightInput.value) || sourceImg.naturalHeight);
+
+      const blob = await encodeCanvas(mime, quality, w, h);
+      if (!blob) return;
+
+      updatePreviewUI(blob, w, h);
+    }
+
+    async function fitTargetKB(maxKB) {
+      if (!sourceImg.naturalWidth) return;
+      if (formatSelect.value === "image/png") {
+        formatSelect.value = "image/jpeg";
+        onFormatChange();
+      }
+      const mime = formatSelect.value;
+      const targetBytes = maxKB * 1024;
+      const w = Math.max(16, Number(widthInput.value) || sourceImg.naturalWidth);
+      const h = Math.max(16, Number(heightInput.value) || sourceImg.naturalHeight);
+
+      fitStatus.textContent = `Tuning quality to fit under ${maxKB} KB...`;
+
+      let low = 0.1, high = 0.98, bestBlob = null, bestQ = 0.5;
+      for (let i = 0; i < 7; i++) {
+        const mid = (low + high) / 2;
+        const blob = await encodeCanvas(mime, mid, w, h);
+        if (blob && blob.size <= targetBytes) {
+          bestBlob = blob;
+          bestQ = mid;
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+
+      if (!bestBlob) {
+        bestBlob = await encodeCanvas(mime, 0.1, w, h);
+        bestQ = 0.1;
+        fitStatus.textContent = `Even at 10% quality the file is ${formatBytes(bestBlob.size)}. Try lowering the width/height too.`;
+      } else {
+        fitStatus.textContent = `Auto-tuned to ${Math.round(bestQ * 100)}% quality (${formatBytes(bestBlob.size)}).`;
+      }
+
+      qualityRange.value = Math.round(bestQ * 100);
+      qualityVal.textContent = qualityRange.value + "%";
+      updatePreviewUI(bestBlob, w, h);
+    }
+
+    function updatePreviewUI(blob, w, h) {
+      outputBlob = blob;
+      if (outObjectUrl) URL.revokeObjectURL(outObjectUrl);
+      outObjectUrl = URL.createObjectURL(blob);
+
+      document.getElementById("outImg").src = outObjectUrl;
+      document.getElementById("outDims").textContent = `${w} × ${h}`;
+      document.getElementById("outSize").textContent = formatBytes(blob.size);
+
+      const diff = sourceFile.size - blob.size;
+      const pct = ((diff / sourceFile.size) * 100).toFixed(1);
+      const badge = document.getElementById("savingsBadge");
+      if (diff >= 0) {
+        badge.className = "badge badge-ok";
+        badge.textContent = `${pct}% smaller`;
+      } else {
+        badge.className = "badge badge-warn";
+        badge.textContent = `${Math.abs(pct)}% larger`;
+      }
+      downloadBtn.disabled = false;
+    }
+
+    function downloadOutput() {
+      if (!outputBlob || !sourceFile) return;
+      const extMap = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" };
+      const ext = extMap[formatSelect.value] || "img";
+      const baseName = sourceFile.name.replace(/\.[^/.]+$/, "");
+      const a = document.createElement("a");
+      a.href = outObjectUrl;
+      a.download = `${baseName}-compressed.${ext}`;
+      a.click();
+    }
+
+    function resetTool() {
+      fileInput.value = "";
+      sourceFile = null;
+      outputBlob = null;
+      fitStatus.textContent = "";
+      document.getElementById("workspace").classList.add("hidden");
+      document.getElementById("previewCard").classList.add("hidden");
+      downloadBtn.disabled = true;
+    }
+  </script>
+</body>
+</html>
