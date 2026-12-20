@@ -1,233 +1,237 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-T4GFWQGQ');</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#2563eb">
-    <meta name="description" content="Browser-based personal and professional toolkit running locally in your browser.">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="MultiAssist">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <title>MultiAssist | Digital Suite</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Worker Inspector — MultiAssist</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    .sub { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.secondary:hover { background: #cbd5e1; }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .val { margin-top: 4px; font-weight: 700; word-break: break-word; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok-text); }
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>MultiAssist Service Worker &amp; Cache Inspector</h1>
+      <p class="sub">Diagnose stale <code>index.html</code> deploys, inspect Cache Storage buckets, and copy the network-first <code>sw.js</code> template.</p>
+      <div class="actions">
+        <button type="button" onclick="refreshDiagnostics()">Refresh Status</button>
+        <button type="button" class="secondary" onclick="updateServiceWorker()">Check SW Update</button>
+        <button type="button" class="secondary" onclick="clearMultiAssistCaches()">Clear Old Caches</button>
+        <button type="button" onclick="copyTemplate()">Copy Fixed sw.js</button>
+      </div>
+      <div class="status-grid">
+        <div class="box">
+          <div class="label">Controller State</div>
+          <div class="val" id="sw-state">Checking...</div>
+        </div>
+        <div class="box">
+          <div class="label">Cache Buckets</div>
+          <div class="val" id="cache-list">Checking...</div>
+        </div>
+        <div class="box">
+          <div class="label">Deploy Check</div>
+          <div class="val"><span class="pill" id="deploy-pill">Awaiting inspection</span></div>
+        </div>
+      </div>
+      <ul id="probe-results"></ul>
+    </div>
 
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --bg: #f8fafc;
-            --sidebar: #ffffff;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --card: #ffffff;
-            --sidebar-width: 280px;
-            --sidebar-collapsed-width: 76px;
-            --ticker-height: 30px;
-            --footer-height: 50px;
-        }
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:1.05rem;">Recommended Network-First <code>sw.js</code></h2>
+      <pre id="sw-template">const CACHE_VERSION = 'multiassist-2026-12-20';
+const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
-        * { box-sizing: border-box; }
+self.addEventListener('install', (event) =&gt; {
+  event.waitUntil((async () =&gt; {
+    const cache = await caches.open(CACHE_VERSION);
+    await Promise.allSettled(CORE_ASSETS.map((asset) =&gt; cache.add(asset)));
+    await self.skipWaiting();
+  })());
+});
 
-        /* Privacy Ticker */
-        .ticker-wrapper {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: var(--ticker-height);
-            background: #ffffff;
-            border-bottom: 1px solid var(--border);
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            z-index: 9999;
-        }
-        .ticker-text {
-            white-space: nowrap;
-            padding-left: 100%;
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            animation: ticker 25s linear infinite, flash 1.5s ease-in-out infinite;
-        }
-        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
-        @keyframes flash { 0%, 100% { color: #fbbf24; opacity: 1; } 50% { color: #f87171; opacity: 0.8; } }
+self.addEventListener('activate', (event) =&gt; {
+  event.waitUntil((async () =&gt; {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter((key) =&gt; key.startsWith('multiassist-') &amp;&amp; key !== CACHE_VERSION)
+        .map((key) =&gt; caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
+});
 
-        html, body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg);
-            color: var(--text-dark);
-            min-height: 100dvh;
-            overflow-x: hidden;
-            -webkit-text-size-adjust: 100%;
-        }
+self.addEventListener('fetch', (event) =&gt; {
+  const { request } = event;
+  if (request.method !== 'GET') return;
 
-        .layout {
-            display: flex;
-            min-height: calc(100dvh - var(--ticker-height));
-            margin-top: var(--ticker-height);
-            padding-bottom: calc(var(--footer-height) + env(safe-area-inset-bottom, 0px));
-            position: relative;
-        }
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-        /* Mobile Top Bar */
-        .mobile-topbar {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.7rem 1rem;
-            background: var(--sidebar);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            min-height: 54px;
+  const isHtml = request.mode === 'navigate' || url.pathname.endsWith('.html');
+  if (isHtml) {
+    event.respondWith((async () =&gt; {
+      try {
+        const fresh = await fetch(request, { cache: 'no-store' });
+        if (fresh &amp;&amp; fresh.ok) {
+          const cache = await caches.open(CACHE_VERSION);
+          await cache.put(request, fresh.clone());
         }
-        .mobile-brand {
-            font-size: 1.2rem;
-            font-weight: 800;
-            color: var(--primary);
-            letter-spacing: -0.5px;
-        }
-        .icon-btn {
-            background: #f1f5f9;
-            color: var(--text-dark);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            width: 42px;
-            height: 42px;
-            padding: 0;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.15rem;
-            cursor: pointer;
-            flex-shrink: 0;
-            touch-action: manipulation;
-        }
-        .icon-btn:hover { background: #e2e8f0; }
+        return fresh;
+      } catch {
+        const cached = await caches.match(request, { ignoreSearch: true });
+        return cached || caches.match('./index.html');
+      }
+    })());
+    return;
+  }
 
-        /* Sidebar */
-        aside {
-            width: var(--sidebar-width);
-            flex-shrink: 0;
-            background: var(--sidebar);
-            border-right: 1px solid var(--border);
-            padding: 1.5rem 1.25rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            transition: width 0.25s ease, transform 0.25s ease, padding 0.25s ease;
-            z-index: 40;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        .sidebar-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-        }
-        .brand h1 {
-            font-size: 1.45rem;
-            font-weight: 800;
-            color: var(--primary);
-            margin: 0;
-            letter-spacing: -1px;
-            white-space: nowrap;
-        }
+  event.respondWith((async () =&gt; {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (response &amp;&amp; response.ok &amp;&amp; response.type === 'basic') {
+      const cache = await caches.open(CACHE_VERSION);
+      await cache.put(request, response.clone());
+    }
+    return response;
+  })());
+});</pre>
+    </div>
+  </div>
 
-        .sidebar-search-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-        .sidebar-search {
-            width: 100%;
-            min-height: 40px;
-            padding: 0.55rem 2rem 0.55rem 0.75rem;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 0.84rem;
-            font-family: inherit;
-            color: var(--text-dark);
-            background: #f8fafc;
-            outline: none;
-            transition: border-color 0.2s, background 0.2s;
-        }
-        .sidebar-search:focus {
-            border-color: var(--primary);
-            background: #ffffff;
-        }
-        .clear-search-btn {
-            position: absolute;
-            right: 6px;
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            cursor: pointer;
-            padding: 2px 6px;
-            border-radius: 6px;
-            display: none;
-        }
-        .clear-search-btn.visible { display: inline-block; }
-        .clear-search-btn:hover { background: #e2e8f0; color: var(--text-dark); }
+  <script>
+    async function refreshDiagnostics() {
+      const swStateEl = document.getElementById('sw-state');
+      const cacheListEl = document.getElementById('cache-list');
+      const pillEl = document.getElementById('deploy-pill');
+      const probeEl = document.getElementById('probe-results');
 
-        nav {
-            display: flex;
-            flex-direction: column;
-            gap: 0.42rem;
-            padding-bottom: 1rem;
-        }
-        .nav-item {
-            padding: 0.76rem 0.88rem;
-            min-height: 44px;
-            border-radius: 12px;
-            cursor: pointer;
-            color: var(--text-muted);
-            font-weight: 600;
-            font-size: 0.92rem;
-            transition: 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            white-space: nowrap;
-            overflow: hidden;
-            touch-action: manipulation;
-        }
-        .nav-item.hidden-item { display: none !important; }
-        .nav-icon { font-size: 1.05rem; flex-shrink: 0; }
-        .nav-label { overflow: hidden; text-overflow: ellipsis; }
-        .nav-item:hover { background: #f1f5f9; color: var(--text-dark); }
-        .nav-item.active { background: var(--primary); color: #ffffff; }
+      if (!('serviceWorker' in navigator)) {
+        swStateEl.textContent = 'Unsupported in browser';
+      } else {
+        const reg = await navigator.serviceWorker.getRegistration();
+        const active = reg && reg.active ? reg.active.state : 'none';
+        const waiting = reg && reg.waiting ? 'waiting' : 'none';
+        swStateEl.textContent = `Active: ${active} | Waiting: ${waiting}`;
+      }
 
-        /* Desktop Collapsed State */
-        aside.collapsed {
-            width: var(--sidebar-collapsed-width);
-            padding: 1.5rem 0.75rem;
-        }
-        aside.collapsed .brand,
-        aside.collapsed .sidebar-search-wrap { display: none; }
-        aside.collapsed .sidebar-header { justify-content: center; }
-        aside.collapsed .nav-item { justify-content: center; padding: 0.8rem 0.5rem; }
-        aside.collapsed .nav-label { display: none; }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        cacheListEl.textContent = keys.length ? keys.join(', ') : 'No caches stored';
+      } else {
+        cacheListEl.textContent = 'Cache API unavailable';
+      }
 
-        /* Mobile Backdrop */
-        .sidebar-backdrop {
-            display: none;
-            position: fixed;
-            inset: var(--ticker-height)
+      const targets = ['./index.html', './ImgTools.html', './LoanSim.html'];
+      const checks = await Promise.all(targets.map(async (path) => {
+        try {
+          const res = await fetch(path, { cache: 'no-store' });
+          return `${path}: HTTP ${res.status}`;
+        } catch {
+          return `${path}: fetch failed`;
+        }
+      }));
+
+      probeEl.innerHTML = checks.map((line) => `<li>${line}</li>`).join('');
+      const allOk = checks.every((c) => c.includes('HTTP 200'));
+      pillEl.textContent = allOk ? 'Core routes reachable' : 'Check missing/404 routes';
+      pillEl.className = allOk ? 'pill ok' : 'pill';
+    }
+
+    async function updateServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update();
+      await refreshDiagnostics();
+    }
+
+    async function clearMultiAssistCaches() {
+      if (!('caches' in window)) return;
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+      await refreshDiagnostics();
+    }
+
+    async function copyTemplate() {
+      const code = document.getElementById('sw-template').textContent;
+      await navigator.clipboard.writeText(code);
+      alert('Copied sw.js template to clipboard.');
+    }
+
+    window.addEventListener('DOMContentLoaded', refreshDiagnostics);
+  </script>
+</body>
+</html>
