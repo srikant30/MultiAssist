@@ -1,851 +1,824 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-T4GFWQGQ');</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#2563eb">
-    <meta name="description" content="Browser-based personal and professional toolkit running locally in your browser.">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="MultiAssist">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <title>MultiAssist | Digital Suite</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MultiAssist — Everything You Need, One Toolkit</title>
+  <meta name="description" content="Free, client-side HTML5 utilities, converters, PDF tools, and developer aids. Your data never leaves your browser." />
+  <meta name="theme-color" content="#0d6efd" />
+  <link rel="manifest" href="manifest.json" />
 
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --bg: #f8fafc;
-            --sidebar: #ffffff;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --card: #ffffff;
-            --sidebar-width: 280px;
-            --sidebar-collapsed-width: 76px;
-            --ticker-height: 30px;
-            --footer-height: 50px;
-        }
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-T4GFWQGQ');</script>
+  <!-- End Google Tag Manager -->
 
-- { box-sizing: border-box; }
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-        /* Privacy Ticker */
-        .ticker-wrapper {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: var(--ticker-height);
-            background: #ffffff;
-            border-bottom: 1px solid var(--border);
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            z-index: 9999;
-        }
-        .ticker-text {
-            white-space: nowrap;
-            padding-left: 100%;
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            animation: ticker 25s linear infinite, flash 1.5s ease-in-out infinite;
-        }
-        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
-        @keyframes flash { 0%, 100% { color: #fbbf24; opacity: 1; } 50% { color: #f87171; opacity: 0.8; } }
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --primary-soft: #e8f1fd;
+      --accent-teal: #0ea5a4;
+      --bg-page: #f8fafd;
+      --bg-hero: linear-gradient(180deg, #f0f6ff 0%, #f8fafd 100%);
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 30px rgba(26, 115, 232, 0.08);
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+    }
 
-        html, body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg);
-            color: var(--text-dark);
-            min-height: 100dvh;
-            overflow-x: hidden;
-            -webkit-text-size-adjust: 100%;
-        }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        .layout {
-            display: flex;
-            min-height: calc(100dvh - var(--ticker-height));
-            margin-top: var(--ticker-height);
-            padding-bottom: calc(var(--footer-height) + env(safe-area-inset-bottom, 0px));
-            position: relative;
-        }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        /* Mobile Top Bar */
-        .mobile-topbar {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.7rem 1rem;
-            background: var(--sidebar);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            min-height: 54px;
-        }
-        .mobile-brand {
-            font-size: 1.2rem;
-            font-weight: 800;
-            color: var(--primary);
-            letter-spacing: -0.5px;
-        }
-        .icon-btn {
-            background: #f1f5f9;
-            color: var(--text-dark);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            width: 42px;
-            height: 42px;
-            padding: 0;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.15rem;
-            cursor: pointer;
-            flex-shrink: 0;
-            touch-action: manipulation;
-        }
-        .icon-btn:hover { background: #e2e8f0; }
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
 
-        /* Sidebar */
-        aside {
-            width: var(--sidebar-width);
-            flex-shrink: 0;
-            background: var(--sidebar);
-            border-right: 1px solid var(--border);
-            padding: 1.5rem 1.25rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            transition: width 0.25s ease, transform 0.25s ease, padding 0.25s ease;
-            z-index: 40;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        .sidebar-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-        }
-        .brand h1 {
-            font-size: 1.45rem;
-            font-weight: 800;
-            color: var(--primary);
-            margin: 0;
-            letter-spacing: -1px;
-            white-space: nowrap;
-        }
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
 
-        .sidebar-search-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-        .sidebar-search {
-            width: 100%;
-            min-height: 40px;
-            padding: 0.55rem 2rem 0.55rem 0.75rem;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 0.84rem;
-            font-family: inherit;
-            color: var(--text-dark);
-            background: #f8fafc;
-            outline: none;
-            transition: border-color 0.2s, background 0.2s;
-        }
-        .sidebar-search:focus {
-            border-color: var(--primary);
-            background: #ffffff;
-        }
-        .clear-search-btn {
-            position: absolute;
-            right: 6px;
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            cursor: pointer;
-            padding: 2px 6px;
-            border-radius: 6px;
-            display: none;
-        }
-        .clear-search-btn.visible { display: inline-block; }
-        .clear-search-btn:hover { background: #e2e8f0; color: var(--text-dark); }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
 
-        nav {
-            display: flex;
-            flex-direction: column;
-            gap: 0.42rem;
-            padding-bottom: 1rem;
-        }
-        .nav-item {
-            padding: 0.76rem 0.88rem;
-            min-height: 44px;
-            border-radius: 12px;
-            cursor: pointer;
-            color: var(--text-muted);
-            font-weight: 600;
-            font-size: 0.92rem;
-            transition: 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            white-space: nowrap;
-            overflow: hidden;
-            touch-action: manipulation;
-        }
-        .nav-item.hidden-item { display: none !important; }
-        .nav-icon { font-size: 1.05rem; flex-shrink: 0; }
-        .nav-label { overflow: hidden; text-overflow: ellipsis; }
-        .nav-item:hover { background: #f1f5f9; color: var(--text-dark); }
-        .nav-item.active { background: var(--primary); color: #ffffff; }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
 
-        /* Desktop Collapsed State */
-        aside.collapsed {
-            width: var(--sidebar-collapsed-width);
-            padding: 1.5rem 0.75rem;
-        }
-        aside.collapsed .brand,
-        aside.collapsed .sidebar-search-wrap { display: none; }
-        aside.collapsed .sidebar-header { justify-content: center; }
-        aside.collapsed .nav-item { justify-content: center; padding: 0.8rem 0.5rem; }
-        aside.collapsed .nav-label { display: none; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      list-style: none;
+    }
 
-        /* Mobile Backdrop */
-        .sidebar-backdrop {
-            display: none;
-            position: fixed;
-            inset: var(--ticker-height) 0 0 0;
-            background: rgba(15, 23, 42, 0.45);
-            z-index: 30;
-        }
-        .sidebar-backdrop.show { display: block; }
+    .nav-links a, .nav-links button {
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
 
-        main {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            -webkit-overflow-scrolling: touch;
-        }
-        #app-frame {
-            width: 100%;
-            min-height: calc(100dvh - var(--ticker-height) - var(--footer-height));
-            flex-grow: 1;
-            border: none;
-            display: none;
-            background: var(--bg);
-        }
+    .nav-links a:hover, .nav-links button:hover {
+      color: var(--primary);
+      background: #f1f5f9;
+    }
 
-        /* Home View */
-        .view-content { padding: 2.25rem 2.5rem; display: none; }
-        .view-content.active { display: block; }
+    .nav-links .active {
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 600;
+    }
 
-        .home-header-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-        .home-header-row h2 {
-            font-size: 2rem;
-            color: var(--text-dark);
-            margin: 0;
-        }
-        .home-header-row p {
-            color: var(--text-muted);
-            margin: 0.25rem 0 0;
-        }
+    .mobile-toggle {
+      display: none;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.65rem;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-main);
+    }
 
-        .global-search-box {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 6px 10px 6px 14px;
-            min-width: 300px;
-            min-height: 44px;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-        }
-        .global-search-box:focus-within {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-        .global-search-box input {
-            border: none;
-            outline: none;
-            background: transparent;
-            font-family: inherit;
-            font-size: 0.9rem;
-            color: var(--text-dark);
-            flex: 1;
-            min-width: 140px;
-        }
-        .search-count-pill {
-            font-size: 0.74rem;
-            font-weight: 700;
-            color: var(--primary);
-            background: #eff6ff;
-            padding: 4px 9px;
-            border-radius: 999px;
-            white-space: nowrap;
-        }
+    /* Hero Section */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-hero);
+      padding: 4.5rem 1.5rem 3.5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
 
-        .readme-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-            padding-bottom: 30px;
-        }
-        .readme-card {
-            background: var(--card);
-            padding: 1.75rem;
-            border-radius: 20px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            border: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-        }
-        .readme-card.hidden-card { display: none; }
-        .readme-card h3 { color: var(--primary); margin: 0 0 0.5rem; }
-        .readme-card p { margin: 0 0 0.75rem; color: var(--text-dark); font-size: 0.93rem; }
-        .readme-card ul {
-            padding-left: 1.2rem;
-            margin: 0;
-            color: var(--text-muted);
-            font-size: 0.88rem;
-            line-height: 1.6;
-            flex-grow: 1;
-        }
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.45;
+      filter: blur(2px);
+    }
 
-        .no-results-box {
-            display: none;
-            background: #ffffff;
-            border: 1px dashed #cbd5e1;
-            border-radius: 16px;
-            padding: 2rem;
-            text-align: center;
-            color: var(--text-muted);
-            margin-top: 1.5rem;
-        }
-        .no-results-box.visible { display: block; }
+    .hero-orb.one {
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, #bfdbfe 0%, transparent 70%);
+      top: 18%;
+      left: 6%;
+    }
 
-        .btn-launch {
-            width: 100%;
-            min-height: 44px;
-            margin-top: 16px;
-            padding: 12px 14px;
-            border: none;
-            border-radius: 10px;
-            background: var(--primary);
-            color: #ffffff;
-            font-weight: 700;
-            font-family: inherit;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: background 0.2s;
-            touch-action: manipulation;
-        }
-        .btn-launch:hover { background: var(--primary-dark); }
+    .hero-orb.two {
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, #99f6e4 0%, transparent 70%);
+      bottom: 8%;
+      right: 5%;
+    }
 
-        /* Footer */
-        footer {
-            position: fixed;
-            bottom: 0;
-            right: 0;
-            width: calc(100% - var(--sidebar-width));
-            min-height: var(--footer-height);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
-            background: var(--sidebar);
-            border-top: 1px solid var(--border);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 10;
-            transition: width 0.25s ease;
-        }
-        body.sidebar-collapsed footer {
-            width: calc(100% - var(--sidebar-collapsed-width));
-        }
-        .visitor-counter {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            font-weight: 700;
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-        #visit-count {
-            color: var(--primary);
-            background: #eff6ff;
-            padding: 2px 8px;
-            border-radius: 4px;
-        }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+    }
 
-        /* Tablet & Mobile Breakpoints */
-        @media (max-width: 768px) {
-            .mobile-topbar { display: flex; }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 0.35rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      margin-bottom: 1.4rem;
+    }
 
-            aside {
-                position: fixed;
-                top: var(--ticker-height);
-                left: 0;
-                height: calc(100dvh - var(--ticker-height) - var(--footer-height) - env(safe-area-inset-bottom, 0px));
-                max-width: 85vw;
-                transform: translateX(-100%);
-                box-shadow: 4px 0 20px rgba(15, 23, 42, 0.14);
-            }
-            aside.mobile-open { transform: translateX(0); }
-            aside.collapsed {
-                width: var(--sidebar-width);
-                padding: 1.5rem 1.25rem;
-            }
-            aside.collapsed .brand,
-            aside.collapsed .sidebar-search-wrap { display: flex; }
-            aside.collapsed .nav-item { justify-content: flex-start; padding: 0.8rem 0.9rem; }
-            aside.collapsed .nav-label { display: inline; }
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
 
-            .view-content { padding: 1.25rem 1rem; }
-            .home-header-row h2 { font-size: 1.5rem; }
-            .global-search-box { width: 100%; min-width: 0; }
-            .readme-grid { grid-template-columns: 1fr; gap: 1rem; }
-            .readme-card { padding: 1.25rem; border-radius: 16px; }
+    .hero h1 span {
+      color: var(--primary);
+    }
 
-            #app-frame {
-                min-height: calc(100dvh - var(--ticker-height) - var(--footer-height) - 54px);
-            }
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto 1.6rem;
+    }
 
-            footer, body.sidebar-collapsed footer {
-                width: 100%;
-                left: 0;
-            }
-        }
-    </style>
+    .btn-explore {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 0.55rem 1.25rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.8rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-explore:hover {
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .search-wrap {
+      position: relative;
+      max-width: 600px;
+      margin: 0 auto 1.75rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 1.05rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 1rem 1.25rem 1rem 3rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.98rem;
+      color: var(--text-main);
+      box-shadow: var(--shadow-md);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.12);
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.95rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #334155;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Main Hub Container */
+    .hub-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* Category Pills */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      overflow-x: auto;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.75rem;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: #cbd5e1;
+      color: var(--text-main);
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent-teal);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .count-badge {
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-pill);
+    }
+
+    /* 4-Column Tool Grid */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+
+    .tool-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: var(--shadow-md);
+    }
+
+    .tool-icon {
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .tool-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tool-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.2rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tool-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-new {
+      position: absolute;
+      top: -8px;
+      right: 12px;
+      background: #4f46e5;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.18rem 0.5rem;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Active Tool Iframe View */
+    .tool-viewer {
+      display: none;
+      max-width: 1280px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.5rem;
+    }
+
+    .tool-viewer.active {
+      display: block;
+    }
+
+    .viewer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 1.1rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-back {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 0.45rem 1rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-back:hover {
+      background: #dbeafe;
+    }
+
+    .viewer-frame {
+      width: 100%;
+      min-height: 78vh;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .tools-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        padding: 0.75rem 1rem;
+        box-shadow: var(--shadow-md);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+      }
+
+      .hero {
+        padding: 3rem 1rem 2.5rem;
+      }
+
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T4GFWQGQ"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
 
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T4GFWQGQ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#home" class="brand" id="brandLink">
+        <span class="brand-icon">⚡</span>
+        MultiAssist
+      </a>
 
-    <div class="ticker-wrapper">
-        <div class="ticker-text">⚠️ Privacy Protected: All PDF and Data processing happens locally in your browser. No data is ever stored or uploaded to our servers. ⚠️</div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Menu">☰</button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="active" id="navHome">🏠 Home</a></li>
+        <li><a href="#hub" id="navHub">⊞ Hub</a></li>
+        <li><button type="button" id="navPrivacy">🛡 Privacy</button></li>
+        <li><a href="https://multiassist.vjpro.in" target="_blank" rel="noopener">↗ Live Site</a></li>
+      </ul>
     </div>
+  </header>
 
-    <div class="layout">
-        <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+  <!-- Main Home & Hub View -->
+  <main id="homeView">
+    <section class="hero" id="home">
+      <div class="hero-orb one"></div>
+      <div class="hero-orb two"></div>
 
-        <aside id="sidebar">
-            <div class="sidebar-header">
-                <div class="brand"><h1>MultiAssist</h1></div>
-                <button type="button" class="icon-btn" id="collapse-btn" title="Toggle Menu" aria-label="Toggle Menu" onclick="toggleSidebar()">☰</button>
-            </div>
+      <div class="hero-inner">
+        <div class="hero-badge">⚡ 100% Client-Side HTML5 Suite</div>
+        <h1>Everything You Need <span>One Toolkit</span></h1>
+        <p class="hero-sub">
+          Simplify your work with our collection of fast, browser-based utilities, converters, and developer tools—no backend database required.
+        </p>
 
-            <div class="sidebar-search-wrap">
-                <input
-                    type="search"
-                    id="sidebar-search"
-                    class="sidebar-search"
-                    placeholder="Search modules..."
-                    aria-label="Search modules"
-                    oninput="syncSearch(this.value)"
-                    onkeydown="handleSearchKey(event)"
-                >
-                <button type="button" id="clear-sidebar-search" class="clear-search-btn" title="Clear search" onclick="clearSearch()">✕</button>
-            </div>
+        <a href="#hub" class="btn-explore">Explore Hub →</a>
 
-            <nav id="sidebar-nav"></nav>
-        </aside>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="toolSearch"
+            class="search-input"
+            placeholder="Search tools... (e.g. PDF, Image, Currency, Regex)"
+            autocomplete="off"
+          />
+        </div>
 
-        <main>
-            <div class="mobile-topbar">
-                <button type="button" class="icon-btn" title="Open Menu" aria-label="Open Menu" onclick="toggleSidebar()">☰</button>
-                <span class="mobile-brand">MultiAssist</span>
-                <span style="width: 42px;"></span>
-            </div>
+        <div class="trust-row">
+          <span class="trust-pill">🎁 100% Free Forever</span>
+          <span class="trust-pill">∞ Unlimited Usage</span>
+          <span class="trust-pill">🛡 Secure &amp; Local Only</span>
+        </div>
+      </div>
+    </section>
 
-            <div id="home-view" class="view-content active">
-                <header class="home-header-row">
-                    <div>
-                        <h2>Welcome to MultiAssist Suite</h2>
-                        <p>The all-in-one browser-based professional toolkit.</p>
-                    </div>
-                    <div class="global-search-box">
-                        <span>🔎</span>
-                        <input
-                            type="search"
-                            id="global-module-search"
-                            placeholder="Search any tool (PDF, QR, EMI, Country TZ, Regex)..."
-                            aria-label="Global module search"
-                            oninput="syncSearch(this.value)"
-                            onkeydown="handleSearchKey(event)"
-                        >
-                        <span id="module-match-count" class="search-count-pill"></span>
-                    </div>
-                </header>
+    <section class="hub-container" id="hub">
+      <div class="filter-bar" id="filterBar"></div>
 
-                <div id="no-module-results" class="no-results-box">
-                    No modules match your search.
-                    <button type="button" class="btn-launch" style="max-width:180px;margin:10px auto 0;display:block;" onclick="clearSearch()">Reset Search</button>
-                </div>
+      <div class="section-head">
+        <div class="section-title">
+          <span class="section-icon">⊞</span>
+          <span id="sectionHeading">All Tools</span>
+        </div>
+        <span class="count-badge" id="toolCount">0 tools</span>
+      </div>
 
-                <div class="readme-grid" id="module-cards-grid"></div>
-            </div>
+      <div class="tools-grid" id="toolsGrid"></div>
+    </section>
+  </main>
 
-            <iframe id="app-frame" src=""></iframe>
-
-            <footer>
-                <div class="visitor-counter">
-                    <span>VISITORS</span>
-                    <span id="visit-count">...</span>
-                </div>
-            </footer>
-        </main>
+  <!-- Embedded Tool Viewer -->
+  <section class="tool-viewer" id="toolViewer">
+    <div class="viewer-bar">
+      <button class="btn-back" id="btnBack" type="button">← Back to Hub</button>
+      <strong id="activeToolTitle">Tool</strong>
+      <a id="openStandaloneLink" href="#" target="_blank" rel="noopener" style="font-size:0.85rem;color:var(--primary);text-decoration:none;font-weight:600;">Open Full Tab ↗</a>
     </div>
+    <iframe id="toolFrame" class="viewer-frame" title="Active MultiAssist Tool"></iframe>
+  </section>
 
-    <script>
-        const MODULES = [
-            {
-                view: 'PDFToolkit',
-                navIcon: '📄',
-                navLabel: 'PDF Toolkit',
-                title: 'PDF Toolkit',
-                description: 'Complete PDF manipulation without server uploads.',
-                features: [
-                    'Merge, Split, Watermark, Rotate & Protect PDFs.',
-                    'Export PDF pages to JPG or CSV/XLSX locally.',
-                    'Zero data upload to servers.'
-                ],
-                cta: 'Open Toolkit',
-                keywords: 'pdf merge split protect watermark rotate jpg excel csv'
-            },
-            {
-                view: 'PassGen',
-                navIcon: '🔑',
-                navLabel: 'Password Vault',
-                title: 'Password Vault',
-                description: 'Deterministic 14-digit password generator with salt security.',
-                features: [
-                    'Deterministic generation (No database).',
-                    'Custom Secret Salt layer.',
-                    'Auto-wipe security timer.'
-                ],
-                cta: 'Open Vault',
-                keywords: 'password vault salt deterministic 14 security wipe'
-            },
-            {
-                view: 'Converter',
-                navIcon: '💱',
-                navLabel: 'FX & Metric',
-                title: 'FX & Metric Converter',
-                description: 'Real-time rates and regional land measurements.',
-                features: [
-                    'Live Forex rates via API.',
-                    'Regional units (Guntha, Bigha).',
-                    'International units.'
-                ],
-                cta: 'Open Converter',
-                keywords: 'fx forex currency metric converter guntha bigha area unit'
-            },
-            {
-                view: 'MoneySplit',
-                navIcon: '💰',
-                navLabel: 'MoneySplit',
-                title: 'MoneySplit Buddy',
-                description: 'Expense tracking and peer-to-peer settlement optimization tool.',
-                features: [
-                    'Track group expenses.',
-                    'Algorithm-based settlement plans.'
-                ],
-                cta: 'Open Split',
-                keywords: 'moneysplit expense split settle trip group share'
-            },
-            {
-                view: 'DataCleansing',
-                navIcon: '🧹',
-                navLabel: 'Data Cleansing',
-                title: 'Data Cleansing Pro',
-                description: 'Standardize technical Excel/CSV data.',
-                features: [
-                    'Text & Date normalization.',
-                    'Regex Find & Replace & column profiling.'
-                ],
-                cta: 'Open Cleanser',
-                keywords: 'data cleansing excel csv trim deduplicate validate regex'
-            },
-            {
-                view: 'QRCode',
-                navIcon: '📱',
-                navLabel: 'QR Generator',
-                title: 'QR Code Generator',
-                description: 'Instant QR codes for URLs, Wi-Fi, UPI payments, and vCards.',
-                features: [
-                    'Custom colors, sizing & error correction.',
-                    'Download crisp PNG or vector SVG.'
-                ],
-                cta: 'Open QR Generator',
-                keywords: 'qr code generator wifi upi vcard png svg'
-            },
-            {
-                view: 'LoanSim',
-                navIcon: '🏦',
-                navLabel: 'Loan Simulator',
-                title: 'EMI & Loan Simulator',
-                description: 'Model monthly amortization schedules and prepayment savings.',
-                features: [
-                    'Extra monthly & lump-sum prepayments.',
-                    'Tenure vs. EMI reduction & CSV schedule export.'
-                ],
-                cta: 'Open Loan Simulator',
-                keywords: 'emi loan prepayment amortization interest tenure simulator csv'
-            },
-            {
-                view: 'DateDiff',
-                navIcon: '📅',
-                navLabel: 'Date & Days',
-                title: 'Date & Business Days',
-                description: 'Compute intervals and business-day offsets locally.',
-                features: [
-                    'Exact years, months, days & weeks.',
-                    'Add/subtract Mon–Fri business days.'
-                ],
-                cta: 'Open Date & Days',
-                keywords: 'date duration days business days age interval calculator'
-            },
-            {
-                view: 'TimeZone',
-                navIcon: '🌐',
-                navLabel: 'Time Zones',
-                title: 'Global Time Zone Scheduler',
-                description: 'Select any country or time zone and compare against the Top 10 global zones.',
-                features: [
-                    'All-country selector with Top 10 global zones by default.',
-                    'Automatic Daylight Saving handling & custom pinning.'
-                ],
-                cta: 'Open Time Zones',
-                keywords: 'timezone time zone country ist utc est cet sgt jst aedt meeting scheduler'
-            },
-            {
-                view: 'RegexLab',
-                navIcon: '🧪',
-                navLabel: 'Regex Lab',
-                title: 'Regex & Text Extractor',
-                description: 'Test patterns and extract structured values from text or logs.',
-                features: [
-                    'Presets for emails, IPs, URLs & PAN.',
-                    'Live match index & pattern testing.'
-                ],
-                cta: 'Open Regex Lab',
-                keywords: 'regex regular expression extractor email ip url pan logs'
-            },
-            {
-                view: 'PayloadDiff',
-                navIcon: '🧾',
-                navLabel: 'JSON & Diff',
-                title: 'JSON Formatter & Diff Viewer',
-                description: 'Prettify, minify, validate JSON, export CSV, and diff blocks side-by-side.',
-                features: [
-                    'Instant syntax validation & CSV conversion.',
-                    'Line-by-line diff for configs & payloads.'
-                ],
-                cta: 'Open JSON & Diff',
-                keywords: 'json formatter minify diff compare csv payload text'
-            }
-        ];
+  <footer>
+    <p><strong>MultiAssist</strong> • Pure HTML5, CSS &amp; JavaScript • Privacy Disclaimer: All processing happens locally in your browser with zero external database storage.</p>
+  </footer>
 
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
+  <script>
+    const CATEGORIES = [
+      { id: 'All', label: 'All Tools', icon: '⊞' },
+      { id: 'PDF & Docs', label: 'PDF & Docs', icon: '📄' },
+      { id: 'Image', label: 'Image', icon: '🖼' },
+      { id: 'Finance & Math', label: 'Finance & Math', icon: '🧮' },
+      { id: 'Developer', label: 'Developer', icon: '💻' },
+      { id: 'Utility & Security', label: 'Utility & Security', icon: '🛡' }
+    ];
 
-        function renderSuite() {
-            const navEl = document.getElementById('sidebar-nav');
-            const gridEl = document.getElementById('module-cards-grid');
+    const MODULES = [
+      { id: 'pdf', name: 'PDF Toolkit', desc: 'Merge, split, compress, watermark & export PDFs', file: 'PDFToolkit.html', category: 'PDF & Docs', icon: '📄', isNew: false },
+      { id: 'img', name: 'ImgTools', desc: 'Compress & convert images locally', file: 'ImgTools.html', category: 'Image', icon: '🖼', isNew: true },
+      { id: 'converter', name: 'FX & Metric Converter', desc: 'Live currency, land units & daily converters', file: 'Converter.html', category: 'Finance & Math', icon: '💱', isNew: false },
+      { id: 'split', name: 'MoneySplit', desc: 'Split group expenses & settle balances', file: 'MoneySplit.html', category: 'Finance & Math', icon: '💸', isNew: false },
+      { id: 'loan', name: 'Loan Simulator', desc: 'EMI calculator with CSV prepayment export', file: 'LoanSim.html', category: 'Finance & Math', icon: '🏦', isNew: false },
+      { id: 'clean', name: 'Data Cleansing', desc: 'Deduplicate, trim & clean CSV/text data', file: 'DataCleansing.html', category: 'Utility & Security', icon: '🧹', isNew: false },
+      { id: 'passgen', name: 'Password Generator', desc: 'Generate strong passwords locally in browser', file: 'PassGen.html', category: 'Utility & Security', icon: '🔑', isNew: true },
+      { id: 'qr', name: 'QR Code Generator', desc: 'Create & download QR codes client-side', file: 'QRCode.html', category: 'Utility & Security', icon: '▣', isNew: true },
+      { id: 'date', name: 'Date Diff Calculator', desc: 'Calculate exact days, weeks & business days', file: 'DateDiff.html', category: 'Utility & Security', icon: '📅', isNew: false },
+      { id: 'tz', name: 'Time Zone Converter', desc: 'Compare world clocks across countries', file: 'TimeZone.html', category: 'Utility & Security', icon: '🌍', isNew: false },
+      { id: 'regex', name: 'Regex Lab', desc: 'Test & debug regular expressions live', file: 'RegexLab.html', category: 'Developer', icon: '🧪', isNew: false },
+      { id: 'diff', name: 'Payload Diff', desc: 'Compare JSON, XML & text payloads side-by-side', file: 'PayloadDiff.html', category: 'Developer', icon: '⚖', isNew: false }
+    ];
 
-            const homeNav = `
-                <div class="nav-item active" data-view="home" onclick="loadView('home')">
-                    <span class="nav-icon">🏠</span><span class="nav-label">Home Dashboard</span>
-                </div>
-            `;
+    let activeCategory = 'All';
+    const filterBar = document.getElementById('filterBar');
+    const toolsGrid = document.getElementById('toolsGrid');
+    const toolSearch = document.getElementById('toolSearch');
+    const toolCount = document.getElementById('toolCount');
+    const sectionHeading = document.getElementById('sectionHeading');
 
-            const moduleNavs = MODULES.map(m => `
-                <div class="nav-item" data-view="${escapeHtml(m.view)}" onclick="loadView('${escapeHtml(m.view)}')">
-                    <span class="nav-icon">${m.navIcon}</span><span class="nav-label">${escapeHtml(m.navLabel)}</span>
-                </div>
-            `).join('');
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-            navEl.innerHTML = homeNav + moduleNavs;
+    function renderFilters() {
+      filterBar.innerHTML = CATEGORIES.map(cat => `
+        <button
+          type="button"
+          class="filter-pill ${cat.id === activeCategory ? 'active' : ''}"
+          data-category="${escapeHtml(cat.id)}"
+        >
+          <span>${escapeHtml(cat.icon)}</span> ${escapeHtml(cat.label)}
+        </button>
+      `).join('');
+    }
 
-            gridEl.innerHTML = MODULES.map(m => `
-                <div class="readme-card" data-view="${escapeHtml(m.view)}" data-keywords="${escapeHtml(m.keywords)}">
-                    <h3>${escapeHtml(m.title)}</h3>
-                    <p>${escapeHtml(m.description)}</p>
-                    <ul>
-                        ${m.features.map(f => `<li>${escapeHtml(f)}</li>`).join('')}
-                    </ul>
-                    <button type="button" class="btn-launch" onclick="loadView('${escapeHtml(m.view)}')">${escapeHtml(m.cta)}</button>
-                </div>
-            `).join('');
+    function setCategory(catId) {
+      activeCategory = catId;
+      sectionHeading.textContent = catId === 'All' ? 'All Tools' : catId;
+      renderFilters();
+      renderTools();
+    }
 
-            document.getElementById('module-match-count').textContent = `${MODULES.length} tools`;
-        }
+    function renderTools() {
+      const q = toolSearch.value.trim().toLowerCase();
+      const filtered = MODULES.filter(mod => {
+        const matchesCat = activeCategory === 'All' || mod.category === activeCategory;
+        const matchesSearch = !q ||
+          mod.name.toLowerCase().includes(q) ||
+          mod.desc.toLowerCase().includes(q) ||
+          mod.category.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
 
-        function isMobileView() {
-            return window.innerWidth <= 768;
-        }
+      toolCount.textContent = `${filtered.length} tool${filtered.length === 1 ? '' : 's'}`;
 
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const backdrop = document.getElementById('sidebar-backdrop');
+      if (!filtered.length) {
+        toolsGrid.innerHTML = `<div class="empty-state">No tools found matching "<strong>${escapeHtml(q)}</strong>". Try a different keyword.</div>`;
+        return;
+      }
 
-            if (isMobileView()) {
-                const isOpen = sidebar.classList.toggle('mobile-open');
-                backdrop.classList.toggle('show', isOpen);
-            } else {
-                const isCollapsed = sidebar.classList.toggle('collapsed');
-                document.body.classList.toggle('sidebar-collapsed', isCollapsed);
-            }
-        }
+      toolsGrid.innerHTML = filtered.map(mod => `
+        <button type="button" class="tool-card" data-id="${escapeHtml(mod.id)}">
+          ${mod.isNew ? '<span class="badge-new">NEW</span>' : ''}
+          <div class="tool-icon">${escapeHtml(mod.icon)}</div>
+          <div class="tool-info">
+            <div class="tool-name">${escapeHtml(mod.name)}</div>
+            <div class="tool-desc">${escapeHtml(mod.desc)}</div>
+          </div>
+        </button>
+      `).join('');
+    }
 
-        function closeMobileSidebar() {
-            document.getElementById('sidebar').classList.remove('mobile-open');
-            document.getElementById('sidebar-backdrop').classList.remove('show');
-        }
+    function openTool(file, name) {
+      document.getElementById('homeView').style.display = 'none';
+      const viewer = document.getElementById('toolViewer');
+      viewer.classList.add('active');
+      document.getElementById('activeToolTitle').textContent = name;
+      document.getElementById('openStandaloneLink').href = file;
+      document.getElementById('toolFrame').src = file;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-        window.addEventListener('resize', () => {
-            if (!isMobileView()) {
-                closeMobileSidebar();
-            }
-        });
+    function closeTool() {
+      document.getElementById('toolViewer').classList.remove('active');
+      document.getElementById('toolFrame').src = '';
+      document.getElementById('homeView').style.display = 'block';
+    }
 
-        function syncSearch(rawQuery) {
-            const q = String(rawQuery || '').trim().toLowerCase();
-            const sidebarInput = document.getElementById('sidebar-search');
-            const globalInput = document.getElementById('global-module-search');
-            const clearBtn = document.getElementById('clear-sidebar-search');
-            const countPill = document.getElementById('module-match-count');
-            const noResults = document.getElementById('no-module-results');
+    filterBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-pill');
+      if (btn && btn.dataset.category) {
+        setCategory(btn.dataset.category);
+      }
+    });
 
-            if (sidebarInput && sidebarInput.value !== rawQuery) sidebarInput.value = rawQuery;
-            if (globalInput && globalInput.value !== rawQuery) globalInput.value = rawQuery;
-            if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
+    toolsGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.tool-card');
+      if (!card) return;
+      const mod = MODULES.find(item => item.id === card.dataset.id);
+      if (mod) {
+        openTool(mod.file, mod.name);
+      }
+    });
 
-            const cards = Array.from(document.querySelectorAll('#module-cards-grid .readme-card'));
-            let visibleCards = 0;
+    document.getElementById('btnBack').addEventListener('click', closeTool);
+    document.getElementById('brandLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      closeTool();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
-            cards.forEach(card => {
-                const text = (card.textContent + ' ' + (card.getAttribute('data-keywords') || '')).toLowerCase();
-                const match = !q || text.includes(q);
-                card.classList.toggle('hidden-card', !match);
-                if (match) visibleCards++;
-            });
+    document.getElementById('navHome').addEventListener('click', (e) => {
+      e.preventDefault();
+      closeTool();
+      document.getElementById('navLinks').classList.remove('open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
-            const navItems = Array.from(document.querySelectorAll('#sidebar-nav .nav-item'));
-            navItems.forEach(item => {
-                const view = item.getAttribute('data-view');
-                if (view === 'home') {
-                    item.classList.remove('hidden-item');
-                    return;
-                }
-                const card = cards.find(c => c.getAttribute('data-view') === view);
-                const cardText = card ? (card.textContent + ' ' + (card.getAttribute('data-keywords') || '')) : '';
-                const match = !q || item.textContent.toLowerCase().includes(q) || cardText.toLowerCase().includes(q);
-                item.classList.toggle('hidden-item', !match);
-            });
+    document.getElementById('navHub').addEventListener('click', (e) => {
+      e.preventDefault();
+      closeTool();
+      document.getElementById('navLinks').classList.remove('open');
+      document.getElementById('hub').scrollIntoView({ behavior: 'smooth' });
+    });
 
-            if (countPill) {
-                countPill.textContent = q ? `${visibleCards} match${visibleCards === 1 ? '' : 'es'}` : `${MODULES.length} tools`;
-            }
-            if (noResults) {
-                noResults.classList.toggle('visible', q.length > 0 && visibleCards === 0);
-            }
-        }
+    document.getElementById('navPrivacy').addEventListener('click', () => {
+      alert('MultiAssist runs 100% client-side in your browser. No data is stored on any external server.');
+    });
 
-        function clearSearch() {
-            syncSearch('');
-            const globalInput = document.getElementById('global-module-search');
-            if (globalInput) globalInput.focus();
-        }
+    toolSearch.addEventListener('input', renderTools);
 
-        function handleSearchKey(event) {
-            if (event.key === 'Enter') {
-                const firstMatch = document.querySelector('#module-cards-grid .readme-card:not(.hidden-card)');
-                if (firstMatch) {
-                    const view = firstMatch.getAttribute('data-view');
-                    if (view) loadView(view);
-                }
-            } else if (event.key === 'Escape') {
-                clearSearch();
-            }
-        }
+    document.getElementById('mobileToggle').addEventListener('click', () => {
+      document.getElementById('navLinks').classList.toggle('open');
+    });
 
-        function loadView(view) {
-            const frame = document.getElementById('app-frame');
-            const home = document.getElementById('home-view');
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
 
-            document.querySelectorAll('#sidebar-nav .nav-item').forEach(item => {
-                item.classList.toggle('active', item.getAttribute('data-view') === view);
-            });
-
-            if (view === 'home') {
-                frame.style.display = 'none';
-                frame.src = '';
-                home.style.display = 'block';
-            } else {
-                home.style.display = 'none';
-                frame.style.display = 'block';
-                frame.src = `${view}.html`;
-            }
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            if (isMobileView()) {
-                closeMobileSidebar();
-            }
-        }
-
-        async function initCounter() {
-            const countDisplay = document.getElementById('visit-count');
-            try {
-                const response = await fetch('https://api.counterapi.dev/v1/multiassist_digital/global/up');
-                const data = await response.json();
-                countDisplay.innerText = data.count.toLocaleString();
-            } catch (error) {
-                countDisplay.innerText = 'Online';
-            }
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            renderSuite();
-            initCounter();
-        });
-
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
-        }
-    </script>
+    renderFilters();
+    renderTools();
+  </script>
 </body>
 </html>
