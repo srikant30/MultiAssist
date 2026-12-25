@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAX CALCULATOR — CLIENT-SIDE WORKBOOK</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-soft: #e8f1fd;
+      --bg: #f8fafd;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --input-bg: #fffbeb;
+      --danger: #dc2626;
+      --regime-bg: #9c4a00;
+      --regime-border: #b45309;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1rem;
+      text-transform: uppercase;
+    }
+    .topbar {
+      max-width: 1580px;
+      margin: 0 auto 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .topbar h1 { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .topbar p { font-size: 0.8rem; color: var(--muted); }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .tabs-wrap {
+      max-width: 1580px;
+      margin: 0 auto 1rem;
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.78rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel {
+      display: none;
+      max-width: 1580px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+    .panel.active { display: block; }
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.72fr) minmax(380px, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .split-left, .split-right { min-width: 0; overflow-x: auto; }
+    .split-right {
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+    }
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0.65rem 0 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-bottom: 1rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.45rem;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      position: sticky;
+      top: 0;
+    }
+    th.month, td.month, th.center, td.center, td.num {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="text"], input[type="number"], input[type="date"], select {
+      width: 100%;
+      min-width: 68px;
+      border: 1px solid #e2e8f0;
+      background: var(--input-bg);
+      border-radius: 4px;
+      padding: 0.25rem 0.35rem;
+      font-size: 0.78rem;
+      font-family: inherit;
+      text-align: center;
+    }
+    input[type="text"] { text-align: left; }
+    .total-row td { background: var(--primary-soft); font-weight: 700; }
+    .sub-head td { background: #eef2ff; font-weight: 700; color: #1e3a8a; text-align: center; }
+    .regime-summary-row td {
+      background: var(--regime-bg);
+      color: #ffffff;
+      font-weight: 700;
+      border-color: var(--regime-border);
+    }
+    .regime-summary-row td.regime-val {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 1200px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .topbar, .tabs-wrap, .no-print { display: none !important; }
+      .panel { display: block !important; border: none; box-shadow: none; page-break-after: always; }
+      body { background: #fff; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>TAX CALCULATOR</h1>
+      <p>100% CLIENT-SIDE WORKBOOK • SETUP PARAMETERS • 12M EARNINGS &amp; DEDUCTIONS • TAX COMPUTATION</p>
+    </div>
+    <div class="actions no-print">
+      <button type="button" class="primary" onclick="exportExcel()">EXPORT EXCEL (.XLSX)</button>
+      <button type="button" onclick="window.print()">SAVE PDF</button>
+    </div>
+  </div>
+
+  <div class="tabs-wrap no-print" id="tabsBar"></div>
+  <div id="panelsContainer"></div>
+
+  <script>
+    const MONTHS = ['APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC','JAN','FEB','MAR'];
+
+    const SETUP_FIELDS = [
+      { key: 'metro', label: 'METRO / NON-METRO (M OR N)', type: 'lov', options: ['N', 'M'], value: 'N' },
+      { key: 'pfPct', label: 'PF AS A PERCENTAGE OF SALARY', type: 'number', value: 0.12, step: '0.01' },
+      { key: 'pfLimit', label: 'PF LIMIT (₹, 0 FOR NO CAP)', type: 'number', value: 0, step: '100' },
+      { key: 'vpfPct', label: 'VPF DEFAULT PERCENTAGE', type: 'number', value: 0, step: '0.5' },
+      { key: 'pfIntRate', label: 'INTEREST RATE ON PF / VPF', type: 'number', value: 0.0825, step: '0.0005' },
+      { key: 'vpfMode', label: 'VPF MODE (P = PERCENTAGE, F = FIXED)', type: 'lov', options: ['P', 'F'], value: 'P' },
+      { key: 'srSelf', label: 'SR. CITIZEN IN SELF/SPOUSE/CHILDREN 80D', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'srParent', label: 'SR. CITIZEN IN PARENTS 80D', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'sr80DDB', label: 'SR. CITIZEN IN 80DDB TREATMENT', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'depDisability', label: 'DEPENDENT DISABILITY (>80%)', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'selfDisability', label: 'PERMANENT PHYSICAL DISABILITY', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'severeDisability', label: 'SEVERE DISABILITY (>80%)', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'coAccom', label: 'COMPANY PROVIDED ACCOMMODATION', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'cityPop', label: 'CITY POPULATION (2011 CENSUS)', type: 'lov', options: ['>40LACS', '15-40LACS', '<15LACS'], value: '>40LACS' },
+      { key: 'coCarMaint', label: 'COMPANY BEARS CAR RUNNING/MAINT', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'carCC', label: 'VEHICLE ENGINE > 1600CC', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'ev80EEB', label: 'FIRST EV LOAN (2019–2023) 80EEB', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'familyPension', label: 'FAMILY PENSIONER', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'govtEmp', label: 'CENTRAL / STATE GOVT. EMPLOYEE (NPS)', type: 'lov', options: ['N', 'Y'], value: 'N' },
+      { key: 'remMonths', label: 'REMAINING MONTHS IN FY', type: 'number', value: 12, step: '1' }
+    ];
+
+    const DEFAULT_EARNINGS = [
+      { label: 'BASIC', pf: 'Y', m: Array(12).fill(0) },
+      { label: 'DA', pf: 'Y', m: Array(12).fill(0) },
+      { label: 'CONVEY', pf: 'N', m: Array(12).fill(0) },
+      { label: 'HRA', pf: 'N', m: Array(12).fill(0) },
+      { label: 'CH. EDUC', pf: 'N', m: Array(12).fill(0) },
+      { label: 'MEDICAL', pf: 'N', m: Array(12).fill(0) },
+      { label: 'LTA', pf: 'N', m: Array(12).fill(0) },
+      { label: 'UNIFORM ALL.', pf: 'N', m: Array(12).fill(0) },
+      { label: 'CAR ALLOW', pf: 'N', m: Array(12).fill(0) },
+      { label: 'MISC', pf: 'N', m: Array(12).fill(0) }
+    ];
+
+    const DEFAULT_DEDUCTIONS = [
+      { label: 'PROF TAX', m: Array(12).fill(0) },
+      { label: 'IT', m: Array(12).fill(0) },
+      { label: 'RENT', m: Array(12).fill(0) },
+      { label: 'LIFE INSUR.', m: Array(12).fill(0) },
+      { label: 'OTH DED', m: Array(12).fill(0) }
+    ];
+
+    const DUAL_COL_SECTIONS = {
+      exemptions: {
+        title: 'EXEMPTIONS UNDER SECTION 10 & 17',
+        rows: [
+          ['HRA EXEMPTION (SEC 10 (13A))', 0, 0],
+          ['TRANSPORT EXEMPTION (SEC 10(14))', 0, 0],
+          ['OTHER EXEMPTIONS UNDER SEC 10 (10) (GRATUITY, ETC.)', 0, 0],
+          ["CHILDREN'S EDUCATION ALLOWANCE EXEMPTION (SEC 10 (14))", 0, 0],
+          ['LTA EXEMPTION (SEC 10(5))', 0, 0],
+          ['UNIFORM EXPENSES (SEC 10(14))', 0, 0]
+        ]
+      },
+      other_income: {
+        title: 'OTHER INCOME',
+        rows: [
+          ['SAVINGS BANK INTEREST', 0, 0],
+          ['BANK DEPOSIT INTEREST', 0, 0],
+          ['DIVIDENDS FROM INDIAN COMPANIES AND MFS', 0, 0],
+          ['OTHER INCOME (EXCLUDING SB & BANK DEPOSIT INT)', 0, 0],
+          ["INCOME CHARGEABLE UNDER HEAD 'CAPITAL GAINS' AT NOMINAL RATE", 0, 0],
+          ['INCOME FROM VIRTUAL DIGITAL ASSETS (CRYPTO, NFT, ETC.)', 0, 0]
+        ]
+      },
+      deductions_via: {
+        title: 'DEDUCTIONS UNDER CHAPTER VI-A',
+        rows: [
+          ['MED INSUR PREM / EXP / HEALTH CHK (SELF, SPOUSE, CHILDREN) (80D)', 0, 0],
+          ['MED INSUR PREM / EXPENSES / HEALTH CHK (PARENTS) (SEC 80D)', 0, 0],
+          ['MEDICAL FOR HANDICAPPED DEPENDENTS (SEC 80DD)', 0, 0],
+          ['MEDICAL FOR SPECIFIED DISEASES (SEC 80DDB)', 0, 0],
+          ['HIGHER EDUCATION LOAN INTEREST REPAYMENT (SEC 80E)', 0, 0],
+          ['INTEREST ON ELECTRIC VEHICLE (SEC 80EEB)', 0, 0],
+          ['DONATION TO APPROVED FUND AND CHARITIES (SEC 80G)', 0, 0],
+          ['RENT DEDUCTION (SEC 80GG) ONLY IF HRA NOT RECEIVED', 0, 0],
+          ['BANK INTEREST EXEMPTION (SEC 80TTA / 80TTB)', 0, 0],
+          ['DEDUCTION FOR PERMANENT DISABILITY (SEC 80U)', 0, 0],
+          ['ANY OTHER DEDUCTIONS (INCL. DONATIONS U/S 35AC/80GGA)', 0, 0]
+        ]
+      },
+      deductions_80c: {
+        title: 'DEDUCTIONS UNDER CHAPTER VI (SEC 80C)',
+        rows: [
+          ['NATIONAL PENSION SCHEME - EMPLOYEE CONTRIBUTION (SEC 80CCD(1))', 0, 0],
+          ['PPF, PENSION SCHEME, SUKANYA SAMRIDDHI SCHEME, ETC.', 0, 0],
+          ['NSC (SEC 80C)', 0, 0],
+          ['EMPLOYEES PROVIDENT FUND & VOLUNTARY PF (SEC 80C)', 0, 0],
+          ["CHILDREN'S EDUCATION TUITION FEES (SEC 80C)", 0, 0],
+          ['HOUSING LOAN PRINCIPAL REPAYMENT, REGN/STAMP DUTY (SEC 80C)', 0, 0],
+          ['INSURANCE PREMIUM & OTHERS (MF, ULIP, FD, ELSS, SS, ETC.) (SEC 80C)', 0, 0],
+          ['NATIONAL PENSION SCHEME - EMPLOYER CONTRIBUTION (SEC 80CCD(2))', 0, 0],
+          ['SUPERANNUATION FUND - EMPLOYER CONTRIBUTION', 0, 0]
+        ]
+      }
+    };
+
+    const SINGLE_SECTIONS = {
+      donations_80g: {
+        title: 'DONATIONS (SEC 80G)',
+        rows: [
+          ['50% WITHOUT LIMIT', 0],
+          ['100% WITHOUT LIMIT', 0],
+          ['50% WITH LIMIT', 0],
+          ['100% WITH LIMIT', 0]
+        ]
+      },
+      other_inputs: {
+        title: 'OTHER INPUTS',
+        rows: [
+          ['REC BONDS FOR REAL ESTATE LT GAINS', 0],
+          ['TAX EXEMPT INCOME #', 0]
+        ]
+      },
+      house_property: {
+        title: 'INCOME UNDER HOUSE PROPERTY',
+        rows: [
+          ['HOUSE/PROPERTY INCOME (RENT)', 0],
+          ['MUNICIPAL TAXES ONLY ON RENTED HOUSE', 0],
+          ['INTEREST ON HOUSING LOAN (RENTED HOUSE)', 0],
+          ['INTEREST ON HOUSING LOAN (SELF OCCUPIED)', 0]
+        ]
+      }
+    };
+
+    const WORKSHEETS = [
+      { id: 'ws_perq', name: 'PERQUISITES', cols: [
+        { label: 'LOAN / CATEGORY', type: 'text' },
+        { label: 'AMOUNT', type: 'number' }
+      ]},
+      { id: 'ws_nsc', name: 'NSC ACCRUED INT', cols: [
+        { label: 'CERTIFICATE / SERIES', type: 'text' },
+        { label: 'PURCHASE DATE', type: 'date' },
+        { label: 'AMOUNT', type: 'number' }
+      ]},
+      { id: 'ws_div', name: 'DIVIDENDS', cols: [
+        { label: 'DATE', type: 'date' },
+        { label: 'COMPANY NAME / DESCRIPTION', type: 'text' },
+        { label: 'AMT RECEIVED', type: 'number' },
+        { label: 'TDS', type: 'number' }
+      ]},
+      { id: 'ws_cgeq', name: 'CAPITAL GAINS - EQUITY', cols: [
+        { label: 'SCRIP / MF NAME', type: 'text' },
+        { label: 'QTY', type: 'number' },
+        { label: 'BUY DATE', type: 'date' },
+        { label: 'SELL DATE', type: 'date' },
+        { label: 'AMOUNT', type: 'number' }
+      ]},
+      { id: 'ws_cgfeq', name: 'CAP GAINS - FOREIGN EQ', cols: [
+        { label: 'SCRIP / MF NAME', type: 'text' },
+        { label: 'BUY DATE', type: 'date' },
+        { label: 'SELL DATE', type: 'date' },
+        { label: 'AMOUNT', type: 'number' }
+      ]},
+      { id: 'ws_cgpd', name: 'CAP GAINS - PROPERTY&DEBT', cols: [
+        { label: 'PROPERTY DETAILS', type: 'text' },
+        { label: 'BUY DATE', type: 'date' },
+        { label: 'SELL DATE', type: 'date' },
+        { label: 'AMOUNT', type: 'number' }
+      ]},
+      { id: 'ws_bank', name: 'BANK INT, TAX PAID', cols: [
+        { label: 'DATE', type: 'date' },
+        { label: 'BANK / DETAILS', type: 'text' },
+        { label: 'FD INTEREST', type: 'number' },
+        { label: 'TDS', type: 'number' },
+        { label: 'SB INTEREST', type: 'number' }
+      ]},
+      { id: 'ws_notes', name: 'NOTES', cols: [
+        { label: 'SL. NO.', type: 'text' },
+        { label: 'NOTES', type: 'text' }
+      ]},
+      { id: 'ws_cii', name: 'COST INFLATION INDEX', cols: [
+        { label: 'FINANCIAL YEAR', type: 'text' },
+        { label: 'YR BEGIN', type: 'text' },
+        { label: 'CII', type: 'number' }
+      ]}
+    ];
+
+    const state = {
+      activeTab: 'setup_params',
+      setup: Object.fromEntries(SETUP_FIELDS.map(f => [f.key, f.value])),
+      earnings: structuredClone(DEFAULT_EARNINGS),
+      deductions: structuredClone(DEFAULT_DEDUCTIONS),
+      dualSections: Object.fromEntries(
+        Object.entries(DUAL_COL_SECTIONS).map(([k, v]) => [k, v.rows.map(([label, produced, limited]) => ({ label, produced, limited }))])
+      ),
+      singleSections: Object.fromEntries(
+        Object.entries(SINGLE_SECTIONS).map(([k, v]) => [k, v.rows.map(([label, val]) => ({ label, val }))])
+      ),
+      worksheets: Object.fromEntries(
+        WORKSHEETS.map(ws => [ws.id, [ws.cols.map(() => '')]])
+      )
+    };
+
+    const TABS = [
+      { id: 'setup_params', label: 'SETUP PARAMETERS' },
+      { id: 'earnings_deductions', label: 'EARNINGS & DEDUCTIONS (12M)' },
+      { id: 'exemptions', label: 'EXEMPTIONS (SEC 10 & 17)' },
+      { id: 'other_income', label: 'OTHER INCOME' },
+      { id: 'deductions_via', label: 'DEDUCTIONS (CHAPTER VI-A)' },
+      { id: 'deductions_80c', label: 'DEDUCTIONS (CHAPTER VI / 80C)' },
+      { id: 'donations_80g', label: 'DONATIONS (SEC 80G)' },
+      { id: 'other_inputs', label: 'OTHER INPUTS' },
+      { id: 'house_property', label: 'HOUSE PROPERTY' },
+      ...WORKSHEETS.map(ws => ({ id: ws.id, label: ws.name }))
+    ];
+
+    const sum = arr => arr.reduce((a, b) => a + (Number(b) || 0), 0);
+    const fmt = n => Math.round(Number(n) || 0).toLocaleString('en-IN');
+
+    function calcSlabTaxNew(income) {
+      let tax = 0;
+      const slabs = [
+        [400000, 0.00],
+        [400000, 0.05],
+        [400000, 0.10],
+        [400000, 0.15],
+        [400000, 0.20],
+        [400000, 0.25],
+        [Infinity, 0.30]
+      ];
+      let rem = Math.max(income, 0);
+      for (const [cap, rate] of slabs) {
+        const part = Math.min(rem, cap);
+        tax += part * rate;
+        rem -= part;
+        if (rem <= 0) break;
+      }
+      return tax;
+    }
+
+    function calcSlabTaxOld(income) {
+      let tax = 0;
+      const slabs = [
+        [250000, 0.00],
+        [250000, 0.05],
+        [500000, 0.20],
+        [Infinity, 0.30]
+      ];
+      let rem = Math.max(income, 0);
+      for (const [cap, rate] of slabs) {
+        const part = Math.min(rem, cap);
+        tax += part * rate;
+        rem -= part;
+        if (rem <= 0) break;
+      }
+      return tax;
+    }
+
+    function computeTaxSummary() {
+      const grossSalary = sum(state.earnings.map(r => sum(r.m)));
+      const profTax = sum(state.deductions.filter(r => r.label.includes('PROF')).map(r => sum(r.m)));
+      const taxPaidSalary = sum(state.deductions.filter(r => r.label.trim() === 'IT').map(r => sum(r.m)));
+
+      const exempLim = sum(state.dualSections.exemptions.map(r => r.limited));
+      const otherIncLim = sum(state.dualSections.other_income.map(r => r.limited));
+      const viaLim = sum(state.dualSections.deductions_via.map(r => r.limited));
+      const c80Lim = sum(state.dualSections.deductions_80c.map(r => r.limited));
+
+      const oldStdDed = Math.min(grossSalary, 50000);
+      const newStdDed = Math.min(grossSalary, 75000);
+
+      const oldGrossAfterEx = Math.max(grossSalary - oldStdDed - profTax - exempLim, 0);
+      const newGrossAfterEx = Math.max(grossSalary - newStdDed - exempLim, 0);
+
+      const oldNetTaxable = Math.round(Math.max(oldGrossAfterEx + otherIncLim - viaLim - c80Lim, 0) / 10) * 10;
+      const newNetTaxable = Math.round(Math.max(newGrossAfterEx + otherIncLim, 0));
+
+      const oldTaxIncome = calcSlabTaxOld(oldNetTaxable);
+      const newTaxIncome = calcSlabTaxNew(newNetTaxable);
+
+      const oldRelief87A = oldNetTaxable <= 500000 ? Math.min(oldTaxIncome, 12500) : 0;
+      const newRelief87A = newNetTaxable <= 1200000 ? Math.min(newTaxIncome, 60000) : 0;
+
+      const oldAfter87A = Math.max(oldTaxIncome - oldRelief87A, 0);
+      const newAfter87A = Math.max(newTaxIncome - newRelief87A, 0);
+
+      const oldCess = oldAfter87A * 0.04;
+      const newCess = newAfter87A * 0.04;
+
+      const oldTotalLiab = oldAfter87A + oldCess;
+      const newTotalLiab = newAfter87A + newCess;
+
+      const oldDue = oldTotalLiab - taxPaidSalary;
+      const newDue = newTotalLiab - taxPaidSalary;
+
+      const remMonths = Math.max(Number(state.setup.remMonths) || 1, 1);
+      const oldLabel = oldDue < 0
+        ? 'AS PER OLD REGIME - TAX REFUND'
+        : (remMonths === 1 || oldDue === 0 ? 'AS PER OLD REGIME - BALANCE TAX PAYABLE' : 'AS PER OLD REGIME - TAX PER MONTH');
+      const newLabel = newDue < 0
+        ? 'AS PER NEW REGIME - TAX REFUND'
+        : (remMonths === 1 || newDue === 0 ? 'AS PER NEW REGIME - BALANCE TAX PAYABLE' : 'AS PER NEW REGIME - TAX PER MONTH');
+
+      const oldDisplayDue = oldDue > 0 && remMonths > 1 ? oldDue / remMonths : oldDue;
+      const newDisplayDue = newDue > 0 && remMonths > 1 ? newDue / remMonths : newDue;
+
+      return {
+        grossSalary, oldStdDed, newStdDed, profTax, exempLim, otherIncLim, viaLim, c80Lim,
+        oldNetTaxable, newNetTaxable, oldTaxIncome, newTaxIncome,
+        oldRelief87A, newRelief87A, oldAfter87A, newAfter87A,
+        oldCess, newCess, oldTotalLiab, newTotalLiab, taxPaidSalary, oldDue, newDue,
+        oldLabel, newLabel, oldDisplayDue, newDisplayDue
+      };
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById('tabsBar');
+      bar.innerHTML = TABS.map(t => `
+        <button type="button" class="tab-btn ${state.activeTab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.label}</button>
+      `).join('');
+    }
+
+    function switchTab(id) {
+      state.activeTab = id;
+      renderTabs();
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel_' + id));
+    }
+
+    function renderSetupPanel() {
+      return `
+        <div class="section-title"><span>SETUP PARAMETERS (LOV &amp; POLICY INPUTS)</span></div>
+        <table>
+          <thead><tr><th>PARAMETER</th><th class="center">VALUE</th></tr></thead>
+          <tbody>
+            ${SETUP_FIELDS.map(f => {
+              const cur = state.setup[f.key];
+              const control = f.type === 'lov'
+                ? `<select onchange="state.setup['${f.key}']=this.value;renderTotalsOnly()">${f.options.map(o => `<option value="${o}" ${cur === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+                : `<input type="number" step="${f.step || 'any'}" value="${cur}" oninput="state.setup['${f.key}']=Number(this.value)||0;renderTotalsOnly()" />`;
+              return `<tr><td>${f.label}</td><td class="center">${control}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function addRow(type) {
+      if (type === 'earnings') state.earnings.push({ label: 'MISC', pf: 'N', m: Array(12).fill(0) });
+      if (type === 'deductions') state.deductions.push({ label: 'OTH DED', m: Array(12).fill(0) });
+      renderAll();
+    }
+
+    function deleteRow(type, idx) {
+      if (type === 'earnings' && state.earnings.length > 1) state.earnings.splice(idx, 1);
+      if (type === 'deductions' && state.deductions.length > 1) state.deductions.splice(idx, 1);
+      renderAll();
+    }
+
+    function renderTaxBoxHtml(t) {
+      return `
+        <div class="section-title"><span>TAX COMPUTATION</span></div>
+        <table>
+          <thead>
+            <tr><th>HEAD</th><th class="center">OLD REGIME</th><th class="center">NEW REGIME</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GROSS SALARY</td><td class="num">${fmt(t.grossSalary)}</td><td class="num">${fmt(t.grossSalary)}</td></tr>
+            <tr><td>STANDARD DEDUCTION</td><td class="num">${fmt(t.oldStdDed)}</td><td class="num">${fmt(t.newStdDed)}</td></tr>
+            <tr><td>PROFESSION TAX</td><td class="num">${fmt(t.profTax)}</td><td class="num">0</td></tr>
+            <tr><td>EXEMPTIONS U/S 10 &amp; 17</td><td class="num">${fmt(t.exempLim)}</td><td class="num">${fmt(t.exempLim)}</td></tr>
+            <tr><td>OTHER INCOME</td><td class="num">${fmt(t.otherIncLim)}</td><td class="num">${fmt(t.otherIncLim)}</td></tr>
+            <tr><td>DEDUCTIONS U/S CH. VI-A</td><td class="num">${fmt(t.viaLim)}</td><td class="num">0</td></tr>
+            <tr><td>DEDUCTIONS U/S 80C</td><td class="num">${fmt(t.c80Lim)}</td><td class="num">0</td></tr>
+            <tr class="total-row"><td>NET TAXABLE INCOME</td><td class="num">${fmt(t.oldNetTaxable)}</td><td class="num">${fmt(t.newNetTaxable)}</td></tr>
+            <tr class="sub-head"><td colspan="3">DETAILED TAX ON INCOME</td></tr>
+            <tr><td>TAX ON INCOME (SLABS)</td><td class="num">${fmt(t.oldTaxIncome)}</td><td class="num">${fmt(t.newTaxIncome)}</td></tr>
+            <tr><td>TAX ON CAPITAL GAINS (@ 20%)</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>TAX ON CAPITAL GAINS (@ 12.5%)</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>TAX ON DIGITAL ASSETS (@ 30%)</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>TAX RELIEF (SEC 87A)</td><td class="num">${fmt(t.oldRelief87A)}</td><td class="num">${fmt(t.newRelief87A)}</td></tr>
+            <tr><td>TAX AFTER RELIEF U/S 87A</td><td class="num">${fmt(t.oldAfter87A)}</td><td class="num">${fmt(t.newAfter87A)}</td></tr>
+            <tr><td>SURCHARGE ON INCOME TAX</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>HEALTH &amp; EDUCATION CESS (4%)</td><td class="num">${fmt(t.oldCess)}</td><td class="num">${fmt(t.newCess)}</td></tr>
+            <tr class="total-row"><td>TOTAL TAX LIABILITY</td><td class="num">${fmt(t.oldTotalLiab)}</td><td class="num">${fmt(t.newTotalLiab)}</td></tr>
+            <tr><td>TAX PAID FROM SALARY</td><td class="num">${fmt(t.taxPaidSalary)}</td><td class="num">${fmt(t.taxPaidSalary)}</td></tr>
+            <tr class="total-row"><td>INCOME TAX DUE / REFUND</td><td class="num">${fmt(t.oldDue)}</td><td class="num">${fmt(t.newDue)}</td></tr>
+            <tr class="regime-summary-row">
+              <td colspan="2">${t.oldLabel}</td>
+              <td class="regime-val">${fmt(t.oldDisplayDue)}</td>
+            </tr>
+            <tr class="regime-summary-row">
+              <td colspan="2">${t.newLabel}</td>
+              <td class="regime-val">${fmt(t.newDisplayDue)}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderEarningsDeductionsPanel() {
+      const earnMonthTotals = MONTHS.map((_, i) => sum(state.earnings.map(r => r.m[i])));
+      const dedMonthTotals = MONTHS.map((_, i) => sum(state.deductions.map(r => r.m[i])));
+      const netMonthTotals = MONTHS.map((_, i) => earnMonthTotals[i] - dedMonthTotals[i]);
+      const t = computeTaxSummary();
+
+      return `
+        <div class="split-grid">
+          <div class="split-left">
+            <div class="section-title">
+              <span>EARNINGS (ALL 12 MONTHS)</span>
+              <button type="button" class="no-print" onclick="addRow('earnings')">+ ADD EARNING ROW</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>HEAD</th><th>INCL PF?</th>
+                  ${MONTHS.map(m => `<th class="month">${m}</th>`).join('')}
+                  <th>TOTAL</th><th class="no-print">DEL</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.earnings.map((r, ri) => `
+                  <tr>
+                    <td><input type="text" value="${r.label}" oninput="state.earnings[${ri}].label=this.value.toUpperCase()" /></td>
+                    <td class="center">
+                      <select onchange="state.earnings[${ri}].pf=this.value">
+                        <option value="Y" ${r.pf === 'Y' ? 'selected' : ''}>Y</option>
+                        <option value="N" ${r.pf === 'N' ? 'selected' : ''}>N</option>
+                      </select>
+                    </td>
+                    ${r.m.map((v, mi) => `<td class="month"><input type="number" value="${v}" oninput="state.earnings[${ri}].m[${mi}]=Number(this.value)||0;renderTotalsOnly()" /></td>`).join('')}
+                    <td class="num" id="earn_row_tot_${ri}">${fmt(sum(r.m))}</td>
+                    <td class="center no-print"><button type="button" class="danger" onclick="deleteRow('earnings',${ri})">✕</button></td>
+                  </tr>
+                `).join('')}
+                <tr class="total-row">
+                  <td>TOTAL EARNINGS</td><td class="center">—</td>
+                  ${earnMonthTotals.map((v, i) => `<td class="month" id="earn_m_tot_${i}">${fmt(v)}</td>`).join('')}
+                  <td class="num" id="earn_grand_tot">${fmt(sum(earnMonthTotals))}</td>
+                  <td class="no-print"></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="section-title">
+              <span>DEDUCTIONS (ALL 12 MONTHS)</span>
+              <button type="button" class="no-print" onclick="addRow('deductions')">+ ADD DEDUCTION ROW</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>HEAD</th>
+                  ${MONTHS.map(m => `<th class="month">${m}</th>`).join('')}
+                  <th>TOTAL</th><th class="no-print">DEL</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.deductions.map((r, ri) => `
+                  <tr>
+                    <td><input type="text" value="${r.label}" oninput="state.deductions[${ri}].label=this.value.toUpperCase()" /></td>
+                    ${r.m.map((v, mi) => `<td class="month"><input type="number" value="${v}" oninput="state.deductions[${ri}].m[${mi}]=Number(this.value)||0;renderTotalsOnly()" /></td>`).join('')}
+                    <td class="num" id="ded_row_tot_${ri}">${fmt(sum(r.m))}</td>
+                    <td class="center no-print"><button type="button" class="danger" onclick="deleteRow('deductions',${ri})">✕</button></td>
+                  </tr>
+                `).join('')}
+                <tr class="total-row">
+                  <td>TOTAL DEDUCTIONS</td>
+                  ${dedMonthTotals.map((v, i) => `<td class="month" id="ded_m_tot_${i}">${fmt(v)}</td>`).join('')}
+                  <td class="num" id="ded_grand_tot">${fmt(sum(dedMonthTotals))}</td>
+                  <td class="no-print"></td>
+                </tr>
+                <tr class="total-row">
+                  <td>NET (EARNINGS − DEDUCTIONS)</td>
+                  ${netMonthTotals.map((v, i) => `<td class="month" id="net_m_tot_${i}">${fmt(v)}</td>`).join('')}
+                  <td class="num" id="net_grand_tot">${fmt(sum(netMonthTotals))}</td>
+                  <td class="no-print"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <aside class="split-right" id="taxCompBox">
+            ${renderTaxBoxHtml(t)}
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderTotalsOnly() {
+      const earnMonthTotals = MONTHS.map((_, i) => sum(state.earnings.map(r => r.m[i])));
+      const dedMonthTotals = MONTHS.map((_, i) => sum(state.deductions.map(r => r.m[i])));
+      state.earnings.forEach((r, ri) => {
+        const el = document.getElementById('earn_row_tot_' + ri);
+        if (el) el.textContent = fmt(sum(r.m));
+      });
+      state.deductions.forEach((r, ri) => {
+        const el = document.getElementById('ded_row_tot_' + ri);
+        if (el) el.textContent = fmt(sum(r.m));
+      });
+      MONTHS.forEach((_, i) => {
+        const eEl = document.getElementById('earn_m_tot_' + i);
+        const dEl = document.getElementById('ded_m_tot_' + i);
+        const nEl = document.getElementById('net_m_tot_' + i);
+        if (eEl) eEl.textContent = fmt(earnMonthTotals[i]);
+        if (dEl) dEl.textContent = fmt(dedMonthTotals[i]);
+        if (nEl) nEl.textContent = fmt(earnMonthTotals[i] - dedMonthTotals[i]);
+      });
+      const eg = document.getElementById('earn_grand_tot');
+      const dg = document.getElementById('ded_grand_tot');
+      const ng = document.getElementById('net_grand_tot');
+      if (eg) eg.textContent = fmt(sum(earnMonthTotals));
+      if (dg) dg.textContent = fmt(sum(dedMonthTotals));
+      if (ng) ng.textContent = fmt(sum(earnMonthTotals) - sum(dedMonthTotals));
+
+      const box = document.getElementById('taxCompBox');
+      if (box) box.innerHTML = renderTaxBoxHtml(computeTaxSummary());
+    }
+
+    function renderDualSectionPanel(key) {
+      const meta = DUAL_COL_SECTIONS[key];
+      const rows = state.dualSections[key];
+      const prodTotal = sum(rows.map(r => r.produced));
+      const limTotal = sum(rows.map(r => r.limited));
+      return `
+        <div class="section-title"><span>${meta.title}</span></div>
+        <table>
+          <thead><tr><th>PARTICULARS</th><th class="center">PRODUCED</th><th class="center">LIMITED</th></tr></thead>
+          <tbody>
+            ${rows.map((r, i) => `
+              <tr>
+                <td>${r.label}</td>
+                <td class="num"><input type="number" value="${r.produced}" oninput="state.dualSections['${key}'][${i}].produced=Number(this.value)||0;renderTotalsOnly()" /></td>
+                <td class="num"><input type="number" value="${r.limited}" oninput="state.dualSections['${key}'][${i}].limited=Number(this.value)||0;renderTotalsOnly()" /></td>
+              </tr>
+            `).join('')}
+            <tr class="total-row"><td>TOTAL</td><td class="num">${fmt(prodTotal)}</td><td class="num">${fmt(limTotal)}</td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderSingleSectionPanel(key) {
+      const meta = SINGLE_SECTIONS[key];
+      const rows = state.singleSections[key];
+      const total = sum(rows.map(r => r.val));
+      return `
+        <div class="section-title"><span>${meta.title}</span></div>
+        <table>
+          <thead><tr><th>PARTICULARS</th><th class="center">AMOUNT</th></tr></thead>
+          <tbody>
+            ${rows.map((r, i) => `
+              <tr>
+                <td>${r.label}</td>
+                <td class="num"><input type="number" value="${r.val}" oninput="state.singleSections['${key}'][${i}].val=Number(this.value)||0" /></td>
+              </tr>
+            `).join('')}
+            <tr class="total-row"><td>TOTAL</td><td class="num">${fmt(total)}</td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function addWsRow(wsId, colCount) {
+      state.worksheets[wsId].push(Array(colCount).fill(''));
+      renderAll();
+    }
+
+    function renderWorksheetPanel(ws) {
+      const rows = state.worksheets[ws.id];
+      return `
+        <div class="section-title">
+          <span>WORKSHEET: ${ws.name}</span>
+          <button type="button" class="no-print" onclick="addWsRow('${ws.id}', ${ws.cols.length})">+ ADD ROW</button>
+        </div>
+        <table>
+          <thead><tr>${ws.cols.map(c => `<th class="center">${c.label}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${rows.map((r, ri) => `
+              <tr>
+                ${ws.cols.map((col, ci) => {
+                  const val = r[ci] ?? '';
+                  const inputType = col.type === 'date' ? 'date' : (col.type === 'number' ? 'number' : 'text');
+                  return `<td class="center"><input type="${inputType}" value="${val}" oninput="state.worksheets['${ws.id}'][${ri}][${ci}]=this.value" /></td>`;
+                }).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAll() {
+      renderTabs();
+      const container = document.getElementById('panelsContainer');
+      const parts = [];
+      parts.push(`<section class="panel ${state.activeTab === 'setup_params' ? 'active' : ''}" id="panel_setup_params">${renderSetupPanel()}</section>`);
+      parts.push(`<section class="panel ${state.activeTab === 'earnings_deductions' ? 'active' : ''}" id="panel_earnings_deductions">${renderEarningsDeductionsPanel()}</section>`);
+      Object.keys(DUAL_COL_SECTIONS).forEach(key => {
+        parts.push(`<section class="panel ${state.activeTab === key ? 'active' : ''}" id="panel_${key}">${renderDualSectionPanel(key)}</section>`);
+      });
+      Object.keys(SINGLE_SECTIONS).forEach(key => {
+        parts.push(`<section class="panel ${state.activeTab === key ? 'active' : ''}" id="panel_${key}">${renderSingleSectionPanel(key)}</section>`);
+      });
+      WORKSHEETS.forEach(ws => {
+        parts.push(`<section class="panel ${state.activeTab === ws.id ? 'active' : ''}" id="panel_${ws.id}">${renderWorksheetPanel(ws)}</section>`);
+      });
+      container.innerHTML = parts.join('');
+    }
+
+    function exportExcel() {
+      const wb = XLSX.utils.book_new();
+      const setupSheet = [['PARAMETER', 'VALUE'], ...SETUP_FIELDS.map(f => [f.label, state.setup[f.key]])];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(setupSheet), 'SETUP PARAMETERS');
+
+      const t = computeTaxSummary();
+      const earnSheet = [
+        ['EARNINGS', 'INCL PF?', ...MONTHS, 'TOTAL'],
+        ...state.earnings.map(r => [r.label, r.pf, ...r.m, sum(r.m)]),
+        [],
+        ['DEDUCTIONS', '', ...MONTHS, 'TOTAL'],
+        ...state.deductions.map(r => [r.label, '', ...r.m, sum(r.m)]),
+        [],
+        [t.oldLabel, t.oldDisplayDue],
+        [t.newLabel, t.newDisplayDue]
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(earnSheet), 'IT 2026-27');
+
+      Object.entries(DUAL_COL_SECTIONS).forEach(([key, meta]) => {
+        const data = [['PARTICULARS', 'PRODUCED', 'LIMITED'], ...state.dualSections[key].map(r => [r.label, r.produced, r.limited])];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), meta.title.slice(0, 31));
+      });
+
+      Object.entries(SINGLE_SECTIONS).forEach(([key, meta]) => {
+        const data = [['PARTICULARS', 'AMOUNT'], ...state.singleSections[key].map(r => [r.label, r.val])];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), meta.title.slice(0, 31));
+      });
+
+      WORKSHEETS.forEach(ws => {
+        const data = [ws.cols.map(c => c.label), ...state.worksheets[ws.id]];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), ws.name.slice(0, 31));
+      });
+
+      XLSX.writeFile(wb, 'Tax_Calculator_Export.xlsx');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
