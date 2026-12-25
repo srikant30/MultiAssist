@@ -803,7 +803,8 @@
             <strong>Srikant Paripelley</strong> is an information technology leader, Certified Data Protection Officer (DPO),
             and application architect based in Navi Mumbai, India. His background spans enterprise IT infrastructure,
             Oracle database and APEX application development, cybersecurity governance, and regulatory compliance across
-            financial services—most recently serving as Vice President – Information Technology and CIO / IT Head.
+            financial services—most recently serving as Vice President – Information Technology and CIO / IT Head at
+            Stock Holding Corporation of India Limited.
           </p>
           <p>
             He holds a Project Management Professional (PMP) credential and National Institute of Securities Markets
@@ -853,7 +854,6 @@
       <div class="visitor-counter" id="visitorCounter">
         <span>👥 Visitors:</span>
         <strong id="visitorCountValue">—</strong>
-        <span id="visitorTimestamp">as of —</span>
       </div>
       <p><strong>MultiAssist</strong> • Pure HTML5, CSS &amp; JavaScript • Privacy Disclaimer: All processing happens locally in your browser with zero external database storage.</p>
     </div>
@@ -990,25 +990,15 @@
       }
     }
 
-    function formatTimestamp(date = new Date()) {
-      return new Intl.DateTimeFormat('en-IN', {
-        dateStyle: 'medium',
-        timeStyle: 'short'
-      }).format(date);
-    }
-
     async function updateVisitorCounter() {
       const countEl = document.getElementById('visitorCountValue');
-      const timeEl = document.getElementById('visitorTimestamp');
       const storageKey = 'multiassist_local_visits_v1';
       const sessionKey = 'multiassist_session_counted_v1';
 
       const applyDisplay = (count, suffix = '') => {
         countEl.textContent = `${Number(count).toLocaleString('en-IN')}${suffix}`;
-        timeEl.textContent = `as of ${formatTimestamp(new Date())}`;
       };
 
-      // Local browser fallback (keeps static deployments working without backend DB)
       let localCount = Number(localStorage.getItem(storageKey) || '0');
       if (!sessionStorage.getItem(sessionKey)) {
         localCount += 1;
@@ -1017,7 +1007,6 @@
       }
       applyDisplay(localCount, ' (local)');
 
-      // Optional shared counter ping (CounterAPI) if reachable
       try {
         const res = await fetch('https://api.counterapi.dev/v1/multiassist_vjpro_in/visits/up', { cache: 'no-store' });
         if (res.ok) {
@@ -1027,7 +1016,7 @@
           }
         }
       } catch (_) {
-        // Keep local browser count on offline/blocked networks
+        // Keep local browser count on offline or blocked networks
       }
     }
 
