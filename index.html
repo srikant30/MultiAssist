@@ -319,7 +319,7 @@
     .hub-container {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 2rem 1.5rem 4rem;
+      padding: 2rem 1.5rem 3.5rem;
     }
 
     .filter-bar {
@@ -479,6 +479,97 @@
       border-radius: var(--radius-pill);
     }
 
+    /* About Me Section */
+    .about-section {
+      max-width: 1200px;
+      margin: 0 auto 3.5rem;
+      padding: 0 1.5rem;
+    }
+
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .about-header {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .about-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .about-card h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .about-subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 0.15rem;
+    }
+
+    .about-body p {
+      color: #334155;
+      line-height: 1.7;
+      margin-bottom: 0.9rem;
+    }
+
+    .about-highlight {
+      margin: 1.25rem 0;
+      padding: 1rem 1.25rem;
+      border-left: 4px solid var(--primary);
+      background: #f8fafc;
+      border-radius: 0 10px 10px 0;
+    }
+
+    .about-highlight p {
+      margin: 0;
+    }
+
+    .about-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-item span:last-child {
+      font-weight: 600;
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
     /* Active Tool Iframe View */
     .tool-viewer {
       display: none;
@@ -549,9 +640,42 @@
       color: var(--text-muted);
     }
 
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .visitor-counter {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: var(--primary-soft);
+      color: var(--text-main);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-pill);
+      padding: 0.4rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .visitor-counter strong {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
     @media (max-width: 1024px) {
       .tools-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .about-meta-grid {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -584,6 +708,10 @@
       .tools-grid {
         grid-template-columns: 1fr;
       }
+
+      .about-card {
+        padding: 1.35rem;
+      }
     }
   </style>
 </head>
@@ -606,7 +734,7 @@
         <li><a href="#home" class="active" id="navHome">🏠 Home</a></li>
         <li><a href="#hub" id="navHub">⊞ Hub</a></li>
         <li><button type="button" id="navPrivacy">🛡 Privacy</button></li>
-        <li><a href="https://multiassist.vjpro.in" target="_blank" rel="noopener">↗ Live Site</a></li>
+        <li><a href="#about" id="navAbout">👤 About Me</a></li>
       </ul>
     </div>
   </header>
@@ -658,6 +786,58 @@
 
       <div class="tools-grid" id="toolsGrid"></div>
     </section>
+
+    <section class="about-section" id="about">
+      <div class="about-card">
+        <div class="about-header">
+          <div class="about-avatar">SP</div>
+          <div>
+            <span class="field-label">CREATOR &amp; ARCHITECT</span>
+            <h2>Srikant Paripelley</h2>
+            <p class="about-subtitle">IT Leadership • Enterprise Systems • Client-Side Web Utilities</p>
+          </div>
+        </div>
+
+        <div class="about-body">
+          <p>
+            <strong>Srikant Paripelley</strong> is an information technology leader, Certified Data Protection Officer (DPO),
+            and application architect based in Navi Mumbai, India. His background spans enterprise IT infrastructure,
+            Oracle database and APEX application development, cybersecurity governance, and regulatory compliance across
+            financial services—most recently serving as Vice President – Information Technology and CIO / IT Head at
+            Stock Holding Corporation of India Limited.
+          </p>
+          <p>
+            He holds a Project Management Professional (PMP) credential and National Institute of Securities Markets
+            (NISM) certifications, and contributes as an alumni mentor for engineering capstone projects under the
+            Pravartak initiative at VESIT.
+          </p>
+
+          <div class="about-highlight">
+            <span class="field-label">NOTE ON MULTIASSIST</span>
+            <p>
+              MultiAssist was created to keep everyday utilities fast, free, and private. Every module runs directly
+              in the browser using standalone HTML5, CSS, and JavaScript—without backend databases or external file
+              uploads.
+            </p>
+          </div>
+
+          <div class="about-meta-grid">
+            <div class="meta-item">
+              <span class="field-label">LOCATION</span>
+              <span>Navi Mumbai, India</span>
+            </div>
+            <div class="meta-item">
+              <span class="field-label">FOCUS AREAS</span>
+              <span>Enterprise IT, Oracle APEX, Privacy, PWAs</span>
+            </div>
+            <div class="meta-item">
+              <span class="field-label">ARCHITECTURE</span>
+              <span>Client-Side Only • Zero Backend DB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <section class="tool-viewer" id="toolViewer">
@@ -670,7 +850,14 @@
   </section>
 
   <footer>
-    <p><strong>MultiAssist</strong> • Pure HTML5, CSS &amp; JavaScript • Privacy Disclaimer: All processing happens locally in your browser with zero external database storage.</p>
+    <div class="footer-inner">
+      <div class="visitor-counter" id="visitorCounter">
+        <span>👥 Visitors:</span>
+        <strong id="visitorCountValue">—</strong>
+        <span id="visitorTimestamp">as of —</span>
+      </div>
+      <p><strong>MultiAssist</strong> • Pure HTML5, CSS &amp; JavaScript • Privacy Disclaimer: All processing happens locally in your browser with zero external database storage.</p>
+    </div>
   </footer>
 
   <script>
@@ -723,6 +910,12 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function setActiveNav(id) {
+      document.querySelectorAll('#navLinks a, #navLinks button').forEach(el => {
+        el.classList.toggle('active', el.id === id);
+      });
     }
 
     function renderFilters() {
@@ -798,6 +991,47 @@
       }
     }
 
+    function formatTimestamp(date = new Date()) {
+      return new Intl.DateTimeFormat('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      }).format(date);
+    }
+
+    async function updateVisitorCounter() {
+      const countEl = document.getElementById('visitorCountValue');
+      const timeEl = document.getElementById('visitorTimestamp');
+      const storageKey = 'multiassist_local_visits_v1';
+      const sessionKey = 'multiassist_session_counted_v1';
+
+      const applyDisplay = (count, suffix = '') => {
+        countEl.textContent = `${Number(count).toLocaleString('en-IN')}${suffix}`;
+        timeEl.textContent = `as of ${formatTimestamp(new Date())}`;
+      };
+
+      // Local browser fallback (keeps static deployments working without backend DB)
+      let localCount = Number(localStorage.getItem(storageKey) || '0');
+      if (!sessionStorage.getItem(sessionKey)) {
+        localCount += 1;
+        localStorage.setItem(storageKey, String(localCount));
+        sessionStorage.setItem(sessionKey, '1');
+      }
+      applyDisplay(localCount, ' (local)');
+
+      // Optional shared counter ping (CounterAPI) if reachable
+      try {
+        const res = await fetch('https://api.counterapi.dev/v1/multiassist_vjpro_in/visits/up', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.count === 'number') {
+            applyDisplay(data.count);
+          }
+        }
+      } catch (_) {
+        // Keep local browser count on offline/blocked networks
+      }
+    }
+
     filterBar.addEventListener('click', (e) => {
       const btn = e.target.closest('.filter-pill');
       if (!btn || !btn.dataset.category) return;
@@ -825,23 +1059,37 @@
       renderTools();
     });
 
-    document.getElementById('btnBack').addEventListener('click', () => closeTool(true));
+    document.getElementById('btnBack').addEventListener('click', () => {
+      closeTool(true);
+      setActiveNav('navHub');
+    });
+
     document.getElementById('brandLink').addEventListener('click', (e) => {
       e.preventDefault();
       closeTool(true);
+      setActiveNav('navHome');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     document.getElementById('navHome').addEventListener('click', (e) => {
       e.preventDefault();
       closeTool(true);
+      setActiveNav('navHome');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     document.getElementById('navHub').addEventListener('click', (e) => {
       e.preventDefault();
       closeTool(true);
+      setActiveNav('navHub');
       document.getElementById('hub').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('navAbout').addEventListener('click', (e) => {
+      e.preventDefault();
+      closeTool(true);
+      setActiveNav('navAbout');
+      document.getElementById('about').scrollIntoView({ behavior: 'smooth' });
     });
 
     document.getElementById('navPrivacy').addEventListener('click', () => {
@@ -869,6 +1117,7 @@
 
     renderFilters();
     renderTools();
+    updateVisitorCounter();
 
     const initialMatch = location.hash.match(/^#tool=(.+)$/);
     if (initialMatch) {
