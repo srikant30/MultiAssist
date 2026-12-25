@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MultiAssist — Everything You Need, One Toolkit</title>
-  <meta name="description" content="Free, client-side HTML5 utilities, converters, PDF tools, and developer aids. Your data never leaves your browser." />
+  <meta name="description" content="Free, client-side HTML5 utilities, converters, OCR, PDF tools, and developer aids. Your data never leaves your browser." />
   <meta name="theme-color" content="#0d6efd" />
   <link rel="manifest" href="manifest.json" />
 
@@ -255,7 +255,7 @@
 
     .search-input {
       width: 100%;
-      padding: 1rem 1.25rem 1rem 3rem;
+      padding: 1rem 2.75rem 1rem 3rem;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border);
       background: var(--surface);
@@ -270,6 +270,28 @@
     .search-input:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.12);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .trust-row {
@@ -300,7 +322,6 @@
       padding: 2rem 1.5rem 4rem;
     }
 
-    /* Category Pills */
     .filter-bar {
       display: flex;
       align-items: center;
@@ -345,7 +366,6 @@
       font-weight: 600;
     }
 
-    /* Section Header */
     .section-head {
       display: flex;
       align-items: center;
@@ -383,7 +403,6 @@
       border-radius: var(--radius-pill);
     }
 
-    /* 4-Column Tool Grid */
     .tools-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -504,7 +523,7 @@
 
     .viewer-frame {
       width: 100%;
-      min-height: 78vh;
+      min-height: 80vh;
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       background: var(--surface);
@@ -521,7 +540,6 @@
       border-radius: var(--radius-lg);
     }
 
-    /* Footer */
     footer {
       border-top: 1px solid var(--border);
       background: var(--surface);
@@ -531,7 +549,6 @@
       color: var(--text-muted);
     }
 
-    /* Responsive Breakpoints */
     @media (max-width: 1024px) {
       .tools-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -576,7 +593,6 @@
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
 
-  <!-- Top Navbar -->
   <header class="navbar">
     <div class="nav-container">
       <a href="#home" class="brand" id="brandLink">
@@ -595,7 +611,6 @@
     </div>
   </header>
 
-  <!-- Main Home & Hub View -->
   <main id="homeView">
     <section class="hero" id="home">
       <div class="hero-orb one"></div>
@@ -605,7 +620,7 @@
         <div class="hero-badge">⚡ 100% Client-Side HTML5 Suite</div>
         <h1>Everything You Need <span>One Toolkit</span></h1>
         <p class="hero-sub">
-          Simplify your work with our collection of fast, browser-based utilities, converters, and developer tools—no backend database required.
+          Fast, browser-based utilities, OCR, converters, and developer tools—no backend database required.
         </p>
 
         <a href="#hub" class="btn-explore">Explore Hub →</a>
@@ -616,9 +631,10 @@
             type="text"
             id="toolSearch"
             class="search-input"
-            placeholder="Search tools... (e.g. PDF, Image, Currency, Regex)"
+            placeholder="Search tools... (e.g. OCR, PDF, Image, Converter, Regex)"
             autocomplete="off"
           />
+          <button type="button" class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
         </div>
 
         <div class="trust-row">
@@ -644,7 +660,6 @@
     </section>
   </main>
 
-  <!-- Embedded Tool Viewer -->
   <section class="tool-viewer" id="toolViewer">
     <div class="viewer-bar">
       <button class="btn-back" id="btnBack" type="button">← Back to Hub</button>
@@ -661,7 +676,7 @@
   <script>
     const CATEGORIES = [
       { id: 'All', label: 'All Tools', icon: '⊞' },
-      { id: 'PDF & Docs', label: 'PDF & Docs', icon: '📄' },
+      { id: 'PDF & OCR', label: 'PDF & OCR', icon: '📄' },
       { id: 'Image', label: 'Image', icon: '🖼' },
       { id: 'Finance & Math', label: 'Finance & Math', icon: '🧮' },
       { id: 'Developer', label: 'Developer', icon: '💻' },
@@ -669,7 +684,8 @@
     ];
 
     const MODULES = [
-      { id: 'pdf', name: 'PDF Toolkit', desc: 'Merge, split, compress, watermark & export PDFs', file: 'PDFToolkit.html', category: 'PDF & Docs', icon: '📄', isNew: false },
+      { id: 'ocr', name: 'OCR & Image to Text', desc: 'Extract editable multilingual text from PDFs & scans', file: 'OCRTool.html', category: 'PDF & OCR', icon: '📝', isNew: true },
+      { id: 'pdf', name: 'PDF Toolkit', desc: 'Merge, split, compress, watermark & export PDFs', file: 'PDFToolkit.html', category: 'PDF & OCR', icon: '📄', isNew: false },
       { id: 'img', name: 'ImgTools', desc: 'Compress & convert images locally', file: 'ImgTools.html', category: 'Image', icon: '🖼', isNew: true },
       { id: 'converter', name: 'FX & Metric Converter', desc: 'Live currency, land units & daily converters', file: 'Converter.html', category: 'Finance & Math', icon: '💱', isNew: false },
       { id: 'split', name: 'MoneySplit', desc: 'Split group expenses & settle balances', file: 'MoneySplit.html', category: 'Finance & Math', icon: '💸', isNew: false },
@@ -683,12 +699,21 @@
       { id: 'diff', name: 'Payload Diff', desc: 'Compare JSON, XML & text payloads side-by-side', file: 'PayloadDiff.html', category: 'Developer', icon: '⚖', isNew: false }
     ];
 
-    let activeCategory = 'All';
+    const state = {
+      category: 'All',
+      query: ''
+    };
+
     const filterBar = document.getElementById('filterBar');
     const toolsGrid = document.getElementById('toolsGrid');
     const toolSearch = document.getElementById('toolSearch');
+    const searchClear = document.getElementById('searchClear');
     const toolCount = document.getElementById('toolCount');
     const sectionHeading = document.getElementById('sectionHeading');
+    const homeView = document.getElementById('homeView');
+    const toolViewer = document.getElementById('toolViewer');
+    const toolFrame = document.getElementById('toolFrame');
+    const navLinks = document.getElementById('navLinks');
 
     function escapeHtml(value) {
       return String(value)
@@ -703,7 +728,7 @@
       filterBar.innerHTML = CATEGORIES.map(cat => `
         <button
           type="button"
-          class="filter-pill ${cat.id === activeCategory ? 'active' : ''}"
+          class="filter-pill ${cat.id === state.category ? 'active' : ''}"
           data-category="${escapeHtml(cat.id)}"
         >
           <span>${escapeHtml(cat.icon)}</span> ${escapeHtml(cat.label)}
@@ -711,17 +736,12 @@
       `).join('');
     }
 
-    function setCategory(catId) {
-      activeCategory = catId;
-      sectionHeading.textContent = catId === 'All' ? 'All Tools' : catId;
-      renderFilters();
-      renderTools();
-    }
-
     function renderTools() {
-      const q = toolSearch.value.trim().toLowerCase();
+      const q = state.query.trim().toLowerCase();
+      searchClear.classList.toggle('visible', Boolean(state.query));
+
       const filtered = MODULES.filter(mod => {
-        const matchesCat = activeCategory === 'All' || mod.category === activeCategory;
+        const matchesCat = state.category === 'All' || mod.category === state.category;
         const matchesSearch = !q ||
           mod.name.toLowerCase().includes(q) ||
           mod.desc.toLowerCase().includes(q) ||
@@ -729,10 +749,11 @@
         return matchesCat && matchesSearch;
       });
 
+      sectionHeading.textContent = state.category === 'All' ? 'All Tools' : state.category;
       toolCount.textContent = `${filtered.length} tool${filtered.length === 1 ? '' : 's'}`;
 
       if (!filtered.length) {
-        toolsGrid.innerHTML = `<div class="empty-state">No tools found matching "<strong>${escapeHtml(q)}</strong>". Try a different keyword.</div>`;
+        toolsGrid.innerHTML = `<div class="empty-state">No tools found matching "<strong>${escapeHtml(state.query)}</strong>". Try a different keyword.</div>`;
         return;
       }
 
@@ -748,56 +769,77 @@
       `).join('');
     }
 
-    function openTool(file, name) {
-      document.getElementById('homeView').style.display = 'none';
-      const viewer = document.getElementById('toolViewer');
-      viewer.classList.add('active');
-      document.getElementById('activeToolTitle').textContent = name;
-      document.getElementById('openStandaloneLink').href = file;
-      document.getElementById('toolFrame').src = file;
+    function openToolById(id, updateHash = true) {
+      const mod = MODULES.find(item => item.id === id);
+      if (!mod) return;
+
+      homeView.style.display = 'none';
+      toolViewer.classList.add('active');
+      document.getElementById('activeToolTitle').textContent = mod.name;
+      document.getElementById('openStandaloneLink').href = mod.file;
+      toolFrame.src = mod.file;
+      navLinks.classList.remove('open');
+
+      if (updateHash) {
+        history.replaceState(null, '', `#tool=${encodeURIComponent(mod.id)}`);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function closeTool() {
-      document.getElementById('toolViewer').classList.remove('active');
-      document.getElementById('toolFrame').src = '';
-      document.getElementById('homeView').style.display = 'block';
+    function closeTool(updateHash = true) {
+      toolViewer.classList.remove('active');
+      toolFrame.src = '';
+      homeView.style.display = 'block';
+      navLinks.classList.remove('open');
+
+      if (updateHash && location.hash.startsWith('#tool=')) {
+        history.replaceState(null, '', '#hub');
+      }
     }
 
     filterBar.addEventListener('click', (e) => {
       const btn = e.target.closest('.filter-pill');
-      if (btn && btn.dataset.category) {
-        setCategory(btn.dataset.category);
-      }
+      if (!btn || !btn.dataset.category) return;
+      state.category = btn.dataset.category;
+      renderFilters();
+      renderTools();
     });
 
     toolsGrid.addEventListener('click', (e) => {
       const card = e.target.closest('.tool-card');
-      if (!card) return;
-      const mod = MODULES.find(item => item.id === card.dataset.id);
-      if (mod) {
-        openTool(mod.file, mod.name);
+      if (card && card.dataset.id) {
+        openToolById(card.dataset.id);
       }
     });
 
-    document.getElementById('btnBack').addEventListener('click', closeTool);
+    toolSearch.addEventListener('input', (e) => {
+      state.query = e.target.value;
+      renderTools();
+    });
+
+    searchClear.addEventListener('click', () => {
+      state.query = '';
+      toolSearch.value = '';
+      toolSearch.focus();
+      renderTools();
+    });
+
+    document.getElementById('btnBack').addEventListener('click', () => closeTool(true));
     document.getElementById('brandLink').addEventListener('click', (e) => {
       e.preventDefault();
-      closeTool();
+      closeTool(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     document.getElementById('navHome').addEventListener('click', (e) => {
       e.preventDefault();
-      closeTool();
-      document.getElementById('navLinks').classList.remove('open');
+      closeTool(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     document.getElementById('navHub').addEventListener('click', (e) => {
       e.preventDefault();
-      closeTool();
-      document.getElementById('navLinks').classList.remove('open');
+      closeTool(true);
       document.getElementById('hub').scrollIntoView({ behavior: 'smooth' });
     });
 
@@ -805,10 +847,17 @@
       alert('MultiAssist runs 100% client-side in your browser. No data is stored on any external server.');
     });
 
-    toolSearch.addEventListener('input', renderTools);
-
     document.getElementById('mobileToggle').addEventListener('click', () => {
-      document.getElementById('navLinks').classList.toggle('open');
+      navLinks.classList.toggle('open');
+    });
+
+    window.addEventListener('hashchange', () => {
+      const match = location.hash.match(/^#tool=(.+)$/);
+      if (match) {
+        openToolById(decodeURIComponent(match[1]), false);
+      } else if (toolViewer.classList.contains('active')) {
+        closeTool(false);
+      }
     });
 
     if ('serviceWorker' in navigator) {
@@ -819,6 +868,11 @@
 
     renderFilters();
     renderTools();
+
+    const initialMatch = location.hash.match(/^#tool=(.+)$/);
+    if (initialMatch) {
+      openToolById(decodeURIComponent(initialMatch[1]), false);
+    }
   </script>
 </body>
 </html>
