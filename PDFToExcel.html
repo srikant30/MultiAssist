@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF to Excel — MultiAssist</title>
+  <meta name="theme-color" content="#0d6efd" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Client-side PDF text extraction & Excel/XLSX generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --primary-soft: #e8f1fd;
+      --accent-teal: #0ea5a4;
+      --bg-page: #f8fafd;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 30px rgba(26, 115, 232, 0.08);
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Header Card */
+    .tool-header {
+      background: linear-gradient(135deg, #f0f6ff 0%, #ffffff 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .header-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .tool-header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .tool-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .dropzone {
+      border: 2px dashed #93c5fd;
+      background: #f8fbff;
+      border-radius: 14px;
+      padding: 1.85rem 1.2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone-icon {
+      font-size: 1.9rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .dropzone strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 0.2rem;
+    }
+
+    .dropzone span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .file-meta {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.84rem;
+    }
+
+    .file-meta.visible {
+      display: flex;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background: var(--surface);
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.12);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fecaca;
+    }
+
+    .progress-box {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 0.95rem;
+    }
+
+    .progress-box.visible {
+      display: block;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.4rem;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: var(--radius-pill);
+      transition: width 0.2s ease;
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .sheet-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .sheet-tab {
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 0.35rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sheet-tab.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #93c5fd;
+    }
+
+    .stats-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-height: 520px;
+      background: #fcfdff;
+    }
+
+    table.grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    table.grid-table td {
+      border: 1px solid #e2e8f0;
+      padding: 0.45rem 0.65rem;
+      min-width: 90px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    table.grid-table td:focus {
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+
+    .empty-grid {
+      padding: 3rem 1.25rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #0f172a;
+      color: #fff;
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .disclaimer {
+      margin-top: 1.25rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 920px) {
+      body { padding: 1rem; }
+      .workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="tool-header">
+      <div class="header-left">
+        <div class="header-icon">📊</div>
+        <div>
+          <h1>PDF to Excel</h1>
+          <p>Extract tabular and text rows from PDF files into editable Excel (.xlsx) or CSV sheets.</p>
+        </div>
+      </div>
+      <span class="trust-pill">🛡 Local Browser Processing</span>
+    </header>
+
+    <div class="workspace">
+      <!-- Left: Upload & Extraction Settings -->
+      <section class="card">
+        <div>
+          <label class="field-label">Upload PDF Document</label>
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-icon">📄</div>
+            <strong>Drop your PDF here</strong>
+            <span>or click to browse from your device</span>
+            <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden />
+          </div>
+        </div>
+
+        <div class="file-meta" id="fileMeta">
+          <span id="fileName" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+          <span id="fileSize" style="color:var(--text-muted);flex-shrink:0;"></span>
+        </div>
+
+        <div class="controls-grid">
+          <div>
+            <label class="field-label" for="pageRange">Page Range (Optional)</label>
+            <input type="text" id="pageRange" placeholder="All pages (e.g. 1-3, 6)" />
+          </div>
+
+          <div>
+            <label class="field-label" for="sheetMode">Workbook Structure</label>
+            <select id="sheetMode">
+              <option value="per-page">One Excel sheet per PDF page</option>
+              <option value="combined">Combine all pages into one sheet</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="colGap">Column Split Sensitivity (px)</label>
+            <select id="colGap">
+              <option value="14">Tight (14px — dense tables)</option>
+              <option value="22" selected>Balanced (22px — standard reports)</option>
+              <option value="36">Wide (36px — spaced columns)</option>
+            </select>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="parseNumbers" checked />
+            <span>Convert numeric strings to Excel numbers</span>
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="convertBtn" disabled>⚡ Extract to Grid</button>
+          <button type="button" class="btn btn-danger" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="progress-box" id="progressBox">
+          <div class="progress-top">
+            <span id="statusText">Reading PDF...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Editable Grid Preview & Export -->
+      <section class="card">
+        <div class="preview-head">
+          <div class="sheet-tabs" id="sheetTabs"></div>
+          <span class="stats-pill" id="gridStats">0 rows • 0 cols</span>
+        </div>
+
+        <div class="table-wrap" id="tableWrap">
+          <div class="empty-grid">Upload a PDF and click <strong>Extract to Grid</strong> to preview and edit cells before exporting.</div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="exportXlsxBtn" disabled>⬇ Download .XLSX</button>
+          <button type="button" class="btn btn-secondary" id="exportCsvBtn" disabled>⬇ Active Sheet .CSV</button>
+        </div>
+      </section>
+    </div>
+
+    <p class="disclaimer">
+      Privacy Disclaimer: PDF parsing and Excel workbook creation run locally in your browser using PDF.js and SheetJS. Scanned image-only PDFs without embedded text layers should first be processed via OCR &amp; Image to Text.
+    </p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const fileMeta = document.getElementById('fileMeta');
+    const fileNameEl = document.getElementById('fileName');
+    const fileSizeEl = document.getElementById('fileSize');
+    const pageRangeInput = document.getElementById('pageRange');
+    const sheetModeSelect = document.getElementById('sheetMode');
+    const colGapSelect = document.getElementById('colGap');
+    const parseNumbersCheckbox = document.getElementById('parseNumbers');
+    const convertBtn = document.getElementById('convertBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const progressBox = document.getElementById('progressBox');
+    const statusText = document.getElementById('statusText');
+    const progressPct = document.getElementById('progressPct');
+    const progressFill = document.getElementById('progressFill');
+    const sheetTabs = document.getElementById('sheetTabs');
+    const tableWrap = document.getElementById('tableWrap');
+    const gridStats = document.getElementById('gridStats');
+    const exportXlsxBtn = document.getElementById('exportXlsxBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const toast = document.getElementById('toast');
+
+    let selectedFile = null;
+    let sheets = []; // [{ name: 'Page 1', rows: [['...']] }]
+    let activeSheetIndex = 0;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / 1048576).toFixed(2)} MB`;
+    }
+
+    function setProgress(label, pct) {
+      progressBox.classList.add('visible');
+      statusText.textContent = label;
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      progressPct.textContent = `${clamped}%`;
+      progressFill.style.width = `${clamped}%`;
+    }
+
+    function parsePageRange(input, totalPages) {
+      const trimmed = input.trim();
+      if (!trimmed) return Array.from({ length: totalPages }, (_, i) => i + 1);
+      const pages = new Set();
+      trimmed.split(',').forEach(part => {
+        const match = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+        if (!match) return;
+        const start = Math.max(1, parseInt(match[1], 10));
+        const end = match[2] ? Math.min(totalPages, parseInt(match[2], 10)) : start;
+        for (let p = start; p <= end; p++) {
+          if (p <= totalPages) pages.add(p);
+        }
+      });
+      return pages.size ? Array.from(pages).sort((a, b) => a - b) : Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+
+    function normalizeCell(value) {
+      const str = String(value ?? '').trim();
+      if (!parseNumbersCheckbox.checked || !str) return str;
+      const cleaned = str.replace(/,/g, '');
+      if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned)) {
+        const num = Number(cleaned);
+        if (Number.isFinite(num)) return num;
+      }
+      return str;
+    }
+
+    function itemsToRows(items, gapThreshold) {
+      const entries = items
+        .filter(item => item.str && item.str.trim())
+        .map(item => ({
+          text: item.str.trim(),
+          x: item.transform[4],
+          y: item.transform[5]
+        }));
+
+      if (!entries.length) return [];
+
+      // Group items sharing a baseline Y coordinate (top-to-bottom)
+      entries.sort((a, b) => b.y - a.y || a.x - b.x);
+      const lineGroups = [];
+      const yTolerance = 5;
+
+      entries.forEach(entry => {
+        let group = lineGroups.find(g => Math.abs(g.y - entry.y) <= yTolerance);
+        if (!group) {
+          group = { y: entry.y, items: [] };
+          lineGroups.push(group);
+        }
+        group.items.push(entry);
+      });
+
+      // Collect approximate column X anchors across the page
+      const allX = entries.map(e => e.x).sort((a, b) => a - b);
+      const anchors = [];
+      allX.forEach(x => {
+        if (!anchors.length || Math.abs(anchors[anchors.length - 1] - x) > gapThreshold) {
+          anchors.push(x);
+        }
+      });
+
+      const rows = lineGroups.map(group => {
+        group.items.sort((a, b) => a.x - b.x);
+        const row = new Array(anchors.length).fill('');
+
+        group.items.forEach(item => {
+          let bestCol = 0;
+          let bestDist = Infinity;
+          anchors.forEach((anchor, idx) => {
+            const dist = Math.abs(item.x - anchor);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestCol = idx;
+            }
+          });
+          row[bestCol] = row[bestCol] ? `${row[bestCol]} ${item.text}` : item.text;
+        });
+
+        // Trim trailing empty columns
+        while (row.length && row[row.length - 1] === '') row.pop();
+        return row.map(normalizeCell);
+      });
+
+      return rows.filter(r => r.some(c => c !== ''));
+    }
+
+    function renderSheets() {
+      if (!sheets.length) {
+        sheetTabs.innerHTML = '';
+        gridStats.textContent = '0 rows • 0 cols';
+        tableWrap.innerHTML = '<div class="empty-grid">No extractable text layers found in this PDF. Try OCR &amp; Image to Text for scanned documents.</div>';
+        exportXlsxBtn.disabled = true;
+        exportCsvBtn.disabled = true;
+        return;
+      }
+
+      sheetTabs.innerHTML = sheets.map((s, i) => `
+        <button type="button" class="sheet-tab ${i === activeSheetIndex ? 'active' : ''}" data-index="${i}">
+          ${s.name}
+        </button>
+      `).join('');
+
+      const active = sheets[activeSheetIndex] || sheets[0];
+      const maxCols = active.rows.reduce((m, r) => Math.max(m, r.length), 0);
+      gridStats.textContent = `${active.rows.length} rows • ${maxCols} cols`;
+
+      const table = document.createElement('table');
+      table.className = 'grid-table';
+      const tbody = document.createElement('tbody');
+
+      active.rows.forEach((row, rIdx) => {
+        const tr = document.createElement('tr');
+        for (let cIdx = 0; cIdx < maxCols; cIdx++) {
+          const td = document.createElement('td');
+          td.contentEditable = 'true';
+          td.textContent = row[cIdx] ?? '';
+          td.addEventListener('blur', () => {
+            sheets[activeSheetIndex].rows[rIdx][cIdx] = normalizeCell(td.textContent);
+          });
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      tableWrap.innerHTML = '';
+      tableWrap.appendChild(table);
+
+      exportXlsxBtn.disabled = false;
+      exportCsvBtn.disabled = false;
+    }
+
+    async function extractPdf() {
+      if (!selectedFile) return;
+      convertBtn.disabled = true;
+      sheets = [];
+      activeSheetIndex = 0;
+
+      try {
+        setProgress('Loading PDF document...', 8);
+        const buf = await selectedFile.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        const pageNumbers = parsePageRange(pageRangeInput.value, pdf.numPages);
+        const gapThreshold = Number(colGapSelect.value) || 22;
+        const mode = sheetModeSelect.value;
+
+        const extractedPages = [];
+        for (let i = 0; i < pageNumbers.length; i++) {
+          const pNum = pageNumbers[i];
+          setProgress(`Extracting page ${pNum} of ${pdf.numPages}...`, 10 + ((i + 1) / pageNumbers.length) * 85);
+          const page = await pdf.getPage(pNum);
+          const content = await page.getTextContent();
+          const rows = itemsToRows(content.items, gapThreshold);
+          extractedPages.push({ name: `Page ${pNum}`, rows });
+        }
+
+        if (mode === 'combined') {
+          const combinedRows = [];
+          extractedPages.forEach(p => {
+            p.rows.forEach(r => combinedRows.push([p.name, ...r]));
+          });
+          sheets = combinedRows.length ? [{ name: 'Extracted Data', rows: combinedRows }] : [];
+        } else {
+          sheets = extractedPages.filter(p => p.rows.length > 0);
+        }
+
+        renderSheets();
+        setProgress('Extraction complete. Review cells and export.', 100);
+        showToast(sheets.length ? 'PDF converted to editable grid.' : 'No text layer detected.');
+      } catch (err) {
+        console.error(err);
+        setProgress('Failed to parse PDF.', 0);
+        showToast('Error extracting PDF.');
+      } finally {
+        convertBtn.disabled = false;
+      }
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      fileNameEl.textContent = file.name;
+      fileSizeEl.textContent = formatBytes(file.size);
+      fileMeta.classList.add('visible');
+      convertBtn.disabled = false;
+    }
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+    convertBtn.addEventListener('click', extractPdf);
+
+    sheetTabs.addEventListener('click', e => {
+      const tab = e.target.closest('.sheet-tab');
+      if (!tab) return;
+      activeSheetIndex = Number(tab.dataset.index);
+      renderSheets();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      selectedFile = null;
+      fileInput.value = '';
+      pageRangeInput.value = '';
+      sheets = [];
+      activeSheetIndex = 0;
+      fileMeta.classList.remove('visible');
+      progressBox.classList.remove('visible');
+      convertBtn.disabled = true;
+      renderSheets();
+      tableWrap.innerHTML = '<div class="empty-grid">Upload a PDF and click <strong>Extract to Grid</strong> to preview and edit cells before exporting.</div>';
+    });
+
+    exportXlsxBtn.addEventListener('click', () => {
+      if (!sheets.length || !window.XLSX) return;
+      const wb = XLSX.utils.book_new();
+      sheets.forEach((s, idx) => {
+        const ws = XLSX.utils.aoa_to_sheet(s.rows);
+        const safeName = (s.name || `Sheet${idx + 1}`).slice(0, 31);
+        XLSX.utils.book_append_sheet(wb, ws, safeName);
+      });
+      const base = selectedFile ? selectedFile.name.replace(/\.pdf$/i, '') : 'pdf-export';
+      XLSX.writeFile(wb, `${base}.xlsx`);
+      showToast('Downloaded .XLSX workbook.');
+    });
+
+    exportCsvBtn.addEventListener('click', () => {
+      const active = sheets[activeSheetIndex];
+      if (!active || !window.XLSX) return;
+      const ws = XLSX.utils.aoa_to_sheet(active.rows);
+      const csv = XLSX.utils.sheet_to_csv(ws);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const base = selectedFile ? selectedFile.name.replace(/\.pdf$/i, '') : 'pdf-export';
+      a.href = url;
+      a.download = `${base}-${active.name.toLowerCase().replace(/\s+/g, '-')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded .CSV file.');
+    });
+  </script>
+</body>
+</html>
