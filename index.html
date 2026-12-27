@@ -993,34 +993,19 @@
       }
     }
 
-    async function updateVisitorCounter() {
+    function updateVisitorCounter() {
       const countEl = document.getElementById('visitorCountValue');
-      const storageKey = 'multiassist_local_visits_v1';
-      const sessionKey = 'multiassist_session_counted_v1';
+      const totalKey = 'multiassist_total_hits_v1';
+      const sessionKey = 'multiassist_session_seen_v1';
 
-      const applyDisplay = (count, suffix = '') => {
-        countEl.textContent = `${Number(count).toLocaleString('en-IN')}${suffix}`;
-      };
+      const totalHits = (Number(localStorage.getItem(totalKey)) || 0) + 1;
+      localStorage.setItem(totalKey, String(totalHits));
 
-      let localCount = Number(localStorage.getItem(storageKey) || '0');
       if (!sessionStorage.getItem(sessionKey)) {
-        localCount += 1;
-        localStorage.setItem(storageKey, String(localCount));
         sessionStorage.setItem(sessionKey, '1');
       }
-      applyDisplay(localCount, ' (local)');
 
-      try {
-        const res = await fetch('https://api.counterapi.dev/v1/multiassist_vjpro_in/visits/up', { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (typeof data.count === 'number') {
-            applyDisplay(data.count);
-          }
-        }
-      } catch (_) {
-        // Keep local browser count on offline or blocked networks
-      }
+      countEl.textContent = totalHits.toLocaleString('en-IN');
     }
 
     filterBar.addEventListener('click', (e) => {
