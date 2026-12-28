@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocRedactor — MultiAssist</title>
+
+  <!-- PDF.js & jsPDF (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #dde3ea;
+      --text: #1b2430;
+      --muted: #5c6b7c;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --danger: #dc2626;
+      --success: #059669;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    input[type="file"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+
+    .btn-outline {
+      background: #fff;
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; }
+
+    .btn-danger {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .canvas-shell {
+      width: 100%;
+      min-height: 360px;
+      max-height: 70vh;
+      overflow: auto;
+      background: #e9eef4;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 14px;
+      position: relative;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      max-width: 360px;
+      line-height: 1.5;
+    }
+
+    canvas {
+      display: none;
+      max-width: 100%;
+      height: auto;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+      cursor: crosshair;
+      touch-action: none;
+      background: #fff;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <div class="card header">
+      <div>
+        <h1>DocRedactor</h1>
+        <p>Mask PAN, Aadhaar, account numbers, or sensitive fields locally before sharing PDFs &amp; images.</p>
+      </div>
+      <span class="badge">100% Client-Side &bull; Flattened Export</span>
+    </div>
+
+    <!-- Controls -->
+    <div class="card">
+      <div class="controls-grid">
+        <div class="field" style="grid-column: span 2; min-width: 240px;">
+          <label for="fileInput">Upload PDF or Image (PNG / JPG / WEBP)</label>
+          <input id="fileInput" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" />
+        </div>
+
+        <div class="field">
+          <label for="maskMode">Redaction Style</label>
+          <select id="maskMode">
+            <option value="black">Solid Black Box</option>
+            <option value="white">Solid White Box</option>
+            <option value="blur">Pixelate / Heavy Blur</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="exportQuality">Export Scale (Sharpness)</label>
+          <select id="exportQuality">
+            <option value="1.5">Standard (1.5x — Smaller File)</option>
+            <option value="2" selected>High (2.0x — Recommended)</option>
+            <option value="2.5">Print (2.5x — Largest File)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workspace -->
+    <div class="card">
+      <div class="toolbar">
+        <div class="btn-row">
+          <button id="undoBtn" class="btn-outline" disabled>Undo Last</button>
+          <button id="clearPageBtn" class="btn-danger" disabled>Clear Page</button>
+          <button id="resetAllBtn" class="btn-outline" disabled>Reset File</button>
+        </div>
+
+        <div class="page-nav">
+          <button id="prevPageBtn" class="btn-outline" disabled>&larr; Prev</button>
+          <span id="pageIndicator">Page 0 / 0</span>
+          <button id="nextPageBtn" class="btn-outline" disabled>Next &rarr;</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="exportPngBtn" class="btn-primary" disabled>Export Page PNG</button>
+          <button id="exportPdfBtn" class="btn-success" disabled>Export Redacted PDF</button>
+        </div>
+      </div>
+
+      <div class="canvas-shell" id="canvasShell">
+        <div class="empty-state" id="emptyState">
+          <strong>No document loaded</strong><br />
+          Select a PDF or image above, then drag across sensitive areas to place redaction boxes.
+          Exported PDFs are flattened to raster images so underlying text cannot be copied or recovered.
+        </div>
+        <canvas id="redactorCanvas"></canvas>
+      </div>
+
+      <div class="status">
+        <span id="statusText">Ready.</span>
+        <span id="boxCountText">Redactions on page: 0</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const fileInput = document.getElementById("fileInput");
+    const maskMode = document.getElementById("maskMode");
+    const exportQuality = document.getElementById("exportQuality");
+    const undoBtn = document.getElementById("undoBtn");
+    const clearPageBtn = document.getElementById("clearPageBtn");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+    const prevPageBtn = document.getElementById("prevPageBtn");
+    const nextPageBtn = document.getElementById("nextPageBtn");
+    const pageIndicator = document.getElementById("pageIndicator");
+    const exportPngBtn = document.getElementById("exportPngBtn");
+    const exportPdfBtn = document.getElementById("exportPdfBtn");
+    const emptyState = document.getElementById("emptyState");
+    const canvas = document.getElementById("redactorCanvas");
+    const ctx = canvas.getContext("2d");
+    const statusText = document.getElementById("statusText");
+    const boxCountText = document.getElementById("boxCountText");
+
+    let docType = null;        // 'pdf' | 'image'
+    let pdfDoc = null;
+    let sourceImage = null;
+    let totalPages = 0;
+    let currentPage = 1;
+    let baseFileName = "redacted";
+    let baseCanvas = document.createElement("canvas");
+    let baseCtx = baseCanvas.getContext("2d");
+
+    // Map of pageNumber -> Array<{ x, y, w, h, mode }>
+    let redactionsByPage = {};
+
+    let isDrawing = false;
+    let startX = 0;
+    let startY = 0;
+    let dragRect = null;
+
+    function setStatus(msg) {
+      statusText.textContent = msg;
+    }
+
+    function getCurrentBoxes() {
+      if (!redactionsByPage[currentPage]) redactionsByPage[currentPage] = [];
+      return redactionsByPage[currentPage];
+    }
+
+    function updateUI() {
+      const loaded = totalPages > 0;
+      const boxes = getCurrentBoxes();
+      canvas.style.display = loaded ? "block" : "none";
+      emptyState.style.display = loaded ? "none" : "block";
+
+      undoBtn.disabled = !loaded || boxes.length === 0;
+      clearPageBtn.disabled = !loaded || boxes.length === 0;
+      resetAllBtn.disabled = !loaded;
+      exportPngBtn.disabled = !loaded;
+      exportPdfBtn.disabled = !loaded;
+
+      prevPageBtn.disabled = !loaded || currentPage <= 1;
+      nextPageBtn.disabled = !loaded || currentPage >= totalPages;
+
+      pageIndicator.textContent = loaded ? `Page ${currentPage} / ${totalPages}` : "Page 0 / 0";
+      boxCountText.textContent = `Redactions on page: ${boxes.length}`;
+    }
+
+    function applyBoxToContext(targetCtx, sourceCvs, box) {
+      const x = Math.min(box.x, box.x + box.w);
+      const y = Math.min(box.y, box.y + box.h);
+      const w = Math.abs(box.w);
+      const h = Math.abs(box.h);
+      if (w < 2 || h < 2) return;
+
+      if (box.mode === "white") {
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.fillRect(x, y, w, h);
+        targetCtx.strokeStyle = "#cbd5e1";
+        targetCtx.lineWidth = 1;
+        targetCtx.strokeRect(x, y, w, h);
+      } else if (box.mode === "blur") {
+        // True pixelation (irreversible on export)
+        const blockSize = Math.max(8, Math.round(Math.min(w, h) / 5));
+        const temp = document.createElement("canvas");
+        const tw = Math.max(1, Math.ceil(w / blockSize));
+        const th = Math.max(1, Math.ceil(h / blockSize));
+        temp.width = tw;
+        temp.height = th;
+        const tctx = temp.getContext("2d");
+        tctx.drawImage(sourceCvs, x, y, w, h, 0, 0, tw, th);
+
+        targetCtx.save();
+        targetCtx.imageSmoothingEnabled = false;
+        targetCtx.drawImage(temp, 0, 0, tw, th, x, y, w, h);
+        targetCtx.restore();
+      } else {
+        targetCtx.fillStyle = "#000000";
+        targetCtx.fillRect(x, y, w, h);
+      }
+    }
+
+    function redraw() {
+      if (totalPages === 0) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(baseCanvas, 0, 0);
+
+      const boxes = getCurrentBoxes();
+      for (const box of boxes) {
+        applyBoxToContext(ctx, baseCanvas, box);
+      }
+
+      if (dragRect) {
+        ctx.save();
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(dragRect.x, dragRect.y, dragRect.w, dragRect.h);
+        ctx.fillStyle = "rgba(220, 38, 38, 0.14)";
+        ctx.fillRect(dragRect.x, dragRect.y, dragRect.w, dragRect.h);
+        ctx.restore();
+      }
+
+      updateUI();
+    }
+
+    async function renderPage(pageNum) {
+      const scale = parseFloat(exportQuality.value) || 2;
+      if (docType === "pdf") {
+        setStatus(`Rendering page ${pageNum} of ${totalPages}...`);
+        const page = await pdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale });
+        baseCanvas.width = viewport.width;
+        baseCanvas.height = viewport.height;
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: baseCtx, viewport }).promise;
+      } else if (docType === "image" && sourceImage) {
+        baseCanvas.width = sourceImage.naturalWidth;
+        baseCanvas.height = sourceImage.naturalHeight;
+        canvas.width = sourceImage.naturalWidth;
+        canvas.height = sourceImage.naturalHeight;
+        baseCtx.drawImage(sourceImage, 0, 0);
+      }
+      redraw();
+      setStatus(`Loaded ${baseFileName} — drag on the page to redact.`);
+    }
+
+    function getCanvasCoords(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    function startDraw(evt) {
+      if (totalPages === 0) return;
+      evt.preventDefault();
+      isDrawing = true;
+      const pos = getCanvasCoords(evt);
+      startX = pos.x;
+      startY = pos.y;
+      dragRect = { x: startX, y: startY, w: 0, h: 0 };
+    }
+
+    function moveDraw(evt) {
+      if (!isDrawing) return;
+      evt.preventDefault();
+      const pos = getCanvasCoords(evt);
+      dragRect = {
+        x: startX,
+        y: startY,
+        w: pos.x - startX,
+        h: pos.y - startY
+      };
+      redraw();
+    }
+
+    function endDraw(evt) {
+      if (!isDrawing) return;
+      evt.preventDefault();
+      isDrawing = false;
+      if (dragRect && Math.abs(dragRect.w) >= 4 && Math.abs(dragRect.h) >= 4) {
+        getCurrentBoxes().push({
+          x: dragRect.x,
+          y: dragRect.y,
+          w: dragRect.w,
+          h: dragRect.h,
+          mode: maskMode.value
+        });
+      }
+      dragRect = null;
+      redraw();
+    }
+
+    canvas.addEventListener("mousedown", startDraw);
+    window.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    canvas.addEventListener("touchend", endDraw, { passive: false });
+
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      baseFileName = file.name.replace(/\.[^/.]+$/, "") + "_redacted";
+      redactionsByPage = {};
+      currentPage = 1;
+
+      try {
+        if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+          docType = "pdf";
+          setStatus("Loading PDF locally...");
+          const data = await file.arrayBuffer();
+          pdfDoc = await pdfjsLib.getDocument({ data }).promise;
+          totalPages = pdfDoc.numPages;
+          await renderPage(1);
+        } else if (file.type.startsWith("image/")) {
+          docType = "image";
+          pdfDoc = null;
+          setStatus("Loading image locally...");
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = async () => {
+            sourceImage = img;
+            totalPages = 1;
+            await renderPage(1);
+            URL.revokeObjectURL(url);
+          };
+          img.src = url;
+        } else {
+          setStatus("Unsupported file type. Upload a PDF, PNG, JPG, or WEBP.");
+        }
+      } catch (err) {
+        console.error(err);
+        setStatus("Could not load file. Please verify it is a valid, unencrypted PDF or image.");
+      }
+    });
+
+    exportQuality.addEventListener("change", () => {
+      if (docType === "pdf" && pdfDoc) {
+        renderPage(currentPage);
+      }
+    });
+
+    undoBtn.addEventListener("click", () => {
+      const boxes = getCurrentBoxes();
+      if (boxes.length > 0) {
+        boxes.pop();
+        redraw();
+      }
+    });
+
+    clearPageBtn.addEventListener("click", () => {
+      redactionsByPage[currentPage] = [];
+      redraw();
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      fileInput.value = "";
+      docType = null;
+      pdfDoc = null;
+      sourceImage = null;
+      totalPages = 0;
+      currentPage = 1;
+      redactionsByPage = {};
+      dragRect = null;
+      setStatus("Ready.");
+      updateUI();
+    });
+
+    prevPageBtn.addEventListener("click", async () => {
+      if (currentPage > 1) {
+        currentPage--;
+        await renderPage(currentPage);
+      }
+    });
+
+    nextPageBtn.addEventListener("click", async () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        await renderPage(currentPage);
+      }
+    });
+
+    exportPngBtn.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = `${baseFileName}_p${currentPage}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      setStatus(`Exported ${baseFileName}_p${currentPage}.png`);
+    });
+
+    exportPdfBtn.addEventListener("click", async () => {
+      const { jsPDF } = window.jspdf;
+      const scale = parseFloat(exportQuality.value) || 2;
+      exportPdfBtn.disabled = true;
+
+      try {
+        let outPdf = null;
+        for (let p = 1; p <= totalPages; p++) {
+          setStatus(`Flattening & exporting page ${p} / ${totalPages}...`);
+
+          const off = document.createElement("canvas");
+          const octx = off.getContext("2d");
+
+          if (docType === "pdf") {
+            const page = await pdfDoc.getPage(p);
+            const vp = page.getViewport({ scale });
+            off.width = vp.width;
+            off.height = vp.height;
+            await page.render({ canvasContext: octx, viewport: vp }).promise;
+          } else {
+            off.width = sourceImage.naturalWidth;
+            off.height = sourceImage.naturalHeight;
+            octx.drawImage(sourceImage, 0, 0);
+          }
+
+          const boxes = redactionsByPage[p] || [];
+          // Snapshot original pixels for pixelation before drawing
+          const snapshot = document.createElement("canvas");
+          snapshot.width = off.width;
+          snapshot.height = off.height;
+          snapshot.getContext("2d").drawImage(off, 0, 0);
+
+          for (const box of boxes) {
+            applyBoxToContext(octx, snapshot, box);
+          }
+
+          const imgData = off.toDataURL("image/jpeg", 0.92);
+          const orientation = off.width >= off.height ? "l" : "p";
+
+          if (!outPdf) {
+            outPdf = new jsPDF({
+              orientation,
+              unit: "px",
+              format: [off.width, off.height]
+            });
+          } else {
+            outPdf.addPage([off.width, off.height], orientation);
+          }
+
+          outPdf.addImage(imgData, "JPEG", 0, 0, off.width, off.height);
+        }
+
+        outPdf.save(`${baseFileName}.pdf`);
+        setStatus(`Exported flattened PDF: ${baseFileName}.pdf`);
+      } catch (err) {
+        console.error(err);
+        setStatus("Export failed. Try lowering Export Scale.");
+      } finally {
+        exportPdfBtn.disabled = false;
+      }
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
