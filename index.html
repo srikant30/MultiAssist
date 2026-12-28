@@ -653,6 +653,14 @@
       gap: 0.65rem;
     }
 
+    .footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
     .visitor-counter {
       display: inline-flex;
       flex-wrap: wrap;
@@ -671,6 +679,19 @@
     .visitor-counter strong {
       color: var(--primary);
       font-variant-numeric: tabular-nums;
+    }
+
+    .last-updated {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 0.4rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 600;
     }
 
     @media (max-width: 1024px) {
@@ -837,9 +858,15 @@
 
   <footer>
     <div class="footer-inner">
-      <div class="visitor-counter" id="visitorCounter">
-        <span>👥 Visitors:</span>
-        <strong id="visitorCountValue">—</strong>
+      <div class="footer-meta">
+        <div class="visitor-counter" id="visitorCounter">
+          <span>👥 Visitors:</span>
+          <strong id="visitorCountValue">—</strong>
+        </div>
+        <div class="last-updated" id="lastUpdatedBadge">
+          <span>🗓 Last Update:</span>
+          <time id="lastUpdatedValue" datetime="2026-12-28">28-Dec-2026</time>
+        </div>
       </div>
       <p><strong>MultiAssist</strong> • Pure HTML5, CSS &amp; JavaScript • Privacy Disclaimer: All processing happens locally in your browser with zero external database storage.</p>
     </div>
@@ -847,6 +874,9 @@
 
   <script>
     (() => {
+      const LAST_UPDATE_ISO = '2026-12-28';
+      const LAST_UPDATE_DISPLAY = '28-Dec-2026';
+
       const CATEGORIES = [
         { id: 'All', label: 'All Tools', icon: '⊞' },
         { id: 'PDF & OCR', label: 'PDF & OCR', icon: '📄' },
@@ -893,7 +923,8 @@
         btnBack: document.getElementById('btnBack'),
         navLinks: document.getElementById('navLinks'),
         mobileToggle: document.getElementById('mobileToggle'),
-        visitorCountValue: document.getElementById('visitorCountValue')
+        visitorCountValue: document.getElementById('visitorCountValue'),
+        lastUpdatedValue: document.getElementById('lastUpdatedValue')
       };
 
       const state = {
@@ -1035,6 +1066,12 @@
         }
       }
 
+      function renderLastUpdated() {
+        if (!dom.lastUpdatedValue) return;
+        dom.lastUpdatedValue.dateTime = LAST_UPDATE_ISO;
+        dom.lastUpdatedValue.textContent = LAST_UPDATE_DISPLAY;
+      }
+
       function syncFromHash() {
         const match = location.hash.match(/^#tool=(.+)$/);
         if (match) {
@@ -1126,6 +1163,7 @@
       renderFilters();
       renderTools();
       updateVisitorCounter();
+      renderLastUpdated();
       syncFromHash();
     })();
   </script>
