@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MultiAssist — Everything You Need, One Toolkit</title>
-  <meta name="description" content="Free, client-side HTML5 utilities, converters, OCR, PDF to Excel, PDF tools, Tax Calculator, FD Rate Calculator, and developer aids. Your data never leaves your browser." />
+  <meta name="description" content="Free, client-side HTML5 utilities, converters, OCR, PDF to Excel, PDF tools, Doc Redactor, Tax Calculator, FD Rate Calculator, and developer aids. Your data never leaves your browser." />
   <meta name="theme-color" content="#0d6efd" />
   <link rel="manifest" href="manifest.json" />
 
@@ -42,6 +42,10 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -102,7 +106,8 @@
       list-style: none;
     }
 
-    .nav-links a, .nav-links button {
+    .nav-links a,
+    .nav-links button {
       background: transparent;
       border: none;
       font-family: inherit;
@@ -113,10 +118,11 @@
       border-radius: var(--radius-pill);
       cursor: pointer;
       text-decoration: none;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .nav-links a:hover, .nav-links button:hover {
+    .nav-links a:hover,
+    .nav-links button:hover {
       color: var(--primary);
       background: #f1f5f9;
     }
@@ -138,7 +144,7 @@
       color: var(--text-main);
     }
 
-    /* Hero Section */
+    /* Hero */
     .hero {
       position: relative;
       overflow: hidden;
@@ -230,7 +236,7 @@
       text-decoration: none;
       box-shadow: var(--shadow-sm);
       margin-bottom: 1.8rem;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, transform 0.2s ease;
     }
 
     .btn-explore:hover {
@@ -265,7 +271,7 @@
       color: var(--text-main);
       box-shadow: var(--shadow-md);
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .search-input:focus {
@@ -316,7 +322,7 @@
       box-shadow: var(--shadow-sm);
     }
 
-    /* Main Hub Container */
+    /* Hub */
     .hub-container {
       max-width: 1200px;
       margin: 0 auto;
@@ -480,7 +486,7 @@
       border-radius: var(--radius-pill);
     }
 
-    /* About Me Section */
+    /* About */
     .about-section {
       max-width: 1200px;
       margin: 0 auto 3.5rem;
@@ -571,7 +577,7 @@
       font-size: 0.92rem;
     }
 
-    /* Active Tool Iframe View */
+    /* Viewer */
     .tool-viewer {
       display: none;
       max-width: 1280px;
@@ -632,6 +638,7 @@
       border-radius: var(--radius-lg);
     }
 
+    /* Footer */
     footer {
       border-top: 1px solid var(--border);
       background: var(--surface);
@@ -724,44 +731,45 @@
 
   <header class="navbar">
     <div class="nav-container">
-      <a href="#home" class="brand" id="brandLink">
-        <span class="brand-icon">⚡</span>
+      <a href="#home" class="brand" data-nav="home">
+        <span class="brand-icon" aria-hidden="true">⚡</span>
         MultiAssist
       </a>
 
-      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Menu">☰</button>
+      <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Toggle Menu" aria-expanded="false">☰</button>
 
       <ul class="nav-links" id="navLinks">
-        <li><a href="#home" class="active" id="navHome">🏠 Home</a></li>
-        <li><a href="#hub" id="navHub">⊞ Hub</a></li>
-        <li><button type="button" id="navPrivacy">🛡 Privacy</button></li>
-        <li><a href="#about" id="navAbout">👤 About Me</a></li>
+        <li><a href="#home" class="active" data-nav="home">🏠 Home</a></li>
+        <li><a href="#hub" data-nav="hub">⊞ Hub</a></li>
+        <li><button type="button" data-nav="privacy">🛡 Privacy</button></li>
+        <li><a href="#about" data-nav="about">👤 About Me</a></li>
       </ul>
     </div>
   </header>
 
   <main id="homeView">
     <section class="hero" id="home">
-      <div class="hero-orb one"></div>
-      <div class="hero-orb two"></div>
+      <div class="hero-orb one" aria-hidden="true"></div>
+      <div class="hero-orb two" aria-hidden="true"></div>
 
       <div class="hero-inner">
         <div class="hero-badge">⚡ 100% Client-Side HTML5 Suite</div>
         <h1>Everything You Need <span>One Toolkit</span></h1>
         <p class="hero-sub">
-          Fast, browser-based utilities, OCR, PDF to Excel, Tax Calculator, FD Rate Calculator, and developer tools—no backend database required.
+          Fast, browser-based utilities, OCR, PDF to Excel, Doc Redactor, Tax Calculator, FD Rate Calculator, and developer tools—no backend database required.
         </p>
 
         <a href="#hub" class="btn-explore">Explore Hub →</a>
 
         <div class="search-wrap">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon" aria-hidden="true">🔍</span>
           <input
             type="text"
             id="toolSearch"
             class="search-input"
-            placeholder="Search tools... (e.g. FD, Tax, OCR, Excel, PDF, Image, Regex)"
+            placeholder="Search tools... (e.g. FD, Tax, OCR, Redact, PDF, Image, Regex)"
             autocomplete="off"
+            aria-label="Search MultiAssist tools"
           />
           <button type="button" class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
         </div>
@@ -775,11 +783,11 @@
     </section>
 
     <section class="hub-container" id="hub">
-      <div class="filter-bar" id="filterBar"></div>
+      <div class="filter-bar" id="filterBar" role="tablist" aria-label="Tool categories"></div>
 
       <div class="section-head">
         <div class="section-title">
-          <span class="section-icon">⊞</span>
+          <span class="section-icon" aria-hidden="true">⊞</span>
           <span id="sectionHeading">All Tools</span>
         </div>
         <span class="count-badge" id="toolCount">0 tools</span>
@@ -791,7 +799,7 @@
     <section class="about-section" id="about">
       <div class="about-card">
         <div class="about-header">
-          <div class="about-avatar">SP</div>
+          <div class="about-avatar" aria-hidden="true">SP</div>
           <div>
             <span class="field-label">CREATOR &amp; ARCHITECT</span>
             <h2>Srikant Paripelley</h2>
@@ -841,13 +849,13 @@
     </section>
   </main>
 
-  <section class="tool-viewer" id="toolViewer">
+  <section class="tool-viewer" id="toolViewer" aria-label="Tool viewer">
     <div class="viewer-bar">
       <button class="btn-back" id="btnBack" type="button">← Back to Hub</button>
       <strong id="activeToolTitle">Tool</strong>
       <a id="openStandaloneLink" href="#" target="_blank" rel="noopener" style="font-size:0.85rem;color:var(--primary);text-decoration:none;font-weight:600;">Open Full Tab ↗</a>
     </div>
-    <iframe id="toolFrame" class="viewer-frame" title="Active MultiAssist Tool"></iframe>
+    <iframe id="toolFrame" class="viewer-frame" title="Active MultiAssist Tool" loading="lazy"></iframe>
   </section>
 
   <footer>
@@ -861,244 +869,291 @@
   </footer>
 
   <script>
-    const CATEGORIES = [
-      { id: 'All', label: 'All Tools', icon: '⊞' },
-      { id: 'PDF & OCR', label: 'PDF & OCR', icon: '📄' },
-      { id: 'Image', label: 'Image', icon: '🖼' },
-      { id: 'Finance & Math', label: 'Finance & Math', icon: '🧮' },
-      { id: 'Developer', label: 'Developer', icon: '💻' },
-      { id: 'Utility & Security', label: 'Utility & Security', icon: '🛡' }
-    ];
+    (() => {
+      const CATEGORIES = [
+        { id: 'All', label: 'All Tools', icon: '⊞' },
+        { id: 'PDF & OCR', label: 'PDF & OCR', icon: '📄' },
+        { id: 'Image', label: 'Image', icon: '🖼' },
+        { id: 'Finance & Math', label: 'Finance & Math', icon: '🧮' },
+        { id: 'Developer', label: 'Developer', icon: '💻' },
+        { id: 'Utility & Security', label: 'Utility & Security', icon: '🛡' }
+      ];
 
-    const MODULES = [
-      { id: 'ocr', name: 'OCR & Image to Text', desc: 'Extract editable multilingual text from PDFs & scans', file: 'OCRTool.html', category: 'PDF & OCR', icon: '📝', isNew: true },
-      { id: 'pdf2xls', name: 'PDF to Excel', desc: 'Extract PDF tables into editable .XLSX & CSV sheets', file: 'PDFToExcel.html', category: 'PDF & OCR', icon: '📊', isNew: true },
-      { id: 'pdf', name: 'PDF Toolkit', desc: 'Merge, split, compress, watermark & export PDFs', file: 'PDFToolkit.html', category: 'PDF & OCR', icon: '📄', isNew: false },
-      { id: 'img', name: 'ImgTools', desc: 'Compress & convert images locally', file: 'ImgTools.html', category: 'Image', icon: '🖼', isNew: true },
-      { id: 'taxcalc', name: 'Tax Calculator', desc: 'FY 2026-27 Old vs New regime tax workbook with Excel & PDF export', file: 'TaxCalc_2027.html', category: 'Finance & Math', icon: '🧾', isNew: true },
-      { id: 'fd', name: 'FD Rate Calculator', desc: 'Fixed deposit maturity, APY, TDS estimate & CSV export', file: 'FDRateCalc.html', category: 'Finance & Math', icon: '🏦', isNew: true },
-      { id: 'converter', name: 'FX & Metric Converter', desc: 'Live currency, land units & daily converters', file: 'Converter.html', category: 'Finance & Math', icon: '💱', isNew: false },
-      { id: 'split', name: 'MoneySplit', desc: 'Split group expenses & settle balances', file: 'MoneySplit.html', category: 'Finance & Math', icon: '💸', isNew: false },
-      { id: 'loan', name: 'Loan Simulator', desc: 'EMI calculator with CSV prepayment export', file: 'LoanSim.html', category: 'Finance & Math', icon: '🏦', isNew: false },
-      { id: 'clean', name: 'Data Cleansing', desc: 'Deduplicate, trim & clean CSV/text data', file: 'DataCleansing.html', category: 'Utility & Security', icon: '🧹', isNew: false },
-      { id: 'passgen', name: 'Password Generator', desc: 'Generate strong passwords locally in browser', file: 'PassGen.html', category: 'Utility & Security', icon: '🔑', isNew: true },
-      { id: 'qr', name: 'QR Code Generator', desc: 'Create & download QR codes client-side', file: 'QRCode.html', category: 'Utility & Security', icon: '▣', isNew: true },
-      { id: 'date', name: 'Date Diff Calculator', desc: 'Calculate exact days, weeks & business days', file: 'DateDiff.html', category: 'Utility & Security', icon: '📅', isNew: false },
-      { id: 'tz', name: 'Time Zone Converter', desc: 'Compare world clocks across countries', file: 'TimeZone.html', category: 'Utility & Security', icon: '🌍', isNew: false },
-      { id: 'regex', name: 'Regex Lab', desc: 'Test & debug regular expressions live', file: 'RegexLab.html', category: 'Developer', icon: '🧪', isNew: false },
-      { id: 'diff', name: 'Payload Diff', desc: 'Compare JSON, XML & text payloads side-by-side', file: 'PayloadDiff.html', category: 'Developer', icon: '⚖', isNew: false }
-    ];
+      const MODULES = [
+        { id: 'ocr', name: 'OCR & Image to Text', desc: 'Extract editable multilingual text from PDFs & scans', file: 'OCRTool.html', category: 'PDF & OCR', icon: '📝', isNew: true },
+        { id: 'pdf2xls', name: 'PDF to Excel', desc: 'Extract PDF tables into editable .XLSX & CSV sheets', file: 'PDFToExcel.html', category: 'PDF & OCR', icon: '📊', isNew: true },
+        { id: 'pdf', name: 'PDF Toolkit', desc: 'Merge, split, compress, watermark & export PDFs', file: 'PDFToolkit.html', category: 'PDF & OCR', icon: '📄', isNew: false },
+        { id: 'doc-redactor', name: 'Doc Redactor', desc: 'Mask PAN, Aadhaar & sensitive fields with flattened PDF export', file: 'DocRedactor.html', category: 'PDF & OCR', icon: '🛡️', isNew: true },
+        { id: 'img', name: 'ImgTools', desc: 'Compress & convert images locally', file: 'ImgTools.html', category: 'Image', icon: '🖼', isNew: true },
+        { id: 'taxcalc', name: 'Tax Calculator', desc: 'FY 2026-27 Old vs New regime tax workbook with Excel & PDF export', file: 'TaxCalc_2027.html', category: 'Finance & Math', icon: '🧾', isNew: true },
+        { id: 'fd', name: 'FD Rate Calculator', desc: 'Fixed deposit maturity, APY, TDS estimate & CSV export', file: 'FDRateCalc.html', category: 'Finance & Math', icon: '🏦', isNew: true },
+        { id: 'converter', name: 'FX & Metric Converter', desc: 'Live currency, land units & daily converters', file: 'Converter.html', category: 'Finance & Math', icon: '💱', isNew: false },
+        { id: 'split', name: 'MoneySplit', desc: 'Split group expenses & settle balances', file: 'MoneySplit.html', category: 'Finance & Math', icon: '💸', isNew: false },
+        { id: 'loan', name: 'Loan Simulator', desc: 'EMI calculator with CSV prepayment export', file: 'LoanSim.html', category: 'Finance & Math', icon: '🏦', isNew: false },
+        { id: 'clean', name: 'Data Cleansing', desc: 'Deduplicate, trim & clean CSV/text data', file: 'DataCleansing.html', category: 'Utility & Security', icon: '🧹', isNew: false },
+        { id: 'passgen', name: 'Password Generator', desc: 'Generate strong passwords locally in browser', file: 'PassGen.html', category: 'Utility & Security', icon: '🔑', isNew: true },
+        { id: 'qr', name: 'QR Code Generator', desc: 'Create & download QR codes client-side', file: 'QRCode.html', category: 'Utility & Security', icon: '▣', isNew: true },
+        { id: 'date', name: 'Date Diff Calculator', desc: 'Calculate exact days, weeks & business days', file: 'DateDiff.html', category: 'Utility & Security', icon: '📅', isNew: false },
+        { id: 'tz', name: 'Time Zone Converter', desc: 'Compare world clocks across countries', file: 'TimeZone.html', category: 'Utility & Security', icon: '🌍', isNew: false },
+        { id: 'regex', name: 'Regex Lab', desc: 'Test & debug regular expressions live', file: 'RegexLab.html', category: 'Developer', icon: '🧪', isNew: false },
+        { id: 'diff', name: 'Payload Diff', desc: 'Compare JSON, XML & text payloads side-by-side', file: 'PayloadDiff.html', category: 'Developer', icon: '⚖', isNew: false }
+      ];
 
-    const state = {
-      category: 'All',
-      query: ''
-    };
+      const MODULE_MAP = new Map(MODULES.map(m => [m.id, m]));
 
-    const filterBar = document.getElementById('filterBar');
-    const toolsGrid = document.getElementById('toolsGrid');
-    const toolSearch = document.getElementById('toolSearch');
-    const searchClear = document.getElementById('searchClear');
-    const toolCount = document.getElementById('toolCount');
-    const sectionHeading = document.getElementById('sectionHeading');
-    const homeView = document.getElementById('homeView');
-    const toolViewer = document.getElementById('toolViewer');
-    const toolFrame = document.getElementById('toolFrame');
-    const navLinks = document.getElementById('navLinks');
+      const dom = {
+        filterBar: document.getElementById('filterBar'),
+        toolsGrid: document.getElementById('toolsGrid'),
+        toolSearch: document.getElementById('toolSearch'),
+        searchClear: document.getElementById('searchClear'),
+        toolCount: document.getElementById('toolCount'),
+        sectionHeading: document.getElementById('sectionHeading'),
+        homeView: document.getElementById('homeView'),
+        toolViewer: document.getElementById('toolViewer'),
+        toolFrame: document.getElementById('toolFrame'),
+        activeToolTitle: document.getElementById('activeToolTitle'),
+        openStandaloneLink: document.getElementById('openStandaloneLink'),
+        btnBack: document.getElementById('btnBack'),
+        navLinks: document.getElementById('navLinks'),
+        mobileToggle: document.getElementById('mobileToggle'),
+        visitorCountValue: document.getElementById('visitorCountValue')
+      };
 
-    function escapeHtml(value) {
-      return String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+      const state = {
+        category: 'All',
+        query: '',
+        activeToolId: null
+      };
 
-    function setActiveNav(id) {
-      document.querySelectorAll('#navLinks a, #navLinks button').forEach(el => {
-        el.classList.toggle('active', el.id === id);
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function setMenuOpen(open) {
+        dom.navLinks.classList.toggle('open', open);
+        dom.mobileToggle.setAttribute('aria-expanded', String(open));
+      }
+
+      function setActiveNav(key) {
+        dom.navLinks.querySelectorAll('a, button').forEach(el => {
+          el.classList.toggle('active', el.dataset.nav === key);
+        });
+      }
+
+      function renderFilters() {
+        dom.filterBar.innerHTML = CATEGORIES.map(cat => `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${cat.id === state.category}"
+            class="filter-pill ${cat.id === state.category ? 'active' : ''}"
+            data-category="${escapeHtml(cat.id)}"
+          >
+            <span aria-hidden="true">${escapeHtml(cat.icon)}</span>
+            <span>${escapeHtml(cat.label)}</span>
+          </button>
+        `).join('');
+      }
+
+      function renderTools() {
+        const q = state.query.trim().toLowerCase();
+        dom.searchClear.classList.toggle('visible', Boolean(state.query));
+
+        const filtered = MODULES.filter(mod => {
+          const matchesCat = state.category === 'All' || mod.category === state.category;
+          const matchesSearch = !q ||
+            mod.name.toLowerCase().includes(q) ||
+            mod.desc.toLowerCase().includes(q) ||
+            mod.category.toLowerCase().includes(q);
+          return matchesCat && matchesSearch;
+        });
+
+        dom.sectionHeading.textContent = state.category === 'All' ? 'All Tools' : state.category;
+        dom.toolCount.textContent = `${filtered.length} tool${filtered.length === 1 ? '' : 's'}`;
+
+        if (!filtered.length) {
+          dom.toolsGrid.innerHTML = `
+            <div class="empty-state">
+              No tools found matching "<strong>${escapeHtml(state.query)}</strong>". Try a different keyword.
+            </div>
+          `;
+          return;
+        }
+
+        dom.toolsGrid.innerHTML = filtered.map(mod => `
+          <button type="button" class="tool-card" data-id="${escapeHtml(mod.id)}">
+            ${mod.isNew ? '<span class="badge-new">NEW</span>' : ''}
+            <div class="tool-icon" aria-hidden="true">${escapeHtml(mod.icon)}</div>
+            <div class="tool-info">
+              <div class="tool-name">${escapeHtml(mod.name)}</div>
+              <div class="tool-desc">${escapeHtml(mod.desc)}</div>
+            </div>
+          </button>
+        `).join('');
+      }
+
+      function openTool(id, { updateHash = true } = {}) {
+        const mod = MODULE_MAP.get(id);
+        if (!mod) return;
+
+        state.activeToolId = mod.id;
+        dom.homeView.style.display = 'none';
+        dom.toolViewer.classList.add('active');
+        dom.activeToolTitle.textContent = mod.name;
+        dom.openStandaloneLink.href = mod.file;
+
+        if (dom.toolFrame.getAttribute('src') !== mod.file) {
+          dom.toolFrame.src = mod.file;
+        }
+
+        setMenuOpen(false);
+        if (updateHash) {
+          history.replaceState(null, '', `#tool=${encodeURIComponent(mod.id)}`);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function closeTool({ updateHash = true, navKey = 'hub', scrollTarget = null } = {}) {
+        if (!state.activeToolId && !dom.toolViewer.classList.contains('active')) {
+          setMenuOpen(false);
+          setActiveNav(navKey);
+          if (scrollTarget) scrollTarget.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+
+        state.activeToolId = null;
+        dom.toolViewer.classList.remove('active');
+        dom.toolFrame.removeAttribute('src');
+        dom.homeView.style.display = 'block';
+        setMenuOpen(false);
+        setActiveNav(navKey);
+
+        if (updateHash && location.hash.startsWith('#tool=')) {
+          history.replaceState(null, '', scrollTarget ? `#${scrollTarget.id}` : '#hub');
+        }
+
+        if (scrollTarget) {
+          scrollTarget.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+
+      function updateVisitorCounter() {
+        const totalKey = 'multiassist_total_hits_v1';
+        const sessionKey = 'multiassist_session_seen_v1';
+
+        try {
+          const nextTotal = (Number(localStorage.getItem(totalKey)) || 0) + 1;
+          localStorage.setItem(totalKey, String(nextTotal));
+          if (!sessionStorage.getItem(sessionKey)) {
+            sessionStorage.setItem(sessionKey, '1');
+          }
+          dom.visitorCountValue.textContent = nextTotal.toLocaleString('en-IN');
+        } catch {
+          dom.visitorCountValue.textContent = 'Local';
+        }
+      }
+
+      function syncFromHash() {
+        const match = location.hash.match(/^#tool=(.+)$/);
+        if (match) {
+          openTool(decodeURIComponent(match[1]), { updateHash: false });
+        } else if (state.activeToolId) {
+          closeTool({ updateHash: false, navKey: 'hub' });
+        }
+      }
+
+      // Event Listeners
+      dom.filterBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-pill');
+        if (!btn) return;
+        state.category = btn.dataset.category;
+        renderFilters();
+        renderTools();
       });
-    }
 
-    function renderFilters() {
-      filterBar.innerHTML = CATEGORIES.map(cat => `
-        <button
-          type="button"
-          class="filter-pill ${cat.id === state.category ? 'active' : ''}"
-          data-category="${escapeHtml(cat.id)}"
-        >
-          <span>${escapeHtml(cat.icon)}</span> ${escapeHtml(cat.label)}
-        </button>
-      `).join('');
-    }
-
-    function renderTools() {
-      const q = state.query.trim().toLowerCase();
-      searchClear.classList.toggle('visible', Boolean(state.query));
-
-      const filtered = MODULES.filter(mod => {
-        const matchesCat = state.category === 'All' || mod.category === state.category;
-        const matchesSearch = !q ||
-          mod.name.toLowerCase().includes(q) ||
-          mod.desc.toLowerCase().includes(q) ||
-          mod.category.toLowerCase().includes(q);
-        return matchesCat && matchesSearch;
+      dom.toolsGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('.tool-card');
+        if (card) openTool(card.dataset.id);
       });
 
-      sectionHeading.textContent = state.category === 'All' ? 'All Tools' : state.category;
-      toolCount.textContent = `${filtered.length} tool${filtered.length === 1 ? '' : 's'}`;
+      dom.toolSearch.addEventListener('input', (e) => {
+        state.query = e.target.value;
+        renderTools();
+      });
 
-      if (!filtered.length) {
-        toolsGrid.innerHTML = `<div class="empty-state">No tools found matching "<strong>${escapeHtml(state.query)}</strong>". Try a different keyword.</div>`;
-        return;
+      dom.searchClear.addEventListener('click', () => {
+        state.query = '';
+        dom.toolSearch.value = '';
+        renderTools();
+        dom.toolSearch.focus();
+      });
+
+      dom.btnBack.addEventListener('click', () => {
+        closeTool({ updateHash: true, navKey: 'hub', scrollTarget: document.getElementById('hub') });
+      });
+
+      dom.navLinks.addEventListener('click', (e) => {
+        const target = e.target.closest('a, button');
+        if (!target) return;
+        const navKey = target.dataset.nav;
+        if (!navKey) return;
+
+        if (navKey === 'privacy') {
+          setMenuOpen(false);
+          alert('MultiAssist runs 100% client-side in your browser. No data is stored on any external server.');
+          return;
+        }
+
+        e.preventDefault();
+        const sectionMap = {
+          home: document.getElementById('home'),
+          hub: document.getElementById('hub'),
+          about: document.getElementById('about')
+        };
+        closeTool({ updateHash: true, navKey, scrollTarget: sectionMap[navKey] });
+      });
+
+      document.querySelector('.brand').addEventListener('click', (e) => {
+        e.preventDefault();
+        closeTool({ updateHash: true, navKey: 'home', scrollTarget: document.getElementById('home') });
+      });
+
+      dom.mobileToggle.addEventListener('click', () => {
+        setMenuOpen(!dom.navLinks.classList.contains('open'));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.activeToolId) {
+          closeTool({ updateHash: true, navKey: 'hub' });
+        } else if (
+          e.key === '/' &&
+          !state.activeToolId &&
+          !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
+        ) {
+          e.preventDefault();
+          dom.toolSearch.focus();
+        }
+      });
+
+      window.addEventListener('hashchange', syncFromHash);
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
       }
 
-      toolsGrid.innerHTML = filtered.map(mod => `
-        <button type="button" class="tool-card" data-id="${escapeHtml(mod.id)}">
-          ${mod.isNew ? '<span class="badge-new">NEW</span>' : ''}
-          <div class="tool-icon">${escapeHtml(mod.icon)}</div>
-          <div class="tool-info">
-            <div class="tool-name">${escapeHtml(mod.name)}</div>
-            <div class="tool-desc">${escapeHtml(mod.desc)}</div>
-          </div>
-        </button>
-      `).join('');
-    }
-
-    function openToolById(id, updateHash = true) {
-      const mod = MODULES.find(item => item.id === id);
-      if (!mod) return;
-
-      homeView.style.display = 'none';
-      toolViewer.classList.add('active');
-      document.getElementById('activeToolTitle').textContent = mod.name;
-      document.getElementById('openStandaloneLink').href = mod.file;
-      toolFrame.src = mod.file;
-      navLinks.classList.remove('open');
-
-      if (updateHash) {
-        history.replaceState(null, '', `#tool=${encodeURIComponent(mod.id)}`);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function closeTool(updateHash = true) {
-      toolViewer.classList.remove('active');
-      toolFrame.src = '';
-      homeView.style.display = 'block';
-      navLinks.classList.remove('open');
-
-      if (updateHash && location.hash.startsWith('#tool=')) {
-        history.replaceState(null, '', '#hub');
-      }
-    }
-
-    function updateVisitorCounter() {
-      const countEl = document.getElementById('visitorCountValue');
-      const totalKey = 'multiassist_total_hits_v1';
-      const sessionKey = 'multiassist_session_seen_v1';
-
-      const totalHits = (Number(localStorage.getItem(totalKey)) || 0) + 1;
-      localStorage.setItem(totalKey, String(totalHits));
-
-      if (!sessionStorage.getItem(sessionKey)) {
-        sessionStorage.setItem(sessionKey, '1');
-      }
-
-      countEl.textContent = totalHits.toLocaleString('en-IN');
-    }
-
-    filterBar.addEventListener('click', (e) => {
-      const btn = e.target.closest('.filter-pill');
-      if (!btn || !btn.dataset.category) return;
-      state.category = btn.dataset.category;
+      // Init
       renderFilters();
       renderTools();
-    });
-
-    toolsGrid.addEventListener('click', (e) => {
-      const card = e.target.closest('.tool-card');
-      if (card && card.dataset.id) {
-        openToolById(card.dataset.id);
-      }
-    });
-
-    toolSearch.addEventListener('input', (e) => {
-      state.query = e.target.value;
-      renderTools();
-    });
-
-    searchClear.addEventListener('click', () => {
-      state.query = '';
-      toolSearch.value = '';
-      toolSearch.focus();
-      renderTools();
-    });
-
-    document.getElementById('btnBack').addEventListener('click', () => {
-      closeTool(true);
-      setActiveNav('navHub');
-    });
-
-    document.getElementById('brandLink').addEventListener('click', (e) => {
-      e.preventDefault();
-      closeTool(true);
-      setActiveNav('navHome');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    document.getElementById('navHome').addEventListener('click', (e) => {
-      e.preventDefault();
-      closeTool(true);
-      setActiveNav('navHome');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    document.getElementById('navHub').addEventListener('click', (e) => {
-      e.preventDefault();
-      closeTool(true);
-      setActiveNav('navHub');
-      document.getElementById('hub').scrollIntoView({ behavior: 'smooth' });
-    });
-
-    document.getElementById('navAbout').addEventListener('click', (e) => {
-      e.preventDefault();
-      closeTool(true);
-      setActiveNav('navAbout');
-      document.getElementById('about').scrollIntoView({ behavior: 'smooth' });
-    });
-
-    document.getElementById('navPrivacy').addEventListener('click', () => {
-      alert('MultiAssist runs 100% client-side in your browser. No data is stored on any external server.');
-    });
-
-    document.getElementById('mobileToggle').addEventListener('click', () => {
-      navLinks.classList.toggle('open');
-    });
-
-    window.addEventListener('hashchange', () => {
-      const match = location.hash.match(/^#tool=(.+)$/);
-      if (match) {
-        openToolById(decodeURIComponent(match[1]), false);
-      } else if (toolViewer.classList.contains('active')) {
-        closeTool(false);
-      }
-    });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
-      });
-    }
-
-    renderFilters();
-    renderTools();
-    updateVisitorCounter();
-
-    const initialMatch = location.hash.match(/^#tool=(.+)$/);
-    if (initialMatch) {
-      openToolById(decodeURIComponent(initialMatch[1]), false);
-    }
+      updateVisitorCounter();
+      syncFromHash();
+    })();
   </script>
 </body>
 </html>
