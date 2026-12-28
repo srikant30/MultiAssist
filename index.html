@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MultiAssist — Everything You Need, One Toolkit</title>
-  <meta name="description" content="Free, client-side HTML5 utilities, converters, OCR, PDF to Excel, PDF tools, Doc Redactor, Tax Calculator, FD Rate Calculator, and developer aids. Your data never leaves your browser." />
+  <title>MultiAssist – Free Client-Side HTML5 Utility Suite &amp; Offline PWA</title>
+  <meta name="description" content="Zero-backend HTML5 utility suite running 100% locally in your browser. Finance calculators, PDF tools, OCR, document redaction, converters, and dev labs." />
   <meta name="theme-color" content="#0d6efd" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="canonical" href="https://multiassist.vjpro.in/" />
+
+  <!-- Shared SEO, Schema & GTM Loader -->
+  <script src="/assets/seo.js" defer></script>
 
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -44,9 +48,7 @@
       padding: 0;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -339,9 +341,7 @@
       scrollbar-width: none;
     }
 
-    .filter-bar::-webkit-scrollbar {
-      display: none;
-    }
+    .filter-bar::-webkit-scrollbar { display: none; }
 
     .filter-pill {
       flex-shrink: 0;
@@ -427,6 +427,8 @@
       gap: 0.9rem;
       cursor: pointer;
       text-align: left;
+      text-decoration: none;
+      color: inherit;
       box-shadow: var(--shadow-sm);
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
@@ -558,9 +560,7 @@
       border-radius: 0 10px 10px 0;
     }
 
-    .about-highlight p {
-      margin: 0;
-    }
+    .about-highlight p { margin: 0; }
 
     .about-meta-grid {
       display: grid;
@@ -585,9 +585,7 @@
       padding: 0 1.5rem;
     }
 
-    .tool-viewer.active {
-      display: block;
-    }
+    .tool-viewer.active { display: block; }
 
     .viewer-bar {
       display: flex;
@@ -615,9 +613,7 @@
       cursor: pointer;
     }
 
-    .btn-back:hover {
-      background: #dbeafe;
-    }
+    .btn-back:hover { background: #dbeafe; }
 
     .viewer-frame {
       width: 100%;
@@ -678,13 +674,8 @@
     }
 
     @media (max-width: 1024px) {
-      .tools-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .about-meta-grid {
-        grid-template-columns: 1fr;
-      }
+      .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .about-meta-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 640px) {
@@ -701,25 +692,11 @@
         box-shadow: var(--shadow-md);
       }
 
-      .nav-links.open {
-        display: flex;
-      }
-
-      .mobile-toggle {
-        display: inline-flex;
-      }
-
-      .hero {
-        padding: 3rem 1rem 2.5rem;
-      }
-
-      .tools-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .about-card {
-        padding: 1.35rem;
-      }
+      .nav-links.open { display: flex; }
+      .mobile-toggle { display: inline-flex; }
+      .hero { padding: 3rem 1rem 2.5rem; }
+      .tools-grid { grid-template-columns: 1fr; }
+      .about-card { padding: 1.35rem; }
     }
   </style>
 </head>
@@ -986,14 +963,14 @@
         }
 
         dom.toolsGrid.innerHTML = filtered.map(mod => `
-          <button type="button" class="tool-card" data-id="${escapeHtml(mod.id)}">
+          <a class="tool-card" href="${escapeHtml(mod.file)}" data-id="${escapeHtml(mod.id)}">
             ${mod.isNew ? '<span class="badge-new">NEW</span>' : ''}
             <div class="tool-icon" aria-hidden="true">${escapeHtml(mod.icon)}</div>
             <div class="tool-info">
               <div class="tool-name">${escapeHtml(mod.name)}</div>
               <div class="tool-desc">${escapeHtml(mod.desc)}</div>
             </div>
-          </button>
+          </a>
         `).join('');
       }
 
@@ -1078,7 +1055,10 @@
 
       dom.toolsGrid.addEventListener('click', (e) => {
         const card = e.target.closest('.tool-card');
-        if (card) openTool(card.dataset.id);
+        if (!card) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        openTool(card.dataset.id);
       });
 
       dom.toolSearch.addEventListener('input', (e) => {
@@ -1141,12 +1121,6 @@
       });
 
       window.addEventListener('hashchange', syncFromHash);
-
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('sw.js').catch(() => {});
-        });
-      }
 
       // Init
       renderFilters();
