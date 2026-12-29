@@ -11,14 +11,6 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="canonical" href="https://multiassist.vjpro.in/" />
 
-  <!-- Non-blocking Google Fonts (breaks CSS -> .woff2 critical chain) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
-  </noscript>
-
   <!-- Shared SEO & Schema (deferred off critical path) -->
   <script src="/assets/seo.js" defer></script>
 
@@ -49,7 +41,7 @@
     html { scroll-behavior: smooth; }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
       line-height: 1.5;
@@ -869,6 +861,7 @@
     (() => {
       const LAST_UPDATE_ISO = '2026-12-29';
       const LAST_UPDATE_DISPLAY = '29-Dec-2026';
+      const GTM_ID = 'GTM-T4GFWQGQ';
 
       const CATEGORIES = [
         { id: 'All', label: 'All Tools', icon: '⊞' },
@@ -1074,6 +1067,24 @@
         }
       }
 
+      // Single-guarded, interaction-gated GTM loader (prevents duplicate gtm.js runs)
+      function loadGTMOnce() {
+        if (window.__MA_GTM_LOADED__ || navigator.doNotTrack === '1') return;
+        if (document.querySelector('script[src*="googletagmanager.com/gtm.js"]')) {
+          window.__MA_GTM_LOADED__ = true;
+          return;
+        }
+        window.__MA_GTM_LOADED__ = true;
+
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(GTM_ID)}`;
+        document.head.appendChild(script);
+      }
+
       // Event Listeners
       dom.filterBar.addEventListener('click', (e) => {
         const btn = e.target.closest('.filter-pill');
@@ -1159,19 +1170,25 @@
       renderLastUpdated();
       syncFromHash();
 
-      // Defer GTM & Service Worker registration until after load/idle
+      // Defer webfont & Service Worker to idle after load; gate GTM on interaction or late idle
+      const interactEvents = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+      const onFirstInteract = () => {
+        interactEvents.forEach((ev) => window.removeEventListener(ev, onFirstInteract, { capture: true }));
+        loadGTMOnce();
+      };
+      interactEvents.forEach((ev) => {
+        window.addEventListener(ev, onFirstInteract, { capture: true, once: true, passive: true });
+      });
+
       window.addEventListener('load', () => {
-        const runDeferred = () => {
-          (function(w, d, s, l, i) {
-            w[l] = w[l] || [];
-            w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-            const f = d.getElementsByTagName(s)[0];
-            const j = d.createElement(s);
-            const dl = l !== 'dataLayer' ? '&l=' + l : '';
-            j.async = true;
-            j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-            f.parentNode.insertBefore(j, f);
-          })(window, document, 'script', 'dataLayer', 'GTM-T4GFWQGQ');
+        const runShellDeferred = () => {
+          if (!document.querySelector('link[data-ma-font]')) {
+            const fontLink = document.createElement('link');
+            fontLink.rel = 'stylesheet';
+            fontLink.dataset.maFont = '1';
+            fontLink.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap';
+            document.head.appendChild(fontLink);
+          }
 
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1179,11 +1196,13 @@
         };
 
         if ('requestIdleCallback' in window) {
-          requestIdleCallback(runDeferred, { timeout: 2500 });
+          requestIdleCallback(runShellDeferred, { timeout: 2500 });
+          requestIdleCallback(loadGTMOnce, { timeout: 6000 });
         } else {
-          setTimeout(runDeferred, 1200);
+          setTimeout(runShellDeferred, 1200);
+          setTimeout(loadGTMOnce, 4500);
         }
-      });
+      }, { once: true });
     })();
   </script>
 </body>
