@@ -11,20 +11,16 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="canonical" href="https://multiassist.vjpro.in/" />
 
-  <!-- Shared SEO, Schema & GTM Loader -->
-  <script src="/assets/seo.js" defer></script>
-
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-T4GFWQGQ');</script>
-  <!-- End Google Tag Manager -->
-
+  <!-- Non-blocking Google Fonts (breaks CSS -> .woff2 critical chain) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  </noscript>
+
+  <!-- Shared SEO & Schema (deferred off critical path) -->
+  <script src="/assets/seo.js" defer></script>
 
   <style>
     :root {
@@ -724,11 +720,6 @@
   </style>
 </head>
 <body>
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T4GFWQGQ"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
-
   <header class="navbar">
     <div class="nav-container">
       <a href="#home" class="brand" data-nav="home">
@@ -867,7 +858,7 @@
         </div>
         <div class="last-updated" id="lastUpdatedBadge">
           <span>🗓 Last Update:</span>
-          <time id="lastUpdatedValue" datetime="2026-12-28">28-Dec-2026</time>
+          <time id="lastUpdatedValue" datetime="2026-12-29">29-Dec-2026</time>
         </div>
       </div>
       <p><strong>MultiAssist</strong> • Pure HTML5, CSS &amp; JavaScript • Privacy Disclaimer: All processing happens locally in your browser with zero external database storage.</p>
@@ -876,8 +867,8 @@
 
   <script>
     (() => {
-      const LAST_UPDATE_ISO = '2026-12-28';
-      const LAST_UPDATE_DISPLAY = '28-Dec-2026';
+      const LAST_UPDATE_ISO = '2026-12-29';
+      const LAST_UPDATE_DISPLAY = '29-Dec-2026';
 
       const CATEGORIES = [
         { id: 'All', label: 'All Tools', icon: '⊞' },
@@ -1167,6 +1158,32 @@
       updateVisitorCounter();
       renderLastUpdated();
       syncFromHash();
+
+      // Defer GTM & Service Worker registration until after load/idle
+      window.addEventListener('load', () => {
+        const runDeferred = () => {
+          (function(w, d, s, l, i) {
+            w[l] = w[l] || [];
+            w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+            const f = d.getElementsByTagName(s)[0];
+            const j = d.createElement(s);
+            const dl = l !== 'dataLayer' ? '&l=' + l : '';
+            j.async = true;
+            j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+            f.parentNode.insertBefore(j, f);
+          })(window, document, 'script', 'dataLayer', 'GTM-T4GFWQGQ');
+
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          }
+        };
+
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(runDeferred, { timeout: 2500 });
+        } else {
+          setTimeout(runDeferred, 1200);
+        }
+      });
     })();
   </script>
 </body>
