@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'multiassist-shell-v2026-12-29';
-const RUNTIME_CACHE = 'multiassist-tools-v2026-12-29';
+const SHELL_CACHE = 'multiassist-shell-v2026-12-30';
+const RUNTIME_CACHE = 'multiassist-tools-v2026-12-30';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, RUNTIME_CACHE]);
 
 const SHELL_ASSETS = [
