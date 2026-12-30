@@ -121,6 +121,9 @@
       border-radius: var(--radius-pill);
       cursor: pointer;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -739,6 +742,17 @@
       font-weight: 600;
     }
 
+    .footer-privacy-link {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-privacy-link:hover {
+      color: var(--primary-hover);
+    }
+
     @media (max-width: 1100px) {
       .tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
@@ -800,7 +814,7 @@
       <ul class="nav-links" id="navLinks">
         <li><a href="#home" class="active" data-nav="home">🏠 Home</a></li>
         <li><a href="#hub" data-nav="hub">⊞ Hub</a></li>
-        <li><button type="button" data-nav="privacy">🛡 Privacy</button></li>
+        <li><a href="privacy.html" data-nav="privacy">🛡 Privacy</a></li>
         <li><a href="#about" data-nav="about">👤 About Me</a></li>
       </ul>
     </div>
@@ -929,7 +943,11 @@
           <time id="lastUpdatedValue" datetime="2026-12-30">30-Dec-2026</time>
         </div>
       </div>
-      <p><strong>MultiAssist</strong> • Pure HTML5, CSS &amp; JavaScript • Privacy Disclaimer: All processing happens locally in your browser with zero external database storage.</p>
+      <p>
+        <strong>MultiAssist</strong> • Pure HTML5, CSS &amp; JavaScript •
+        <a class="footer-privacy-link" href="privacy.html">Privacy Policy</a> •
+        All processing happens locally in your browser with zero external database storage.
+      </p>
     </div>
   </footer>
 
@@ -1215,8 +1233,7 @@
 
         if (navKey === 'privacy') {
           setMenuOpen(false);
-          alert('MultiAssist runs 100% client-side in your browser. No data is stored on any external server.');
-          return;
+          return; // allow normal navigation to privacy.html
         }
 
         e.preventDefault();
