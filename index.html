@@ -11,6 +11,23 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="canonical" href="https://multiassist.vjpro.in/" />
 
+  <script>
+    // Guard against recursive iframe embedding of index.html
+    (() => {
+      if (window.self !== window.top) {
+        try {
+          const topUrl = new URL(window.top.location.href);
+          if (topUrl.origin === window.location.origin && topUrl.pathname === window.location.pathname) {
+            window.top.location.replace(window.location.href.split('#')[0]);
+          }
+        } catch {
+          // Cross-origin frame: stop further execution inside nested shell
+        }
+        document.documentElement.dataset.framed = '1';
+      }
+    })();
+  </script>
+
   <style>
     :root {
       --primary: #1a73e8;
@@ -28,6 +45,22 @@
       --radius-lg: 16px;
       --radius-pill: 9999px;
       --nav-height: 68px;
+    }
+
+    html[data-framed="1"] body > :not(#framedNotice) {
+      display: none !important;
+    }
+
+    #framedNotice {
+      display: none;
+      padding: 1.5rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+      background: #f8fafd;
+    }
+
+    html[data-framed="1"] #framedNotice {
+      display: block;
     }
 
     *, *::before, *::after {
@@ -802,6 +835,10 @@
   </style>
 </head>
 <body>
+  <div id="framedNotice">
+    MultiAssist Hub cannot be nested inside itself. <a href="https://multiassist.vjpro.in/" target="_top" rel="noopener">Open MultiAssist</a>.
+  </div>
+
   <header class="navbar">
     <div class="nav-container">
       <a href="#home" class="brand" data-nav="home">
@@ -928,7 +965,13 @@
       <strong id="activeToolTitle">Tool</strong>
       <a id="openStandaloneLink" class="viewer-standalone" href="#" target="_blank" rel="noopener">Open Full Tab ↗</a>
     </div>
-    <iframe id="toolFrame" class="viewer-frame" title="Active MultiAssist Tool" loading="lazy"></iframe>
+    <iframe
+      id="toolFrame"
+      class="viewer-frame"
+      title="Active MultiAssist Tool"
+      loading="lazy"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups"
+    ></iframe>
   </section>
 
   <footer>
@@ -940,7 +983,7 @@
         </div>
         <div class="last-updated" id="lastUpdatedBadge">
           <span>🗓 Last Update:</span>
-          <time id="lastUpdatedValue" datetime="2026-12-30">30-Dec-2026</time>
+          <time id="lastUpdatedValue" datetime="2026-12-31">31-Dec-2026</time>
         </div>
       </div>
       <p>
@@ -953,9 +996,12 @@
 
   <script>
     (() => {
-      const LAST_UPDATE_ISO = '2026-12-30';
-      const LAST_UPDATE_DISPLAY = '30-Dec-2026';
+      if (window.self !== window.top) return;
+
+      const LAST_UPDATE_ISO = '2026-12-31';
+      const LAST_UPDATE_DISPLAY = '31-Dec-2026';
       const GTM_ID = 'GTM-T4GFWQGQ';
+      const SELF_FILES = new Set(['', 'index.html', './', './index.html', '/index.html']);
 
       const CATEGORIES = [
         { id: 'All', label: 'All Tools', icon: '⊞' },
@@ -1012,6 +1058,15 @@
         query: '',
         activeToolId: null
       };
+
+      function isSafeModuleFile(file) {
+        if (typeof file !== 'string') return false;
+        const normalized = file.trim().toLowerCase();
+        if (SELF_FILES.has(normalized) || normalized.includes('..') || normalized.includes('://')) {
+          return false;
+        }
+        return /^[a-z0-9_-]+\.html$/i.test(file.trim());
+      }
 
       function escapeHtml(value) {
         return String(value)
@@ -1087,7 +1142,10 @@
 
       function openTool(id, { updateHash = true } = {}) {
         const mod = MODULE_MAP.get(id);
-        if (!mod) return;
+        if (!mod || !isSafeModuleFile(mod.file)) {
+          closeTool({ updateHash: true, navKey: 'hub' });
+          return;
+        }
 
         state.activeToolId = mod.id;
         dom.homeView.style.display = 'none';
@@ -1096,8 +1154,9 @@
         dom.openStandaloneLink.href = mod.file;
         dom.toolFrame.style.height = '';
 
-        if (dom.toolFrame.getAttribute('src') !== mod.file) {
-          dom.toolFrame.src = mod.file;
+        const targetSrc = `./${mod.file}`;
+        if (dom.toolFrame.getAttribute('src') !== targetSrc) {
+          dom.toolFrame.src = targetSrc;
         }
 
         setMenuOpen(false);
@@ -1117,6 +1176,7 @@
 
         state.activeToolId = null;
         dom.toolViewer.classList.remove('active');
+        dom.toolFrame.src = 'about:blank';
         dom.toolFrame.removeAttribute('src');
         dom.toolFrame.style.height = '';
         dom.homeView.style.display = 'block';
@@ -1155,9 +1215,14 @@
       }
 
       function syncFromHash() {
-        const match = location.hash.match(/^#tool=(.+)$/);
+        const match = location.hash.match(/^#tool=([^&]+)$/);
         if (match) {
-          openTool(decodeURIComponent(match[1]), { updateHash: false });
+          const toolId = decodeURIComponent(match[1]);
+          if (MODULE_MAP.has(toolId)) {
+            openTool(toolId, { updateHash: false });
+          } else {
+            closeTool({ updateHash: true, navKey: 'hub' });
+          }
         } else if (state.activeToolId) {
           closeTool({ updateHash: false, navKey: 'hub' });
         }
@@ -1166,6 +1231,7 @@
       // Optional same-origin iframe auto-height message from embedded modules
       window.addEventListener('message', (event) => {
         if (event.origin !== window.location.origin) return;
+        if (event.source !== dom.toolFrame.contentWindow) return;
         const data = event.data;
         if (!data || data.type !== 'multiassist:frameHeight' || !state.activeToolId) return;
         const desired = Number(data.height);
@@ -1233,7 +1299,7 @@
 
         if (navKey === 'privacy') {
           setMenuOpen(false);
-          return; // allow normal navigation to privacy.html
+          return;
         }
 
         e.preventDefault();
@@ -1276,7 +1342,6 @@
       renderLastUpdated();
       syncFromHash();
 
-      // Defer webfont & Service Worker to idle after load; gate GTM on interaction or late idle
       const interactEvents = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
       const onFirstInteract = () => {
         interactEvents.forEach((ev) => window.removeEventListener(ev, onFirstInteract, { capture: true }));
