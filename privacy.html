@@ -57,7 +57,7 @@
   <main class="container">
     <a class="back" href="./index.html">← Back to MultiAssist</a>
     <h1>Privacy Policy</h1>
-    <p class="meta"><strong>App:</strong> MultiAssist (Web &amp; Android TWA) &bull; <strong>Last Updated:</strong> 30-Dec-2026</p>
+    <p class="meta"><strong>App:</strong> MultiAssist (Web &amp; Android TWA) &bull; <strong>Last Updated:</strong> 02-Jan-2027</p>
 
     <div class="note">
       <strong>Summary:</strong> MultiAssist is built on a client-side, zero-backend architecture. Files, calculations, text, and images you process inside the tools stay locally on your device and are not uploaded to a MultiAssist database.
@@ -74,12 +74,15 @@
     <ul>
       <li><strong>No User Accounts or Backend Database:</strong> MultiAssist does not require registration, login, or submission of personal details to use its utilities.</li>
       <li><strong>Local File &amp; Input Processing:</strong> All tools—including OCR, PDF Toolkit, PDF to Excel, Doc Redactor, ImgTools, Tax Calculator, FD Rate Calculator, FX &amp; Metric Converter, MoneySplit, Loan Simulator, Data Cleansing, Password Generator, QR Code Generator, Date Diff Calculator, Time Zone Converter, Regex Lab, and Payload Diff—process data directly in your browser.</li>
-      <li><strong>Local Storage &amp; Offline Caching:</strong> Certain features store preferences, trip profiles/expenses (such as in MoneySplit), and a local visit counter in your browser's <code>localStorage</code> / <code>sessionStorage</code>, and cache app shell files via a Service Worker for offline use. You can clear this data anytime through your browser or Android app settings.</li>
+      <li><strong>Local Storage &amp; Offline Caching:</strong> Some features save data in your browser's <code>localStorage</code> / <code>sessionStorage</code>. This includes preferences, a local visit counter, MoneySplit trip profiles and expenses, and everything you enter in the Tax Calculator (salary, deductions, investments, capital gains and notes). It is not encrypted and remains after you close the page, so anyone using the same browser profile may see it. A Service Worker also caches app files for offline use. The Tax Calculator's <strong>Reset</strong> button, or clearing site or app storage, removes this data.</li>
     </ul>
 
     <h2>3. Analytics &amp; Third-Party Services</h2>
     <ul>
-      <li><strong>Google Tag Manager / Google Analytics (GA4):</strong> MultiAssist uses Google Tag Manager (<code>GTM-T4GFWQGQ</code>) to load Google Analytics for aggregated, non-content usage metrics (such as page views and device/browser types). Analytics loading respects the browser's <code>Do Not Track</code> signal.</li>
+      <li><strong>Google Tag Manager / Google Analytics:</strong> MultiAssist uses Google Tag Manager (<code>GTM-T4GFWQGQ</code>) to load analytics for usage metrics such as page views and device or browser type. It loads on the home page, this policy page, Data Cleansing, MoneySplit, Converter, Date Diff, Doc Redactor, FD Rate Calculator, ImgTools and Loan Simulator. The browser's <code>Do Not Track</code> signal is honoured on the home page only.</li>
+      <li><strong>Exchange Rates:</strong> The Converter requests live rates from <code>open.er-api.com</code>. The request includes the selected base currency and standard network metadata, not the amount you enter.</li>
+      <li><strong>Code Libraries:</strong> Some tools download libraries or supporting files from content delivery networks (cdnjs, jsDelivr, SheetJS), which receive standard network metadata.</li>
+      <li><strong>Sharing:</strong> If you choose to share through WhatsApp, the shared text is passed to WhatsApp and handled under its privacy policy.</li>
       <li><strong>Google Fonts &amp; Hosting:</strong> The site is hosted on GitHub Pages and may request web fonts from Google Fonts. These providers process standard network metadata (such as IP address and user agent) according to their respective privacy policies.</li>
       <li><strong>No Sale of Personal Data:</strong> MultiAssist does not sell, rent, or trade user data to advertisers or data brokers.</li>
     </ul>
@@ -97,7 +100,7 @@
     <h2>6. Your Controls &amp; Choices</h2>
     <ul>
       <li>Clear app/site storage in your browser or Android settings to remove locally saved entries and cached files.</li>
-      <li>Enable <strong>Do Not Track</strong> or use content blockers if you prefer to disable analytics scripts.</li>
+      <li>Use a content blocker to block analytics on all pages.</li>
     </ul>
 
     <h2>7. Changes to This Policy</h2>
