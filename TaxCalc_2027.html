@@ -174,6 +174,7 @@
     <div class="actions no-print">
       <button type="button" class="primary" onclick="exportExcel()">EXPORT EXCEL (.XLSX)</button>
       <button type="button" onclick="window.print()">SAVE PDF</button>
+      <button type="button" class="danger" id="resetBtn" onclick="resetAll()">RESET</button>
     </div>
   </div>
 
@@ -184,6 +185,7 @@
     const MONTHS = ['APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC','JAN','FEB','MAR'];
 
     const SETUP_FIELDS = [
+      { key: 'age', label: 'AGE OF TAXPAYER', type: 'lov', options: ['<60', '60-79', '80+'], value: '<60' },
       { key: 'metro', label: 'METRO / NON-METRO (M OR N)', type: 'lov', options: ['N', 'M'], value: 'N' },
       { key: 'pfPct', label: 'PF AS A PERCENTAGE OF SALARY', type: 'number', value: 0.12, step: '0.01' },
       { key: 'pfLimit', label: 'PF LIMIT (₹, 0 FOR NO CAP)', type: 'number', value: 0, step: '100' },
@@ -318,7 +320,8 @@
       { id: 'ws_nsc', name: 'NSC ACCRUED INT', cols: [
         { label: 'CERTIFICATE / SERIES', type: 'text' },
         { label: 'PURCHASE DATE', type: 'date' },
-        { label: 'AMOUNT', type: 'number' }
+        { label: 'AMOUNT', type: 'number' },
+        { label: 'RATE % (BLANK = 7.7)', type: 'number' }
       ]},
       { id: 'ws_div', name: 'DIVIDENDS', cols: [
         { label: 'DATE', type: 'date' },
@@ -327,24 +330,15 @@
         { label: 'TDS', type: 'number' }
       ]},
       { id: 'ws_cgeq', name: 'CAPITAL GAINS - EQUITY', cols: [
-        { label: 'SCRIP / MF NAME', type: 'text' },
-        { label: 'QTY', type: 'number' },
-        { label: 'BUY DATE', type: 'date' },
-        { label: 'SELL DATE', type: 'date' },
-        { label: 'AMOUNT', type: 'number' }
-      ]},
+        { label: 'SCRIP / MF NAME', type: 'text' }, { label: 'QTY', type: 'number' },
+        { label: 'BUY DATE', type: 'date' }, { label: 'SELL DATE', type: 'date' }, { label: 'GAIN (- FOR LOSS)', type: 'number' } ]},
       { id: 'ws_cgfeq', name: 'CAP GAINS - FOREIGN EQ', cols: [
-        { label: 'SCRIP / MF NAME', type: 'text' },
-        { label: 'BUY DATE', type: 'date' },
-        { label: 'SELL DATE', type: 'date' },
-        { label: 'AMOUNT', type: 'number' }
-      ]},
+        { label: 'SCRIP / MF NAME', type: 'text' }, { label: 'BUY DATE', type: 'date' },
+        { label: 'SELL DATE', type: 'date' }, { label: 'GAIN (- FOR LOSS)', type: 'number' } ]},
       { id: 'ws_cgpd', name: 'CAP GAINS - PROPERTY&DEBT', cols: [
-        { label: 'PROPERTY DETAILS', type: 'text' },
-        { label: 'BUY DATE', type: 'date' },
-        { label: 'SELL DATE', type: 'date' },
-        { label: 'AMOUNT', type: 'number' }
-      ]},
+        { label: 'DETAILS', type: 'text' }, { label: 'BUY DATE', type: 'date' }, { label: 'SELL DATE', type: 'date' },
+        { label: 'GAIN (- FOR LOSS)', type: 'number' }, { label: 'TYPE: P=PROPERTY, D=DEBT MF, O=OTHER', type: 'text' },
+        { label: 'COST (PROPERTY, FOR INDEXATION)', type: 'number' } ]},
       { id: 'ws_bank', name: 'BANK INT, TAX PAID', cols: [
         { label: 'DATE', type: 'date' },
         { label: 'BANK / DETAILS', type: 'text' },
@@ -379,6 +373,21 @@
       )
     };
 
+    state.worksheets.ws_cii = [['2001-02', '01-04-2001', 100], ['2002-03', '01-04-2002', 105], ['2003-04', '01-04-2003', 109], ['2004-05', '01-04-2004', 113], ['2005-06', '01-04-2005', 117], ['2006-07', '01-04-2006', 122], ['2007-08', '01-04-2007', 129], ['2008-09', '01-04-2008', 137], ['2009-10', '01-04-2009', 148], ['2010-11', '01-04-2010', 167], ['2011-12', '01-04-2011', 184], ['2012-13', '01-04-2012', 200], ['2013-14', '01-04-2013', 220], ['2014-15', '01-04-2014', 240], ['2015-16', '01-04-2015', 254], ['2016-17', '01-04-2016', 264], ['2017-18', '01-04-2017', 272], ['2018-19', '01-04-2018', 280], ['2019-20', '01-04-2019', 289], ['2020-21', '01-04-2020', 301], ['2021-22', '01-04-2021', 317], ['2022-23', '01-04-2022', 331], ['2023-24', '01-04-2023', 348], ['2024-25', '01-04-2024', 363], ['2025-26', '01-04-2025', 376], ['2026-27', '01-04-2026', '']];
+
+    const STORE = 'taxcalc2027';
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE));
+      if (saved) ['setup', 'earnings', 'deductions', 'dualSections', 'singleSections', 'worksheets']
+        .forEach(k => { if (saved[k]) state[k] = Array.isArray(saved[k]) ? saved[k] : { ...state[k], ...saved[k] }; });
+    } catch (e) {}
+    const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
+    function resetAll() {
+      const b = document.getElementById('resetBtn');
+      if (b.dataset.sure) { try { localStorage.removeItem(STORE); } catch (e) {} location.reload(); }
+      b.dataset.sure = 1; b.textContent = 'CLICK AGAIN TO ERASE';
+    }
+
     const TABS = [
       { id: 'setup_params', label: 'SETUP PARAMETERS' },
       { id: 'earnings_deductions', label: 'EARNINGS & DEDUCTIONS (12M)' },
@@ -394,6 +403,7 @@
 
     const sum = arr => arr.reduce((a, b) => a + (Number(b) || 0), 0);
     const fmt = n => Math.round(Number(n) || 0).toLocaleString('en-IN');
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
     function calcSlabTaxNew(income) {
       let tax = 0;
@@ -417,10 +427,11 @@
     }
 
     function calcSlabTaxOld(income) {
+      const exempt = { '60-79': 300000, '80+': 500000 }[state.setup.age] || 250000;
       let tax = 0;
       const slabs = [
-        [250000, 0.00],
-        [250000, 0.05],
+        [exempt, 0.00],
+        [500000 - exempt, 0.05],
         [500000, 0.20],
         [Infinity, 0.30]
       ];
@@ -434,39 +445,192 @@
       return tax;
     }
 
+    const num = v => Number(v) || 0;
+    const inFY = d => d >= '2026-04-01' && d <= '2027-03-31';
+    const isLong = (buy, sell, months) => { const d = new Date(buy); d.setMonth(d.getMonth() + months); return new Date(sell) > d; };
+    const fyOf = d => { const y = +d.slice(0, 4) - (+d.slice(5, 7) < 4 ? 1 : 0); return `${y}-${String((y + 1) % 100).padStart(2, '0')}`; };
+
+    function capitalGains() {
+      const g = { st20: 0, stSlab: 0, lt112a: 0, lt: 0, indexSaving: 0 };
+      const w = state.worksheets;
+      w.ws_cgeq.forEach(([, , buy, sell, amt]) => {
+        if (buy && inFY(sell)) g[isLong(buy, sell, 12) ? 'lt112a' : 'st20'] += num(amt);
+      });
+      w.ws_cgfeq.forEach(([, buy, sell, amt]) => {
+        if (buy && inFY(sell)) g[isLong(buy, sell, 24) ? 'lt' : 'stSlab'] += num(amt);
+      });
+      w.ws_cgpd.forEach(([, buy, sell, amt, type, cost]) => {
+        if (!buy || !inFY(sell)) return;
+        const kind = String(type || 'O').toUpperCase();
+        if ((kind === 'D' && buy >= '2023-04-01') || !isLong(buy, sell, 24)) { g.stSlab += num(amt); return; }
+        g.lt += num(amt);
+        if (kind === 'P' && buy < '2024-07-23' && num(cost) && num(amt) > 0) {
+          const cii = fy => num((w.ws_cii.find(r => r[0] === fy) || [])[2]);
+          const then = cii(fyOf(buy < '2001-04-01' ? '2001-04-01' : buy)), now = cii(fyOf(sell));
+          if (then && now) {
+            const indexed = Math.max(num(amt) - num(cost) * (now / then - 1), 0);
+            g.indexSaving += Math.max(num(amt) * 0.125 - indexed * 0.20, 0); // 12.5% or 20% indexed, whichever is lower
+          }
+        }
+      });
+      // Loss set-off: short-term loss against any gain, long-term loss only against long-term gains
+      let ltNet = g.lt112a + g.lt;
+      if (ltNet < 0) { g.lt112a = g.lt = 0; }
+      else if (g.lt112a < 0) { g.lt += g.lt112a; g.lt112a = 0; }
+      else if (g.lt < 0) { g.lt112a += g.lt; g.lt = 0; }
+      let loss = 0;
+      ['st20', 'stSlab'].forEach(k => { if (g[k] < 0) { loss -= g[k]; g[k] = 0; } });
+      ['stSlab', 'st20', 'lt', 'lt112a'].forEach(k => { const u = Math.min(loss, g[k]); g[k] -= u; loss -= u; });
+      return g;
+    }
+
+    function nscInterest() {
+      let interest = 0, reinvested = 0;
+      state.worksheets.ws_nsc.forEach(([, date, amt, rate]) => {
+        if (!date) return;
+        const k = 2026 + (date.slice(5) >= '04-01' ? 0 : 1) - +date.slice(0, 4); // anniversary falling in FY 2026-27
+        if (k < 1 || k > 5) return;
+        const r = (num(rate) || 7.7) / 100, i = num(amt) * Math.pow(1 + r, k - 1) * r;
+        interest += i;
+        if (k < 5) reinvested += i;
+      });
+      return { interest, reinvested };
+    }
+
+    function calcSurcharge(total, cappedIncome, ordTax, cappedTax, baseAt, maxRate) {
+      const rateFor = v => Math.min(v > 50000000 ? 0.37 : v > 20000000 ? 0.25 : v > 10000000 ? 0.15 : v > 5000000 ? 0.10 : 0, maxRate);
+      const rate = rateFor(total);
+      if (!rate) return 0;
+      const ordRate = Math.max(rateFor(total - cappedIncome), Math.min(rate, 0.15));
+      const sur = ordTax * ordRate + cappedTax * Math.min(rate, 0.15);
+      const limit = [50000000, 20000000, 10000000, 5000000].find(l => total > l);
+      const cap = baseAt(limit) * (1 + rateFor(limit)) + (total - limit);
+      return Math.max(Math.min(ordTax + cappedTax + sur, cap) - ordTax - cappedTax, 0);
+    }
+
     function computeTaxSummary() {
-      const grossSalary = sum(state.earnings.map(r => sum(r.m)));
+      const S = state.setup, yes = k => S[k] === 'Y', w = state.worksheets;
+      const monthly = i => sum(state.earnings.filter(r => r.pf === 'Y').map(r => r.m[i]));
+      const byLabel = (rows, names) => sum(rows.filter(r => names.includes(r.label.trim())).map(r => sum(r.m)));
+      const colSum = (ws, i) => sum(w[ws].map(r => r[i]));
+      const perqs = colSum('ws_perq', 1);
+      const familyPension = yes('familyPension') ? byLabel(state.earnings, ['FAMILY PENSION']) : 0;
+      const grossSalary = sum(state.earnings.map(r => sum(r.m))) + perqs;
+      const salaryOnly = grossSalary - familyPension;
       const profTax = sum(state.deductions.filter(r => r.label.includes('PROF')).map(r => sum(r.m)));
-      const taxPaidSalary = sum(state.deductions.filter(r => r.label.trim() === 'IT').map(r => sum(r.m)));
+      const tds = colSum('ws_div', 3) + colSum('ws_bank', 3);
+      const taxPaidSalary = byLabel(state.deductions, ['IT']) + tds;
+      const rent = byLabel(state.deductions, ['RENT']);
+      const basicDA = byLabel(state.earnings, ['BASIC', 'DA']);
+      const hra = byLabel(state.earnings, ['HRA']);
 
-      const exempLim = sum(state.dualSections.exemptions.map(r => r.limited));
-      const otherIncLim = sum(state.dualSections.other_income.map(r => r.limited));
-      const viaLim = sum(state.dualSections.deductions_via.map(r => r.limited));
-      const c80Lim = sum(state.dualSections.deductions_80c.map(r => r.limited));
+      // PF / VPF from setup (VPF value is a % in mode P, a monthly amount in mode F)
+      let pfYear = 0, pfTaxableInt = 0, over = 0;
+      MONTHS.forEach((_, i) => {
+        const base = monthly(i);
+        let pf = base * num(S.pfPct);
+        if (num(S.pfLimit)) pf = Math.min(pf, num(S.pfLimit));
+        const vpf = !base ? 0 : S.vpfMode === 'F' ? num(S.vpfPct) : base * num(S.vpfPct) / 100;
+        const before = pfYear;
+        pfYear += pf + vpf;
+        over += Math.max(pfYear - 250000, 0) - Math.max(before - 250000, 0);
+        pfTaxableInt += over * num(S.pfIntRate) / 12;
+      });
 
-      const oldStdDed = Math.min(grossSalary, 50000);
-      const newStdDed = Math.min(grossSalary, 75000);
+      const ex = state.dualSections.exemptions.map(r => num(r.limited));
+      if (!ex[0] && hra && rent) ex[0] = Math.max(Math.min(hra, rent - basicDA * 0.1, basicDA * (S.metro === 'M' ? 0.5 : 0.4)), 0);
+      const oi = state.dualSections.other_income.map(r => num(r.limited));
+      const sbInt = colSum('ws_bank', 4) || oi[0];
+      const fdInt = colSum('ws_bank', 2) || oi[1];
+      const dividends = colSum('ws_div', 2) || oi[2];
+      const nsc = nscInterest();
+      const cg = capitalGains();
+      const vdaIncome = Math.max(oi[5], 0);
+      const otherIncLim = sbInt + fdInt + dividends + oi[3] + oi[4] + nsc.interest + pfTaxableInt + cg.stSlab;
 
-      const oldGrossAfterEx = Math.max(grossSalary - oldStdDed - profTax - exempLim, 0);
-      const newGrossAfterEx = Math.max(grossSalary - newStdDed - exempLim, 0);
+      const [hpRent, muni, intLet, intSelf] = state.singleSections.house_property.map(r => num(r.val));
+      const nav = hpRent - muni;
+      const letOut = nav - Math.max(nav, 0) * 0.3 - intLet;
+      const oldHP = Math.max(letOut - Math.min(intSelf, 200000), -200000);
+      const newHP = Math.max(letOut, 0);
 
-      const oldNetTaxable = Math.round(Math.max(oldGrossAfterEx + otherIncLim - viaLim - c80Lim, 0) / 10) * 10;
-      const newNetTaxable = Math.round(Math.max(newGrossAfterEx + otherIncLim, 0));
+      const c80 = state.dualSections.deductions_80c.map(r => num(r.limited));
+      if (!c80[3]) c80[3] = pfYear;
+      c80[2] += nsc.reinvested;
+      const nps1b = Math.min(c80[0], 50000);
+      const nps1 = Math.min(c80[0] - nps1b, basicDA * 0.1);
+      const oldNps = Math.min(c80[7], basicDA * (yes('govtEmp') ? 0.14 : 0.10));
+      const newNps = Math.min(c80[7], basicDA * 0.14);
+      const c80Lim = Math.min(nps1 + sum(c80.slice(1, 7)) + c80[8], 150000) + nps1b + oldNps;
 
-      const oldTaxIncome = calcSlabTaxOld(oldNetTaxable);
-      const newTaxIncome = calcSlabTaxNew(newNetTaxable);
+      const exempLim = sum(ex);
+      const newExempLim = ex[2];
+      const fpOld = Math.min(familyPension / 3, 15000), fpNew = Math.min(familyPension / 3, 25000);
+      const oldStdDed = Math.min(salaryOnly, 50000);
+      const newStdDed = Math.min(salaryOnly, 75000);
+      const oldGTI = Math.max(Math.max(grossSalary - oldStdDed - fpOld - profTax - exempLim, 0) + oldHP + otherIncLim, 0);
+      const newGTI = Math.max(grossSalary - newStdDed - fpNew - newExempLim, 0) + newHP + otherIncLim;
 
-      const oldRelief87A = oldNetTaxable <= 500000 ? Math.min(oldTaxIncome, 12500) : 0;
-      const newRelief87A = newNetTaxable <= 1200000 ? Math.min(newTaxIncome, 60000) : 0;
+      // Chapter VI-A statutory limits; "limited" is calculated here
+      const via = state.dualSections.deductions_via;
+      const claim = via.map(r => num(r.produced) || num(r.limited));
+      const senior = S.age !== '<60';
+      const ati = Math.max(oldGTI - c80Lim, 0);
+      const gg = hra ? 0 : Math.max(Math.min(rent - ati * 0.1, 60000, ati * 0.25), 0);
+      const allowed = [
+        Math.min(claim[0], yes('srSelf') ? 50000 : 25000),
+        Math.min(claim[1], yes('srParent') ? 50000 : 25000),
+        claim[2] ? (yes('depDisability') ? 125000 : 75000) : 0,
+        Math.min(claim[3], yes('sr80DDB') ? 100000 : 40000),
+        claim[4],
+        yes('ev80EEB') ? Math.min(claim[5], 150000) : 0,
+        0, // 80G comes from the donations tab
+        Math.min(claim[7], gg),
+        senior ? Math.min(sbInt + fdInt, 50000) : Math.min(sbInt, 10000),
+        yes('severeDisability') ? 125000 : yes('selfDisability') ? 75000 : 0,
+        claim[10]
+      ];
+      via.forEach((r, i) => r.limited = Math.round(allowed[i]));
+      const viaLim = Math.min(sum(allowed), ati);
 
-      const oldAfter87A = Math.max(oldTaxIncome - oldRelief87A, 0);
-      const newAfter87A = Math.max(newTaxIncome - newRelief87A, 0);
+      const don = state.singleSections.donations_80g.map(r => num(r.val));
+      let room = Math.max(ati - viaLim, 0) * 0.10;
+      const full = Math.min(don[3], room);
+      room -= full;
+      const don80g = Math.min(don[0] * 0.5 + don[1] + full + Math.min(don[2], room) * 0.5, Math.max(ati - viaLim, 0));
 
-      const oldCess = oldAfter87A * 0.04;
-      const newCess = newAfter87A * 0.04;
+      const round10 = n => Math.round(n / 10) * 10;
+      const lt112a = Math.max(cg.lt112a, 0);
 
-      const oldTotalLiab = oldAfter87A + oldCess;
-      const newTotalLiab = newAfter87A + newCess;
+      function regime(isNew) {
+        const slab = isNew ? calcSlabTaxNew : calcSlabTaxOld;
+        const basic = isNew ? 400000 : ({ '60-79': 300000, '80+': 500000 }[S.age] || 250000);
+        const slabIncome = round10(Math.max(isNew ? newGTI - newNps : oldGTI - viaLim - c80Lim - don80g, 0));
+        let short = Math.max(basic - slabIncome, 0); // unused basic exemption reduces gains
+        const use = v => { const u = Math.min(v, short); short -= u; return v - u; };
+        const st = use(cg.st20), lt = use(cg.lt), ltEq = Math.max(use(lt112a) - 125000, 0);
+        const total = slabIncome + cg.st20 + cg.lt + lt112a + vdaIncome;
+        const taxIncome = slab(slabIncome);
+        const stTax = st * 0.20, ltTax = Math.max(lt * 0.125 - cg.indexSaving, 0) + ltEq * 0.125, vdaTax = vdaIncome * 0.30;
+        const rebatable = isNew ? taxIncome : taxIncome + stTax + ltTax - ltEq * 0.125;
+        const relief = isNew
+          ? (total <= 1200000 ? Math.min(taxIncome, 60000) : Math.max(taxIncome - (total - 1200000), 0))
+          : (total <= 500000 ? Math.min(rebatable, 12500) : 0);
+        const after = taxIncome + stTax + ltTax + vdaTax - relief;
+        const divIn = Math.min(dividends, slabIncome);
+        const divTax = slabIncome ? Math.max(taxIncome - relief, 0) * divIn / slabIncome : 0;
+        const cappedTax = Math.min(stTax + ltTax + divTax, after);
+        const gains = cg.st20 + cg.lt + lt112a;
+        const surcharge = calcSurcharge(total, gains + divIn, after - cappedTax, cappedTax,
+          l => slab(Math.max(l - gains - vdaIncome, 0)) + stTax + ltTax + vdaTax, isNew ? 0.25 : 0.37);
+        const cess = (after + surcharge) * 0.04;
+        return { net: total, taxIncome, stTax, ltTax, vdaTax, relief, after, surcharge, cess, liab: round10(after + surcharge + cess) };
+      }
+      const O = regime(false), N = regime(true);
+      const oldNetTaxable = O.net, newNetTaxable = N.net, oldTaxIncome = O.taxIncome, newTaxIncome = N.taxIncome;
+      const oldRelief87A = O.relief, newRelief87A = N.relief, oldAfter87A = O.after, newAfter87A = N.after;
+      const oldSurcharge = O.surcharge, newSurcharge = N.surcharge, oldCess = O.cess, newCess = N.cess;
+      const oldTotalLiab = O.liab, newTotalLiab = N.liab;
 
       const oldDue = oldTotalLiab - taxPaidSalary;
       const newDue = newTotalLiab - taxPaidSalary;
@@ -483,10 +647,10 @@
       const newDisplayDue = newDue > 0 && remMonths > 1 ? newDue / remMonths : newDue;
 
       return {
-        grossSalary, oldStdDed, newStdDed, profTax, exempLim, otherIncLim, viaLim, c80Lim,
+        grossSalary, oldStdDed, newStdDed, profTax, exempLim, newExempLim, otherIncLim, oldHP, newHP, newNps, don80g, vdaIncome, O, N, perqs, viaLim, c80Lim,
         oldNetTaxable, newNetTaxable, oldTaxIncome, newTaxIncome,
         oldRelief87A, newRelief87A, oldAfter87A, newAfter87A,
-        oldCess, newCess, oldTotalLiab, newTotalLiab, taxPaidSalary, oldDue, newDue,
+        oldSurcharge, newSurcharge, oldCess, newCess, oldTotalLiab, newTotalLiab, taxPaidSalary, oldDue, newDue,
         oldLabel, newLabel, oldDisplayDue, newDisplayDue
       };
     }
@@ -545,19 +709,22 @@
             <tr><td>GROSS SALARY</td><td class="num">${fmt(t.grossSalary)}</td><td class="num">${fmt(t.grossSalary)}</td></tr>
             <tr><td>STANDARD DEDUCTION</td><td class="num">${fmt(t.oldStdDed)}</td><td class="num">${fmt(t.newStdDed)}</td></tr>
             <tr><td>PROFESSION TAX</td><td class="num">${fmt(t.profTax)}</td><td class="num">0</td></tr>
-            <tr><td>EXEMPTIONS U/S 10 &amp; 17</td><td class="num">${fmt(t.exempLim)}</td><td class="num">${fmt(t.exempLim)}</td></tr>
+            <tr><td>EXEMPTIONS U/S 10 &amp; 17</td><td class="num">${fmt(t.exempLim)}</td><td class="num">${fmt(t.newExempLim)}</td></tr>
             <tr><td>OTHER INCOME</td><td class="num">${fmt(t.otherIncLim)}</td><td class="num">${fmt(t.otherIncLim)}</td></tr>
+            <tr><td>HOUSE PROPERTY</td><td class="num">${fmt(t.oldHP)}</td><td class="num">${fmt(t.newHP)}</td></tr>
+            <tr><td>DIGITAL ASSET INCOME</td><td class="num">${fmt(t.vdaIncome)}</td><td class="num">${fmt(t.vdaIncome)}</td></tr>
+            <tr><td>DONATIONS U/S 80G</td><td class="num">${fmt(t.don80g)}</td><td class="num">0</td></tr>
             <tr><td>DEDUCTIONS U/S CH. VI-A</td><td class="num">${fmt(t.viaLim)}</td><td class="num">0</td></tr>
-            <tr><td>DEDUCTIONS U/S 80C</td><td class="num">${fmt(t.c80Lim)}</td><td class="num">0</td></tr>
+            <tr><td>DEDUCTIONS U/S 80C</td><td class="num">${fmt(t.c80Lim)}</td><td class="num">${fmt(t.newNps)}</td></tr>
             <tr class="total-row"><td>NET TAXABLE INCOME</td><td class="num">${fmt(t.oldNetTaxable)}</td><td class="num">${fmt(t.newNetTaxable)}</td></tr>
             <tr class="sub-head"><td colspan="3">DETAILED TAX ON INCOME</td></tr>
             <tr><td>TAX ON INCOME (SLABS)</td><td class="num">${fmt(t.oldTaxIncome)}</td><td class="num">${fmt(t.newTaxIncome)}</td></tr>
-            <tr><td>TAX ON CAPITAL GAINS (@ 20%)</td><td class="num">0</td><td class="num">0</td></tr>
-            <tr><td>TAX ON CAPITAL GAINS (@ 12.5%)</td><td class="num">0</td><td class="num">0</td></tr>
-            <tr><td>TAX ON DIGITAL ASSETS (@ 30%)</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>TAX ON CAPITAL GAINS (@ 20%)</td><td class="num">${fmt(t.O.stTax)}</td><td class="num">${fmt(t.N.stTax)}</td></tr>
+            <tr><td>TAX ON LONG-TERM GAINS</td><td class="num">${fmt(t.O.ltTax)}</td><td class="num">${fmt(t.N.ltTax)}</td></tr>
+            <tr><td>TAX ON DIGITAL ASSETS (@ 30%)</td><td class="num">${fmt(t.O.vdaTax)}</td><td class="num">${fmt(t.N.vdaTax)}</td></tr>
             <tr><td>TAX RELIEF (SEC 87A)</td><td class="num">${fmt(t.oldRelief87A)}</td><td class="num">${fmt(t.newRelief87A)}</td></tr>
             <tr><td>TAX AFTER RELIEF U/S 87A</td><td class="num">${fmt(t.oldAfter87A)}</td><td class="num">${fmt(t.newAfter87A)}</td></tr>
-            <tr><td>SURCHARGE ON INCOME TAX</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>SURCHARGE ON INCOME TAX</td><td class="num">${fmt(t.oldSurcharge)}</td><td class="num">${fmt(t.newSurcharge)}</td></tr>
             <tr><td>HEALTH &amp; EDUCATION CESS (4%)</td><td class="num">${fmt(t.oldCess)}</td><td class="num">${fmt(t.newCess)}</td></tr>
             <tr class="total-row"><td>TOTAL TAX LIABILITY</td><td class="num">${fmt(t.oldTotalLiab)}</td><td class="num">${fmt(t.newTotalLiab)}</td></tr>
             <tr><td>TAX PAID FROM SALARY</td><td class="num">${fmt(t.taxPaidSalary)}</td><td class="num">${fmt(t.taxPaidSalary)}</td></tr>
@@ -599,7 +766,7 @@
               <tbody>
                 ${state.earnings.map((r, ri) => `
                   <tr>
-                    <td><input type="text" value="${r.label}" oninput="state.earnings[${ri}].label=this.value.toUpperCase()" /></td>
+                    <td><input type="text" value="${esc(r.label)}" oninput="state.earnings[${ri}].label=this.value.toUpperCase();renderTotalsOnly()" /></td>
                     <td class="center">
                       <select onchange="state.earnings[${ri}].pf=this.value">
                         <option value="Y" ${r.pf === 'Y' ? 'selected' : ''}>Y</option>
@@ -635,7 +802,7 @@
               <tbody>
                 ${state.deductions.map((r, ri) => `
                   <tr>
-                    <td><input type="text" value="${r.label}" oninput="state.deductions[${ri}].label=this.value.toUpperCase()" /></td>
+                    <td><input type="text" value="${esc(r.label)}" oninput="state.deductions[${ri}].label=this.value.toUpperCase();renderTotalsOnly()" /></td>
                     ${r.m.map((v, mi) => `<td class="month"><input type="number" value="${v}" oninput="state.deductions[${ri}].m[${mi}]=Number(this.value)||0;renderTotalsOnly()" /></td>`).join('')}
                     <td class="num" id="ded_row_tot_${ri}">${fmt(sum(r.m))}</td>
                     <td class="center no-print"><button type="button" class="danger" onclick="deleteRow('deductions',${ri})">✕</button></td>
@@ -690,6 +857,18 @@
       if (dg) dg.textContent = fmt(sum(dedMonthTotals));
       if (ng) ng.textContent = fmt(sum(earnMonthTotals) - sum(dedMonthTotals));
 
+      computeTaxSummary();
+      state.dualSections.deductions_via.forEach((r, i) => {
+        const el = document.getElementById('deductions_via_lim_' + i); if (el) el.value = r.limited;
+      });
+      save();
+      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmt(v); };
+      Object.entries(state.dualSections).forEach(([k, rows]) => {
+        setText(k + '_prod', sum(rows.map(r => r.produced)));
+        setText(k + '_lim', sum(rows.map(r => r.limited)));
+      });
+      Object.entries(state.singleSections).forEach(([k, rows]) => setText(k + '_tot', sum(rows.map(r => r.val))));
+
       const box = document.getElementById('taxCompBox');
       if (box) box.innerHTML = renderTaxBoxHtml(computeTaxSummary());
     }
@@ -708,10 +887,10 @@
               <tr>
                 <td>${r.label}</td>
                 <td class="num"><input type="number" value="${r.produced}" oninput="state.dualSections['${key}'][${i}].produced=Number(this.value)||0;renderTotalsOnly()" /></td>
-                <td class="num"><input type="number" value="${r.limited}" oninput="state.dualSections['${key}'][${i}].limited=Number(this.value)||0;renderTotalsOnly()" /></td>
+                <td class="num"><input type="number" id="${key}_lim_${i}" value="${r.limited}" ${key === 'deductions_via' ? 'readonly' : ''} oninput="state.dualSections['${key}'][${i}].limited=Number(this.value)||0;renderTotalsOnly()" /></td>
               </tr>
             `).join('')}
-            <tr class="total-row"><td>TOTAL</td><td class="num">${fmt(prodTotal)}</td><td class="num">${fmt(limTotal)}</td></tr>
+            <tr class="total-row"><td>TOTAL</td><td class="num" id="${key}_prod">${fmt(prodTotal)}</td><td class="num" id="${key}_lim">${fmt(limTotal)}</td></tr>
           </tbody>
         </table>
       `;
@@ -729,10 +908,10 @@
             ${rows.map((r, i) => `
               <tr>
                 <td>${r.label}</td>
-                <td class="num"><input type="number" value="${r.val}" oninput="state.singleSections['${key}'][${i}].val=Number(this.value)||0" /></td>
+                <td class="num"><input type="number" value="${r.val}" oninput="state.singleSections['${key}'][${i}].val=Number(this.value)||0;renderTotalsOnly()" /></td>
               </tr>
             `).join('')}
-            <tr class="total-row"><td>TOTAL</td><td class="num">${fmt(total)}</td></tr>
+            <tr class="total-row"><td>TOTAL</td><td class="num" id="${key}_tot">${fmt(total)}</td></tr>
           </tbody>
         </table>
       `;
@@ -758,7 +937,7 @@
                 ${ws.cols.map((col, ci) => {
                   const val = r[ci] ?? '';
                   const inputType = col.type === 'date' ? 'date' : (col.type === 'number' ? 'number' : 'text');
-                  return `<td class="center"><input type="${inputType}" value="${val}" oninput="state.worksheets['${ws.id}'][${ri}][${ci}]=this.value" /></td>`;
+                  return `<td class="center"><input type="${inputType}" value="${esc(val)}" oninput="state.worksheets['${ws.id}'][${ri}][${ci}]=this.value;renderTotalsOnly()" /></td>`;
                 }).join('')}
               </tr>
             `).join('')}
@@ -768,6 +947,8 @@
     }
 
     function renderAll() {
+      computeTaxSummary();
+      save();
       renderTabs();
       const container = document.getElementById('panelsContainer');
       const parts = [];
@@ -822,6 +1003,7 @@
     }
 
     renderAll();
+    document.addEventListener('change', () => renderTotalsOnly());
   </script>
 </body>
 </html>
